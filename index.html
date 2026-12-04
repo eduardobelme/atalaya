@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Studio">
 <meta name="theme-color" content="#0f6b5a">
-<title>Wide Hook Studio</title>
+<title>Atalaya</title>
 <!--
-  Wide Hook Studio (live). One self-contained page: it holds no data and no keys.
+  Atalaya (live; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, a piece's
@@ -299,7 +299,7 @@ table.md{font-size:12.5px}
 </style>
 </head>
 <body>
-<noscript>Wide Hook Studio needs JavaScript.</noscript>
+<noscript>Atalaya needs JavaScript.</noscript>
 <div id="app"></div>
 <div id="drawer-root"></div>
 <div id="toast-root" aria-live="polite"></div>
@@ -490,6 +490,8 @@ function parseNote(file, text) {
     hook: String(p.hook || ""), url: /^https?:\/\//.test(p.url || "") ? p.url : "",
     postedAt: dateOf(p.posted_at), scheduledAt: dateOf(p.scheduled_at), date: dateOf(p.date) || dateOf(file.name),
     approved: String(p.approved || ""), awareness: STEP[aw] ? aw : "", awStatus: String(p.awareness_status || ""),
+    score: (p.score !== undefined && p.score !== "" && isFinite(+p.score)) ? +p.score : null, scoreDetail: String(p.score_detail || ""), sendTest: String(p.send_test || ""),
+    angle: String(p.angle || ""), keyword: String(p.keyword || ""), cs: Array.isArray(p.cs) ? p.cs.map(String) : (p.cs ? String(p.cs).split(/\s*,\s*/).filter(Boolean) : []),
     fm: p, body, perf: parsePerf(body), checkpoints: parseCheckpoints(p.checkpoints),
   };
 }
@@ -607,6 +609,80 @@ const idb = (() => {
   };
 })();
 
+
+/* ================= the system: Content - Blueprint and each business's 00 LEARNINGS ================= */
+const BUILTIN = { steps: JSON.parse(JSON.stringify(STEPS)), fmt: JSON.parse(JSON.stringify(STEP_FMT)) };
+const lc1 = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+function parseBlueprint(text) {
+  const { fm, body } = splitFm(text); const p = parseFm(fm);
+  const lines = body.split(/\r?\n/), tables = []; let h = "", inCode = false;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^```/.test(l)) { inCode = !inCode; continue; }
+    if (inCode) continue;
+    const m = /^(#{1,6})\s+(.*)$/.exec(l); if (m) { h = m[2].trim(); continue; }
+    if (/^\s*\|/.test(l)) { const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++])); i--; tables.push({ h, rows }); }
+  }
+  const out = { updated: String(p.updated || p.date || ""), version: String(p.version || ""), steps: [], outputs: [], fit: {}, profiles: [] };
+  for (const t of tables) {
+    const hdr = (t.rows[0] || []).map((c) => c.toLowerCase());
+    const sep = t.rows.length > 1 && t.rows[1].every((c) => /^:?-+:?$/.test(c));
+    const data = sep ? t.rows.slice(2) : t.rows.slice(1);
+    if (hdr.some((c) => c.includes("awareness:"))) {
+      for (const r of data) { const key = (/`(\w+)`/.exec(r[2] || "") || [])[1]; if (key && r.length >= 9) out.steps.push({ key, band: r[0], name: r[1], knows: r[3], talks: r[4], q: r[5], metric: r[6], support: r[7], paid: r[8] }); }
+    } else if (hdr[0] === "output" && hdr.includes("main zone")) out.outputs = data.filter((r) => r.length >= 5);
+    else if (hdr.includes("outputs that fit")) { for (const r of data) if (r[1]) out.fit[r[1]] = String(r[2] || "").split(/\s+·\s+/).map((s) => s.trim()).filter(Boolean); }
+    else if (/^\d+\.\s/.test(t.h) && !/template|plantilla/i.test(t.h) && (hdr[0] === "field" || hdr[0] === "campo") && data.length) out.profiles.push({ title: t.h.replace(/^\d+\.\s*/, ""), head: t.rows[0], rows: data });
+  }
+  return out;
+}
+function weekChange(text) {
+  const { body } = splitFm(text);
+  const i = body.search(/^###\s+Week/m); if (i < 0) return null;
+  const sec = body.slice(i).split(/\n(?=###?\s)/)[0];
+  const week = (/^###\s+(.+)$/m.exec(sec) || [])[1] || "";
+  const m = /^\s*(?:\d+\.\s*|-\s*)\**\s*(?:One change for next week|What to change next week)\**\s*[:.,]?\**\s*(.*)$/mi.exec(sec);
+  return { week, change: m ? m[1].replace(/^[,:.\s*]+/, "").trim() : "" };
+}
+function applySys(sys, texts) {
+  const bpText = sys && sys.bp ? texts[sys.bp.id] || "" : "";
+  let bp = null; try { bp = bpText ? parseBlueprint(bpText) : null; } catch (e) { console.warn("Atalaya: blueprint not readable", e); }
+  S.sys = { bp, bpText, bpPath: sys?.bp?.path || "", bpId: sys?.bp?.id || "", learn: {}, playbook: "built-in" };
+  const fromBp = bp && bp.steps.length === BUILTIN.steps.length && BUILTIN.steps.every((b) => bp.steps.some((x) => x.key === b.key));
+  for (const s of STEPS) Object.assign(s, BUILTIN.steps.find((x) => x.key === s.key));
+  for (const k of Object.keys(BUILTIN.fmt)) STEP_FMT[k] = BUILTIN.fmt[k].map((x) => [...x]);
+  if (fromBp) {
+    for (const s of STEPS) { const b = bp.steps.find((x) => x.key === s.key); Object.assign(s, { name: b.name, band: b.band, knows: lc1(b.knows), talks: b.talks, q: b.q, metric: b.metric, support: b.support, paid: b.paid }); }
+    const kindOf = {}; for (const arr of Object.values(BUILTIN.fmt)) for (const [k, lab] of arr) kindOf[lab] = k;
+    for (const s of STEPS) { const labs = bp.fit[s.name]; if (labs && labs.length) STEP_FMT[s.key] = labs.map((lab) => [kindOf[lab] || lab, lab]); }
+    S.sys.playbook = "blueprint";
+  }
+  for (const [lane, f] of Object.entries(sys?.learn || {})) { const t = texts[f.id]; if (t) { try { S.sys.learn[lane] = weekChange(t); } catch {} } }
+}
+function playbookSrc() {
+  const sys = S.sys || {};
+  if (sys.playbook === "blueprint") return `From Content - Blueprint, section 3${sys.bp?.updated ? ` (updated ${sys.bp.updated})` : ""}. Change the rules in that note; this screen follows it.`;
+  return "Content - Blueprint was not found or its tables could not be read: showing the copy built into this page.";
+}
+function extraChips(n) {
+  const b = [];
+  if (n.score != null) b.push(`<span class="chip" title="${esc(n.scoreDetail)}">Score ${esc(String(n.score))}</span>`);
+  if (n.angle) b.push(`<span class="chip">${esc(n.angle)}</span>`);
+  if (n.keyword) b.push(`<span class="chip">Keyword ${esc(n.keyword)}</span>`);
+  return b.join("");
+}
+function recordCard(n) {
+  const rows = [
+    ["Business", n.lane === "none" ? "No lane" : laneName(n.lane)],
+    ["Awareness step", n.awareness ? `${STEP[n.awareness].name}${n.awStatus ? ` (${n.awStatus})` : ""}` : ""],
+    ["5 Cs", (n.cs || []).join(", ")], ["Angle", n.angle], ["Output", n.format],
+    ["Score", n.score != null ? `${n.score}/25${n.scoreDetail ? ` · ${n.scoreDetail}` : ""}` : ""],
+    ["Send test", n.sendTest], ["Keyword", n.keyword],
+  ].filter(([k, v]) => v && k !== "Business");
+  if (!rows.length) return "";
+  return `<section class="card"><h3>Decision record</h3><dl class="props" style="margin-top:8px">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="small muted" style="margin-top:6px">From this piece's properties. What each field means: Blueprint, section 3.4.</p></section>`;
+}
+
 /* ================= loading the OS ================= */
 async function discover() {
   const root = await folderIn("root", CONFIG.rootFolder);
@@ -614,7 +690,10 @@ async function discover() {
   const content = await folderIn(root.id, CONFIG.contentFolder);
   if (!content) throw new Error(`There's no "${CONFIG.contentFolder}" folder inside ${CONFIG.rootFolder}.`);
   const base = `${CONFIG.contentFolder}/`, lanes = [], targets = [];
-  for (const f of (await children(content.id)).filter(isFolder).sort((a, b) => a.name.localeCompare(b.name))) {
+  const ckids = await children(content.id);
+  const bpf = ckids.find((k) => !isFolder(k) && /^Content - Blueprint\.md$/i.test(k.name));
+  const sys = { bp: bpf ? { id: bpf.id, md5Checksum: bpf.md5Checksum || "", modifiedTime: bpf.modifiedTime, path: base + bpf.name } : null, learn: {} };
+  for (const f of ckids.filter(isFolder).sort((a, b) => a.name.localeCompare(b.name))) {
     if (/^00 IDEAS/i.test(f.name)) { targets.push({ id: f.id, lane: "none", stage: "ideas", who: "No lane", path: base + f.name }); continue; }
     if (!/^\d{2} /.test(f.name)) continue;
     const m = /^\d{2}\s+(.*?)\s*(?:\(([A-Za-z]{2})\))?$/.exec(f.name);
@@ -623,6 +702,8 @@ async function discover() {
   await Promise.all(lanes.map(async (lane) => {
     const kids = await children(lane.key);
     const moc = kids.find((k) => !isFolder(k) && /^00 MOC.*\.md$/i.test(k.name)); lane.moc = moc ? moc.name.replace(/\.md$/i, "") : "";
+    const lf = kids.find((k) => !isFolder(k) && /^00 LEARNINGS.*\.md$/i.test(k.name));
+    if (lf) sys.learn[lane.key] = { id: lf.id, md5Checksum: lf.md5Checksum || "", modifiedTime: lf.modifiedTime, path: `${base}${lane.folder}/${lf.name}` };
     await Promise.all(kids.filter(isFolder).map(async (k) => {
       const stage = STAGE_OF[k.name]; if (!stage) return;
       lane.folders[stage] = k.id; const path = `${base}${lane.folder}/${k.name}`;
@@ -634,7 +715,7 @@ async function discover() {
       }
     }));
   }));
-  return { lanes, targets, noLaneId: (targets.find((t) => t.lane === "none") || {}).id || null };
+  return { lanes, targets, sys, noLaneId: (targets.find((t) => t.lane === "none") || {}).id || null };
 }
 async function listFiles(targets) {
   const all = [];
@@ -655,6 +736,7 @@ async function showCache() {
   const texts = new Map((await idb.getAll()).map((c) => [c.id, c.text]));
   S.lanes = idx.lanes; S.noLaneId = idx.noLaneId; S.loadedAt = idx.at; S.fromCache = true;
   S.notes = idx.files.filter((f) => texts.has(f.id)).map((f) => parseNote(f, texts.get(f.id)));
+  if (idx.sys) applySys(idx.sys, Object.fromEntries([idx.sys.bp, ...Object.values(idx.sys.learn || {})].filter((f) => f && texts.has(f.id)).map((f) => [f.id, texts.get(f.id)])));
   laneCodes(); render();
 }
 async function loadAll() {
@@ -672,9 +754,19 @@ async function loadAll() {
       notes.push(parseNote(f, text)); done++;
       if (done % 12 === 0 || done === files.length) { S.progress = `Reading notes ${done} of ${files.length}…`; renderStatus(); }
     });
-    const live = new Set(files.map((f) => f.id)); for (const id of cached.keys()) if (!live.has(id)) idb.del(id);
+    const sysFiles = [d.sys.bp, ...Object.values(d.sys.learn)].filter(Boolean), sysText = {};
+    try {
+      await pool(sysFiles, 4, async (f) => {
+        const c = cached.get(f.id); let text;
+        if (c && ((f.md5Checksum && c.md5 === f.md5Checksum) || (!f.md5Checksum && c.modifiedTime === f.modifiedTime))) text = c.text;
+        else { text = await getText(f.id); idb.put({ id: f.id, md5: f.md5Checksum, modifiedTime: f.modifiedTime, text }); }
+        sysText[f.id] = text;
+      });
+    } catch (e) { console.warn("Atalaya: could not read the system notes", e); }
+    const live = new Set([...files.map((f) => f.id), ...sysFiles.map((f) => f.id)]); for (const id of cached.keys()) if (!live.has(id)) idb.del(id);
     S.lanes = d.lanes; S.noLaneId = d.noLaneId; S.notes = notes; S.loadedAt = new Date().toISOString(); S.fromCache = false; laneCodes();
-    idb.setMeta("index", { lanes: d.lanes, noLaneId: d.noLaneId, files, at: S.loadedAt });
+    applySys(d.sys, sysText);
+    idb.setMeta("index", { lanes: d.lanes, noLaneId: d.noLaneId, sys: d.sys, files, at: S.loadedAt });
     if (S.lane !== "all" && !laneOf(S.lane)) S.lane = "all";
   } finally { S.loading = false; S.progress = ""; }
   render();
@@ -708,7 +800,7 @@ async function createIdea(f) {
   const taken = new Set(S.notes.filter((n) => n.file.folderId === parent).map((n) => n.name));
   let name = `${today} — ${clean}.md`; for (let i = 2; taken.has(name); i++) name = `${today} — ${clean} (${i}).md`;
   const longDate = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
-  const fm = ["---", "type: idea", `lane: ${lane ? yamlScalar(lane.folder) : '"none (Eduardo did not name one)"'}`, "source type: Wide Hook Studio (typed by Eduardo)", `date: ${today}`, `status: ${f.approve ? "approved" : "new"}`];
+  const fm = ["---", "type: idea", `lane: ${lane ? yamlScalar(lane.folder) : '"none (Eduardo did not name one)"'}`, "source type: Atalaya (typed by Eduardo)", `date: ${today}`, `status: ${f.approve ? "approved" : "new"}`];
   if (f.step) fm.push(`awareness: ${f.step}`, "awareness_status: confirmed");
   if (f.channel) fm.push(`channel: ${yamlScalar(f.channel)}`);
   if (f.format) fm.push(`format: ${yamlScalar(f.format)}`);
@@ -746,7 +838,7 @@ const reach = (n) => { const l = n.perf?.latest; return l ? (l.views ?? l.impres
 const empty = (t) => `<div class="empty">${t}</div>`;
 const more = (count, view) => `<button class="more" data-act="view" data-k="${view}">+ ${count} more</button>`;
 function row(n, actions = "") {
-  return `<div class="li"><div class="lt"><button class="t" data-act="open" data-id="${esc(n.fileId)}">${esc(n.title)}</button><div class="m">${idChip(n)}${S.lane === "all" ? laneChip(n) : ""}${chChip(n)}${stChip(n)}${stepChip(n)}${n.date ? `<span class="who">${fmtDate(n.date)}</span>` : ""}</div></div>${actions ? `<div class="row acts">${actions}</div>` : ""}</div>`;
+  return `<div class="li"><div class="lt"><button class="t" data-act="open" data-id="${esc(n.fileId)}">${esc(n.title)}</button><div class="m">${idChip(n)}${S.lane === "all" ? laneChip(n) : ""}${chChip(n)}${stChip(n)}${stepChip(n)}${extraChips(n)}${n.date ? `<span class="who">${fmtDate(n.date)}</span>` : ""}</div></div>${actions ? `<div class="row acts">${actions}</div>` : ""}</div>`;
 }
 function actionsFor(n) {
   if (n.stage === "ideas") {
@@ -1019,7 +1111,7 @@ function vOverview() {
       <section class="layer you"><div class="eyebrow">You · a few minutes a day</div><h3>Decide and record</h3>
         <div class="chips"><span class="pill">Pick the gap to fill</span><span class="pill">Approve ideas</span><span class="pill">Confirm each piece's step</span><span class="pill">Record</span><span class="pill">Approve to post</span><span class="pill">Publish</span></div></section>
       <div class="arrowdown">▼ every decision is a click in the Studio ▲ the Studio brings you only what needs you (Today)</div>
-      <section class="layer ui"><div class="eyebrow">Wide Hook Studio · the interface</div><h3 style="color:var(--on-board)">The weekly loop, per lane</h3>
+      <section class="layer ui"><div class="eyebrow">Atalaya · the interface</div><h3 style="color:var(--on-board)">The weekly loop, per lane</h3>
         <div class="loop">${mods.map(([k, n, d], i) => `<button type="button" class="mod" data-act="view" data-k="${k}"><b>${n}</b><span>${d}</span></button>${i < mods.length - 1 ? '<span class="arr">→</span>' : '<span class="arr">↺</span>'}`).join("")}</div>
         <p class="small" style="color:var(--on-board-2)">Beside the loop: <b style="color:var(--on-board)">Hooks</b> (every opening line, with its numbers) and <b style="color:var(--on-board)">Playbook</b> (rules per step and format). The lane switch on the left changes every screen to that lane.</p></section>
       <div class="arrowdown">▼ your clicks change one property line in a note ▲ the Studio reads the notes straight from Drive (no sync)</div>
@@ -1064,16 +1156,48 @@ function vHooks() {
     <td class="num">${fmtNum(v)}</td><td class="num ${sc == null ? "" : sc >= 1.2 ? "good" : sc < .8 ? "badv" : ""}">${sc == null ? "—" : `${sc >= 1 ? "+" : ""}${Math.round((sc - 1) * 100)}%`}</td><td><button class="btn xs" data-act="reuse" data-id="${esc(n.fileId)}">Reuse</button></td></tr>`).join("") || `<tr><td colspan="7">${empty("No piece here has a hook: property yet.")}</td></tr>`}
   </tbody></table></div><p class="small muted" style="margin-top:8px">${N.length} pieces with a hook. Views is the latest reading in the note (views, or impressions or reach where the platform gives no views). The average is of your own posted pieces in the same channel, shown when at least 3 have a reading. Hook-specific numbers (3-second retention, thumbnail CTR, past the cover) aren't in the notes yet.</p></section>`;
 }
-function vPlaybook() {
-  return head("Playbook", "The rules every piece follows, per step and per format.") + `
-  <section class="card"><div class="tablewrap"><table class="t"><thead><tr><th>Step</th><th>What the piece talks about</th><th>The question it answers</th><th>Judged by (organic)</th><th>Judged by (paid)</th></tr></thead><tbody>
-  ${STEPS.map((s) => `<tr><td>${stepTag(s.key)}</td><td>${esc(s.talks)}</td><td>${esc(s.q)}</td><td>${esc(s.metric)}<div class="who">${esc(s.support)}</div></td><td>${esc(s.paid)}</td></tr>`).join("")}</tbody></table></div></section>
-  <section class="card"><h3>Formats and their natural zone</h3><div class="tablewrap"><table class="t"><thead><tr><th>Format</th><th>Main zone</th><th>Sometimes</th><th>Hook yardstick</th><th>Lanes</th></tr></thead><tbody>
-    <tr><td>Long video (YouTube)</td><td>Unaware, Situation</td><td>Problem</td><td>${HOOK_METRIC.video}</td><td>Personal Brand</td></tr>
+function outputRows() {
+  const o = S.sys?.playbook === "blueprint" ? (S.sys.bp.outputs || []) : [];
+  if (o.length) return o.map((r) => `<tr>${r.slice(0, 5).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("");
+  return `    <tr><td>Long video (YouTube)</td><td>Unaware, Situation</td><td>Problem</td><td>${HOOK_METRIC.video}</td><td>Personal Brand</td></tr>
     <tr><td>Shorts, Reels, TikTok</td><td>Unaware, Problem</td><td>Situation, Solution</td><td>${HOOK_METRIC.short}</td><td>Both (TikTok: AI Business only)</td></tr>
     <tr><td>Carousels and posts</td><td>Problem</td><td>Unaware, Solution</td><td>${HOOK_METRIC.carousel}</td><td>Both</td></tr>
     <tr><td>Cold ads (Meta)</td><td>Problem, Solution</td><td>Unaware</td><td>${HOOK_METRIC.ad}</td><td>AI Business</td></tr>
     <tr><td>Retargeting and email</td><td>Product, Most-Aware</td><td>Solution</td><td>${HOOK_METRIC.ad}</td><td>AI Business</td></tr>
+`;
+}
+function vBlueprint() {
+  const sys = S.sys || {};
+  if (!sys.bpText) return head("Blueprint", esc("The top layer of the content system.")) + `<section class="card">${empty("The note Content - Blueprint.md was not found at the top of 09 Content. Atalaya reads the system from that note.")}</section>`;
+  const { body } = splitFm(sys.bpText);
+  const obs = `obsidian://open?vault=${encodeURIComponent(CONFIG.obsidianVault)}&file=${encodeURIComponent(sys.bpPath.replace(/\.md$/i, ""))}`;
+  return head("Blueprint", esc(`Read from Content - Blueprint${sys.bp?.updated ? `, updated ${sys.bp.updated}` : ""}. The system lives in that note; this screen is its window.`))
+    + `<div class="row" style="margin-bottom:12px"><a class="btn xs" href="https://drive.google.com/file/d/${encodeURIComponent(sys.bpId)}/view" target="_blank" rel="noopener noreferrer">Open in Drive</a><a class="btn xs" href="${esc(obs)}">Open in Obsidian</a></div>`
+    + `<article class="card mdbody">${md(body.replace(/^\s*#\s+.+\r?\n?/, ""))}</article>`;
+}
+function vBusinesses() {
+  const bp = S.sys?.bp, profs = bp?.profiles || [];
+  const sub = esc("Each business's profile from the Blueprint (Part B), its autonomy level, and the change of the week from its 00 LEARNINGS.");
+  if (!profs.length) return head("Businesses", sub) + `<section class="card">${empty("No business profiles found in Content - Blueprint (Part B).")}</section>`;
+  const laneFor = (p) => {
+    const g = p.rows.find((r) => /lane guide|guía del carril/i.test(r[0] || "")); const m = g && /LANE GUIDE\s*—\s*([^\]|]+)/.exec(g[1] || "");
+    const nm = m ? m[1].trim().toLowerCase() : ""; return S.lanes.find((l) => nm && l.name.toLowerCase() === nm) || null;
+  };
+  const list = profs.map((p) => ({ p, lane: laneFor(p) })).filter(({ lane }) => S.lane === "all" || (lane && lane.key === S.lane));
+  const card = ({ p, lane }) => {
+    const lvl = p.rows.find((r) => /autonomy level|nivel de autonom/i.test(r[0] || ""));
+    const wc = lane ? (S.sys.learn || {})[lane.key] : null;
+    const week = wc ? `<p class="small" style="margin:6px 0"><b>Change of the week</b>${wc.week ? ` <span class="who">${esc(wc.week)}</span>` : ""}: ${wc.change ? inline(wc.change) : "none written yet"}</p>` : `<p class="small muted" style="margin:6px 0">No week summary yet in this business's 00 LEARNINGS.</p>`;
+    return `<section class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(p.title)}</h3>${lvl ? `<span class="chip">Autonomy level ${esc(lvl[1])}</span>` : ""}</div>${week}${mdTable([p.head, p.head.map(() => "---"), ...p.rows])}</section>`;
+  };
+  return head("Businesses", sub) + `<div style="display:grid;gap:14px">${list.length ? list.map(card).join("") : `<section class="card">${empty("This lane has no profile in the Blueprint yet.")}</section>`}</div>`;
+}
+function vPlaybook() {
+  return head("Playbook", esc(playbookSrc())) + `
+  <section class="card"><div class="tablewrap"><table class="t"><thead><tr><th>Step</th><th>What the piece talks about</th><th>The question it answers</th><th>Judged by (organic)</th><th>Judged by (paid)</th></tr></thead><tbody>
+  ${STEPS.map((s) => `<tr><td>${stepTag(s.key)}</td><td>${esc(s.talks)}</td><td>${esc(s.q)}</td><td>${esc(s.metric)}<div class="who">${esc(s.support)}</div></td><td>${esc(s.paid)}</td></tr>`).join("")}</tbody></table></div></section>
+  <section class="card"><h3>Formats and their natural zone</h3><div class="tablewrap"><table class="t"><thead><tr><th>Output</th><th>Main zone</th><th>Sometimes</th><th>Hook yardstick</th><th>Businesses</th></tr></thead><tbody>
+    ${outputRows()}
   </tbody></table></div><p class="small muted" style="margin-top:8px">Organic opens the funnel, paid closes it. Most packaging goes wide; the offer comes in the middle of the piece.</p></section>
   <section class="card"><h3>What fits each step</h3><p class="small muted" style="margin:4px 0 8px">From the funnel reference (Awareness, Consideration, Decision, Retention). The Studio suggests these when you start from a step or a gap.</p>
     <div class="tablewrap"><table class="t"><thead><tr><th>Stage</th><th>Step</th><th>Formats that fit</th></tr></thead><tbody>
@@ -1087,7 +1211,7 @@ function vAgents() {
   return head("Agents", "Who does what. No human team for now: you decide, agents produce and report. Their rules live in the OS, in each routine note.") + `
   <div class="grid3">
     <section class="card"><div class="eyebrow">Strategist and creator</div><h3>Eduardo</h3><p class="small" style="margin-top:6px">Picks gaps, approves ideas, confirms steps, records, approves what goes out, publishes.</p></section>
-    <section class="card"><div class="eyebrow">Content producer</div><h3>Jorge</h3><p class="small" style="margin-top:6px">Drafts the daily piece per lane, turns approved ideas into drafts, proposes each piece's step, reads performance, writes the daily AI radar.</p></section>
+    <section class="card"><div class="eyebrow">Head of the content department</div><h3>Jorge</h3><p class="small" style="margin-top:6px">Drafts the daily piece per lane, turns approved ideas into drafts, proposes each piece's step, reads performance, writes the daily AI radar.</p></section>
     <section class="card"><div class="eyebrow">Media buyer · AI Business only</div><h3>Ads agent <span class="chip">to hire</span></h3><p class="small" style="margin-top:6px">Builds ad packs from approved pieces and runs them on Meta, each ad judged by its step's metric. Needs Meta connected.</p></section>
   </div>
   <section class="card"><h3>Latest changes in your notes</h3>${changeLog(changed)}</section>
@@ -1112,7 +1236,7 @@ function vSettings() {
 
 function vSignIn() {
   const cid = clientId();
-  return `<div class="signin"><div class="brand big">Wide Hook <span>Studio</span></div>
+  return `<div class="signin"><div class="brand big">Atalaya</div>
     <p>Your content system, read live from your OS in Google Drive.</p>
     ${S.authMsg ? `<p class="flag">${esc(S.authMsg)}</p>` : ""}
     ${MOCK_API ? `<button class="btn primary big" data-act="signin">Open the test data</button>`
@@ -1124,6 +1248,8 @@ function vSignIn() {
 /* ================= shell ================= */
 const VIEWS = {
   overview: { name: "System map", group: "How it fits", render: vOverview },
+  blueprint: { name: "Blueprint", group: "How it fits", render: vBlueprint },
+  businesses: { name: "Businesses", group: "How it fits", render: vBusinesses },
   today: { name: "Today", group: "Plan", render: vToday },
   journey: { name: "Journey", group: "Plan", render: vJourney },
   ideas: { name: "Ideas", group: "Plan", render: vIdeas },
@@ -1149,7 +1275,7 @@ function side() {
   const lanes = [["all", "All lanes", "", S.notes.length], ...S.lanes.map((l) => [l.key, l.name, l.lang, S.notes.filter((n) => n.lane === l.key).length])];
   const groups = {}; for (const [k, v] of Object.entries(VIEWS)) (groups[v.group] ||= []).push([k, v]);
   return `<aside class="side" aria-label="Perspective and screens">
-    <div class="brand">Wide Hook <span>Studio</span></div>
+    <div class="brand">Atalaya</div>
     <div><div class="eyebrow">Perspective</div><div class="lanes">${lanes.map(([k, n, lang, c]) => `<button class="lane" data-act="lane" data-k="${esc(k)}" aria-pressed="${S.lane === k}"><b>${esc(n)}</b><span class="mono">${esc(lang)} ${c}</span></button>`).join("")}</div></div>
     <nav class="nav" aria-label="Screens">${Object.entries(groups).map(([g, items]) => `<div class="navgroup">${g}</div>${items.map(([k, v]) => `<button class="navbtn" data-act="view" data-k="${k}" ${S.view === k ? 'aria-current="page"' : ""}><span>${v.name}</span>${badge[k] || ""}</button>`).join("")}`).join("")}</nav>
     <div class="sync" id="sync">${syncBox()}</div>
@@ -1188,13 +1314,14 @@ function renderDrawer() {
   const body = n.body.replace(/^\s*#\s+.+\r?\n?/, "");
   const obs = `obsidian://open?vault=${encodeURIComponent(CONFIG.obsidianVault)}&file=${encodeURIComponent(n.path.replace(/\.md$/i, ""))}`;
   root.innerHTML = `<div class="drawer" data-act="closebg"><div class="dpanel" role="dialog" aria-modal="true" aria-label="${esc(n.title)}">
-    <div class="dhead"><div style="min-width:0;flex:1 1 320px"><div class="row">${idChip(n)}${laneChip(n)}${chChip(n)}${stChip(n)}${stepChip(n)}</div><h2>${esc(n.title)}</h2><div class="who" style="margin-top:4px;overflow-wrap:anywhere">${esc(n.path)}</div></div>
+    <div class="dhead"><div style="min-width:0;flex:1 1 320px"><div class="row">${idChip(n)}${laneChip(n)}${chChip(n)}${stChip(n)}${stepChip(n)}${extraChips(n)}</div><h2>${esc(n.title)}</h2><div class="who" style="margin-top:4px;overflow-wrap:anywhere">${esc(n.path)}</div></div>
       <div class="row"><a class="btn xs" href="https://drive.google.com/file/d/${encodeURIComponent(n.fileId)}/view" target="_blank" rel="noopener noreferrer">Open in Drive</a><a class="btn xs" href="${esc(obs)}">Open in Obsidian</a><button class="btn xs" data-act="close">Close</button></div></div>
     <div class="dgrid">
       <article class="card mdbody">${md(body) || empty("This note has no text yet.")}</article>
       <div class="dside">
         <section class="card form"><h3>Decide</h3>${decide}${stepSel}</section>
         ${metrics}
+        ${recordCard(n)}
         <details class="card"><summary><b>Properties</b> <span class="who">${Object.keys(n.fm).length}</span></summary><dl class="props" style="margin-top:8px">${props}</dl></details>
       </div>
     </div></div></div>`;
@@ -1221,7 +1348,7 @@ document.addEventListener("click", (e) => {
     case "closebg": if (e.target === t) { S.open = null; renderDrawer(); } return;
     case "status": return write(note, { status: t.dataset.to }, ST_NAME[t.dataset.to]);
     case "savestatus": { const v = document.getElementById("d-status")?.value; if (v) write(note, { status: v }, ST_NAME[v]); return; }
-    case "approve": return write(note, { status: "approved", approved: `${isoToday()} (Eduardo, Wide Hook Studio)` }, "Approved to post");
+    case "approve": return write(note, { status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` }, "Approved to post");
     case "savestep": { const v = document.getElementById("d-step")?.value; return write(note, v ? { awareness: v, awareness_status: "confirmed" } : { awareness: null, awareness_status: null }, v ? `Step: ${STEP[v].name}` : "Step removed"); }
     case "refresh": return guarded(loadAll);
     case "signout": TOKEN = null; ss.del("whs.token"); S.auth = "out"; S.notes = []; S.lanes = []; S.loadedAt = null; S.open = null; S.authMsg = ""; return render();
