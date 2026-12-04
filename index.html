@@ -18,7 +18,8 @@
   `awareness:` step, and new idea notes. It never moves, renames or deletes a note, and never
   changes the text below a note's properties. Test it without touching real notes: dev/mock_drive.py.
 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f5c400' font-family='Arial Black,Arial' font-weight='900'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='#0f6b5a'/%3E%3Cg stroke='#f5c400' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M19 25 L32 12 L45 25 Z'/%3E%3Cpath d='M22 25 H42 V32 H22 Z'/%3E%3Cpath d='M25 32 L19 54 M39 32 L45 54 M22 44 H42'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -296,6 +297,49 @@ table.md{font-size:12.5px}
 .log > div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
 .log button{all:unset;cursor:pointer;font-weight:600}
 .log button:hover{text-decoration:underline}
+
+/* ===== v4 (4 Dec 2026): easier to read, click and follow ===== */
+.brand{font-size:30px;display:flex;align-items:center;gap:8px}
+.brand span{display:inline-block;padding:.06em .22em;border-radius:4px}
+.brand.big{font-size:44px;justify-content:center}
+.brand .tw{width:1.05em;height:1.05em;flex:0 0 auto}
+.lane{padding:10px 12px}.lane b{font-size:15.5px}.lane .mono{font-size:12px}
+.navgroup{font-size:11.5px}
+.navbtn{font-size:16px;padding:11px 12px;min-height:44px}
+.navbtn.navmain{font-size:17px;font-weight:700}
+.navbtn .n{font-size:12.5px;padding:4px 8px}
+details.morenav{margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+details.morenav>summary{list-style:none;cursor:pointer;font-weight:600;font-size:15px;padding:11px 12px;border-radius:7px;color:var(--ink-2)}
+details.morenav>summary::-webkit-details-marker{display:none}
+details.morenav>summary:hover{background:var(--surface-2)}
+.btn{font-size:14.5px;padding:9px 14px;min-height:40px}
+.btn.xs{font-size:13px;padding:6px 10px;min-height:32px}
+.chip{font-size:12px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin:0 0 14px}
+.flow .fstep{flex:1 1 110px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink)}
+.flow .fstep:hover{border-color:var(--accent)}
+.flow .fstep b{font-family:var(--f-display);font-size:28px;line-height:1;font-weight:400}
+.flow .fstep span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.flow .fstep.you{border-color:var(--marker);box-shadow:inset 0 0 0 2px var(--marker)}
+.flow .arrow{align-self:center;color:var(--muted);font-size:18px}
+.health{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.health .hs{display:inline-flex;align-items:center;gap:7px;font-size:13px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--muted);flex:0 0 auto}
+.dot.ok{background:#1f9d6b}.dot.bad{background:#d23b2a}.dot.warn{background:var(--marker)}
+.board{display:grid;grid-template-columns:repeat(7,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.bcol{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:220px;display:flex;flex-direction:column;gap:8px}
+.bcol h3{font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bcol.drop-ok{outline:3px dashed var(--accent);outline-offset:-3px}
+.bcol.focus{box-shadow:inset 0 0 0 3px var(--marker)}
+.bcol.you{border-color:var(--marker)}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bcard[draggable="true"]{cursor:grab}
+.bcard .bt{font-weight:600;font-size:14.5px;line-height:1.3;text-align:left;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
+.bcard .m{display:flex;flex-wrap:wrap;gap:4px}
+.bcard .ba{display:flex;gap:6px;flex-wrap:wrap}
+.bhint{font-size:12.5px;color:var(--muted);margin:0}
+.fb{border-left:3px solid var(--marker);padding:6px 10px;background:var(--surface-2);border-radius:6px;font-size:13.5px}
+@media (max-width:900px){.health{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.health .hs{flex:0 0 auto}.board{grid-template-columns:1fr;overflow:visible}.flow .arrow{display:none}.flow .fstep{flex:1 1 40%}}
 </style>
 </head>
 <body>
@@ -491,7 +535,7 @@ function parseNote(file, text) {
     postedAt: dateOf(p.posted_at), scheduledAt: dateOf(p.scheduled_at), date: dateOf(p.date) || dateOf(file.name),
     approved: String(p.approved || ""), awareness: STEP[aw] ? aw : "", awStatus: String(p.awareness_status || ""),
     score: (p.score !== undefined && p.score !== "" && isFinite(+p.score)) ? +p.score : null, scoreDetail: String(p.score_detail || ""), sendTest: String(p.send_test || ""),
-    angle: String(p.angle || ""), keyword: String(p.keyword || ""), cs: Array.isArray(p.cs) ? p.cs.map(String) : (p.cs ? String(p.cs).split(/\s*,\s*/).filter(Boolean) : []),
+    angle: String(p.angle || ""), keyword: String(p.keyword || ""), feedback: String(p.feedback || ""), cs: Array.isArray(p.cs) ? p.cs.map(String) : (p.cs ? String(p.cs).split(/\s*,\s*/).filter(Boolean) : []),
     fm: p, body, perf: parsePerf(body), checkpoints: parseCheckpoints(p.checkpoints),
   };
 }
@@ -847,7 +891,7 @@ function actionsFor(n) {
   }
   if (n.stage === "drafts") {
     if (n.status === "record") return btn("I recorded it", "status", n, "edit", "primary");
-    if (n.status === "review") return btn("Approve to post", "approve", n, "", "primary");
+    if (n.status === "review") return btn("Approve to post", "approve", n, "", "primary") + `<button class="btn" data-act="open" data-id="${esc(n.fileId)}">Needs changes</button>`;
     if (n.status === "approved") return `<span class="chip ok">Approved to post</span>`;
   }
   return "";
@@ -925,19 +969,13 @@ function vToday() {
   ];
   const prop = proposed(N), J = journey(), gaps = J.rows.filter((r) => r.flag);
   const changed = [...N].filter((n) => n.file?.modifiedTime).sort((a, b) => b.file.modifiedTime.localeCompare(a.file.modifiedTime)).slice(0, 8);
-  return head("Today", "Only what needs you, read live from your notes in Drive. Everything else the agents are doing.", `<button class="btn primary" data-act="view" data-k="studio">New idea</button>`) + `
-  <div class="grid4">
-    ${kpi(rec.length + rev.length + prop.length, "Needs you", `${rec.length} to record · ${rev.length} to review · ${prop.length} steps to confirm`, "today")}
-    ${kpi(ideas.length, "Ideas to decide", `${appr.length} approved, waiting for a draft`, "ideas")}
-    ${kpi(prod.length, "In production", "Claude is writing, designing or editing", "pipeline")}
-    ${kpi(posted.filter((n) => daysAgo(n.postedAt) <= 30).length, "Posted, 30 days", `${ready.length} ready to post`, "measure")}
-  </div>
+  return head("Today", "Only what needs you, read live from your notes in Drive. Everything else the agents are doing.", `<button class="btn primary" data-act="view" data-k="studio">New idea</button>`) + healthStrip() + flowBar() + `
   <div class="grid2">
-    <section class="card"><div class="spread"><h3>Approve and record</h3><span class="mono small muted">${rev.length + rec.length}</span></div><div class="list">${[...rev, ...rec].map((n) => row(n, actionsFor(n))).join("") || empty("Nothing is waiting on you.")}</div></section>
+    <section class="card"><div class="spread"><h3>Your turn: review and record</h3><span class="mono small muted">${rev.length + rec.length}</span></div><div class="list">${[...rev, ...rec].map((n) => row(n, actionsFor(n))).join("") || empty("Nothing is waiting on you.")}</div></section>
     <section class="card"><div class="spread"><h3>Confirm the step</h3><span class="mono small muted">${prop.length}</span></div><p class="small muted">An agent proposed the awareness step (the chip with a "?"). One click confirms it in the note; open the piece to pick another step.</p><div class="list">${prop.slice(0, 12).map((n) => row(n, `<button class="btn xs primary" data-act="confirmstep" data-id="${esc(n.fileId)}">Confirm ${esc(STEP[n.awareness].name)}</button>`)).join("") || empty("No proposed steps waiting.")}${prop.length > 12 ? more(prop.length - 12, "journey") : ""}</div></section>
   </div>
   <div class="grid2">
-    <section class="card"><h3>Coming up</h3><div class="list">${coming.join("") || empty("Nothing scheduled or ready.")}</div></section>
+    <section class="card"><h3>Ready & scheduled</h3><div class="list">${coming.join("") || empty("Nothing scheduled or ready.")}</div></section>
     <section class="card"><h3>Gaps in the journey</h3><div class="list">${!J.flagsOn ? empty(`Gaps show once at least half the pieces have a step: ${J.T.length} of ${J.N.length} so far.`) : gaps.map((r) => `<div class="li"><div class="lt"><span class="t" style="cursor:default">${esc(r.s.name)}</span><div class="m">${stepTag(r.s.key)}<span class="flag sm ${r.flag}">${FLAG_TXT[r.flag]}</span><span class="who">${esc(r.s.talks)}</span></div></div>${r.flag !== "over" ? `<div class="row acts"><button class="btn xs primary" data-act="jcreate" data-k="${r.s.key}|">Create for this gap</button></div>` : ""}</div>`).join("") || empty("No gaps: every step has between 5 % and 50 % of the pieces.")}</div></section>
   </div>
   <div class="grid2">
@@ -1192,6 +1230,62 @@ function vBusinesses() {
   };
   return head("Businesses", sub) + `<div style="display:grid;gap:14px">${list.length ? list.map(card).join("") : `<section class="card">${empty("This lane has no profile in the Blueprint yet.")}</section>`}</div>`;
 }
+
+/* ================= v4: flow, connection, board, feedback ================= */
+const MAIN_VIEWS = ["today", "board", "ideas", "calendar"];
+const navBtn = (k, v, badge, main) => `<button class="navbtn${main ? " navmain" : ""}" data-act="view" data-k="${k}" ${S.view === k ? 'aria-current="page"' : ""}><span>${v.name}</span>${badge[k] || ""}</button>`;
+const isScheduled = (n) => !!(n.scheduledAt && n.scheduledAt >= isoToday() && n.stage !== "posted");
+const FLOW = [
+  ["ideas", "Ideas", (n) => n.stage === "ideas" && (n.status === "new" || n.status === "refining"), "Jorge proposes, you decide: approve or icebox."],
+  ["making", "In production", (n) => (n.stage === "drafts" && ["copy", "visual", "edit", "other"].includes(n.status) && !isScheduled(n)) || (n.stage === "ideas" && n.status === "approved"), "Jorge is writing, designing or editing. Approved ideas wait here for their draft."],
+  ["record", "To record", (n) => n.stage === "drafts" && n.status === "record", "Needs your face or voice. Tap 'I recorded it' when the file is in the RAW folder."],
+  ["review", "Your review", (n) => n.stage === "drafts" && n.status === "review", "Approve it, or open it and send it back with feedback."],
+  ["approved", "Approved", (n) => n.stage === "drafts" && n.status === "approved" && !isScheduled(n), "Your go. Jorge schedules it in Meta Business Suite next."],
+  ["ready", "Ready & scheduled", (n) => n.stage === "ready" || isScheduled(n), "Scheduled or ready to go live."],
+  ["posted", "Posted (30 days)", (n) => n.stage === "posted" && n.postedAt && daysAgo(n.postedAt) <= 30, "Live. Measured at 1, 3, 7, 30 and 90 days."],
+];
+function flowBar() {
+  const N = scope();
+  return `<div class="flow" aria-label="From idea to posted">${FLOW.map(([k, name, f, hint], i) => { const c = N.filter(f).length; const you = (k === "record" || k === "review") && c; return `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ""}<button class="fstep${you ? " you" : ""}" data-act="flow" data-k="${k}" title="${esc(hint)}"><b>${c}</b><span>${esc(name)}</span></button>`; }).join("")}</div>`;
+}
+function healthStrip() {
+  const sys = S.sys || {}, items = [];
+  const signedIn = S.auth === "in" && !S.expired;
+  items.push([signedIn ? "ok" : "bad", signedIn ? `Connected to Drive${S.email ? ` as ${S.email}` : ""}` : "Not connected: sign in again"]);
+  items.push([S.loadedAt && Date.now() - Date.parse(S.loadedAt) < 36e5 ? "ok" : "warn", S.loadedAt ? `Read ${ago(S.loadedAt)}${S.fromCache ? " (saved copy)" : ""} · ${S.notes.length} notes` : "Not read yet"]);
+  items.push([sys.playbook === "blueprint" ? "ok" : "bad", sys.playbook === "blueprint" ? "Blueprint connected" : "Blueprint not read"]);
+  const nl = Object.keys(sys.learn || {}).length; items.push([nl && nl >= S.lanes.length ? "ok" : "warn", `Learnings: ${nl} of ${S.lanes.length} businesses`]);
+  const last = [...S.notes].filter((n) => n.file?.modifiedTime).sort((a, b) => b.file.modifiedTime.localeCompare(a.file.modifiedTime))[0];
+  if (last) items.push([Date.now() - Date.parse(last.file.modifiedTime) < 36 * 36e5 ? "ok" : "warn", `Last change in your notes: ${ago(last.file.modifiedTime)}`]);
+  return `<div class="health" aria-label="Connection">${items.map(([s, t]) => `<span class="hs"><span class="dot ${s}"></span>${esc(t)}</span>`).join("")}</div>`;
+}
+function vBoard() {
+  const N = scope();
+  const card = (n, col) => {
+    const acts = [];
+    if (col === "review") acts.push(btn("Approve", "approve", n, "", "primary"), `<button class="btn" data-act="open" data-id="${esc(n.fileId)}">Needs changes</button>`);
+    else if (col === "record") acts.push(btn("I recorded it", "status", n, "edit", "primary"));
+    else if (col === "ideas") acts.push(btn("Approve", "status", n, "approved", "primary"), btn("Icebox", "status", n, "icebox"));
+    const drag = col === "review" ? ` draggable="true" data-drag="${esc(n.fileId)}"` : "";
+    const fb = n.feedback ? `<div class="fb">Your feedback: ${esc(n.feedback)}</div>` : "";
+    const when = col === "ready" && n.scheduledAt ? `<span class="who">Goes live ${fmtDate(n.scheduledAt)}</span>` : col === "posted" ? metricMini(n) : "";
+    return `<div class="bcard"${drag}><button class="bt" data-act="open" data-id="${esc(n.fileId)}">${esc(n.title)}</button><div class="m">${S.lane === "all" ? laneChip(n) : ""}${chChip(n)}${stepChip(n)}${extraChips(n)}</div>${when}${fb}${acts.length ? `<div class="ba">${acts.join("")}</div>` : ""}</div>`;
+  };
+  const cols = FLOW.map(([k, name, f, hint]) => {
+    let items = N.filter(f);
+    items = k === "posted" ? items.sort((a, b) => b.postedAt.localeCompare(a.postedAt)) : k === "ready" ? items.sort((a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9")) : items.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const you = k === "record" || k === "review";
+    const extra = k === "approved" ? " On a computer, drag a card from Your review here to approve it." : "";
+    const moreBtn = items.length > 15 ? (k === "ideas" ? `<button class="more" data-act="view" data-k="ideas">See all ${items.length} ideas</button>` : `<p class="small muted">+${items.length - 15} more</p>`) : "";
+    return `<section class="bcol${you ? " you" : ""}${S.bfocus === k ? " focus" : ""}" id="col-${k}"${k === "approved" ? ' data-drop="approved"' : ""}><h3>${esc(name)} <span class="mono small muted">${items.length}</span></h3><p class="bhint">${esc(hint + extra)}</p>${items.slice(0, 15).map((n) => card(n, k)).join("") || empty("Nothing here.")}${moreBtn}</section>`;
+  });
+  return head("Board", esc("Every piece from idea to posted. Click a card to open it. Approve with a button, or drag a card to Approved on a computer."), `<button class="btn primary" data-act="view" data-k="studio">New idea</button>`) + flowBar() + `<div class="board">${cols.join("")}</div>`;
+}
+function feedbackCard(n) {
+  const canSend = n.stage === "drafts" && (n.status === "review" || n.status === "approved");
+  return `<section class="card form"><h3>Feedback for Jorge</h3>${n.feedback ? `<div class="fb" style="margin:6px 0">Waiting for Jorge: ${esc(n.feedback)}</div>` : ""}<p class="small muted">Say what to change. It's saved in this note; Jorge applies it on his next run and keeps it as a lesson.</p><textarea id="d-fb" rows="4" style="width:100%" placeholder="Example: shorter hook, and use my story about the first workshop."></textarea><div class="row" style="margin-top:8px">${canSend ? `<button class="btn primary" data-act="sendback" data-id="${esc(n.fileId)}">Send back with this feedback</button>` : ""}<button class="btn" data-act="savefb" data-id="${esc(n.fileId)}">Save feedback</button></div></section>`;
+}
+
 function vPlaybook() {
   return head("Playbook", esc(playbookSrc())) + `
   <section class="card"><div class="tablewrap"><table class="t"><thead><tr><th>Step</th><th>What the piece talks about</th><th>The question it answers</th><th>Judged by (organic)</th><th>Judged by (paid)</th></tr></thead><tbody>
@@ -1236,7 +1330,7 @@ function vSettings() {
 
 function vSignIn() {
   const cid = clientId();
-  return `<div class="signin"><div class="brand big">Atalaya</div>
+  return `<div class="signin"><div class="brand big"><svg class='tw' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0f6b5a'/><g stroke='#f5c400' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M19 25 L32 12 L45 25 Z'/><path d='M22 25 H42 V32 H22 Z'/><path d='M25 32 L19 54 M39 32 L45 54 M22 44 H42'/></g></svg><span>Atalaya</span></div>
     <p>Your content system, read live from your OS in Google Drive.</p>
     ${S.authMsg ? `<p class="flag">${esc(S.authMsg)}</p>` : ""}
     ${MOCK_API ? `<button class="btn primary big" data-act="signin">Open the test data</button>`
@@ -1251,6 +1345,7 @@ const VIEWS = {
   blueprint: { name: "Blueprint", group: "How it fits", render: vBlueprint },
   businesses: { name: "Businesses", group: "How it fits", render: vBusinesses },
   today: { name: "Today", group: "Plan", render: vToday },
+  board: { name: "Board", group: "Make", render: vBoard },
   journey: { name: "Journey", group: "Plan", render: vJourney },
   ideas: { name: "Ideas", group: "Plan", render: vIdeas },
   studio: { name: "Studio", group: "Make", render: vStudio },
@@ -1264,7 +1359,7 @@ const VIEWS = {
 };
 function syncBox() {
   if (S.loading) return `<span class="small"><span class="spin"></span> ${esc(S.progress || "Reading Drive…")}</span>`;
-  return `<span class="small muted">${S.loadedAt ? `Read ${ago(S.loadedAt)}${S.fromCache ? " (saved copy)" : ""}` : "Not read yet"}</span><button class="btn xs" data-act="refresh">Refresh</button>`;
+  return `<span class="dot ${S.auth === "in" && !S.expired ? "ok" : "bad"}" title="Drive connection"></span> <span class="small muted">${S.loadedAt ? `Read ${ago(S.loadedAt)}${S.fromCache ? " (saved copy)" : ""}` : "Not read yet"}</span><button class="btn xs" data-act="refresh">Refresh</button>`;
 }
 function side() {
   const N = scope();
@@ -1272,12 +1367,13 @@ function side() {
   const open = N.filter((n) => n.stage === "ideas" && (n.status === "new" || n.status === "refining")).length;
   const todo = needs + proposed(N).length, flags = journey().rows.filter((r) => r.flag).length, pipe = N.filter((n) => n.stage === "drafts" && n.status !== "parked" && n.status !== "other").length;
   const badge = { today: todo ? `<span class="n hot">${todo}</span>` : "", ideas: open ? `<span class="n">${open}</span>` : "", journey: flags ? `<span class="n hot">${flags}</span>` : "", pipeline: pipe ? `<span class="n">${pipe}</span>` : "" };
+  { const r = N.filter((n) => n.stage === "drafts" && n.status === "review").length; badge.board = r ? `<span class="n hot">${r}</span>` : ""; }
   const lanes = [["all", "All lanes", "", S.notes.length], ...S.lanes.map((l) => [l.key, l.name, l.lang, S.notes.filter((n) => n.lane === l.key).length])];
   const groups = {}; for (const [k, v] of Object.entries(VIEWS)) (groups[v.group] ||= []).push([k, v]);
   return `<aside class="side" aria-label="Perspective and screens">
-    <div class="brand">Atalaya</div>
+    <div class="brand"><svg class='tw' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0f6b5a'/><g stroke='#f5c400' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M19 25 L32 12 L45 25 Z'/><path d='M22 25 H42 V32 H22 Z'/><path d='M25 32 L19 54 M39 32 L45 54 M22 44 H42'/></g></svg><span>Atalaya</span></div>
     <div><div class="eyebrow">Perspective</div><div class="lanes">${lanes.map(([k, n, lang, c]) => `<button class="lane" data-act="lane" data-k="${esc(k)}" aria-pressed="${S.lane === k}"><b>${esc(n)}</b><span class="mono">${esc(lang)} ${c}</span></button>`).join("")}</div></div>
-    <nav class="nav" aria-label="Screens">${Object.entries(groups).map(([g, items]) => `<div class="navgroup">${g}</div>${items.map(([k, v]) => `<button class="navbtn" data-act="view" data-k="${k}" ${S.view === k ? 'aria-current="page"' : ""}><span>${v.name}</span>${badge[k] || ""}</button>`).join("")}`).join("")}</nav>
+    <nav class="nav" aria-label="Screens">${MAIN_VIEWS.map((k) => navBtn(k, VIEWS[k], badge, true)).join("")}<details class="morenav" ${MAIN_VIEWS.includes(S.view) ? "" : "open"}><summary>More ▾</summary>${Object.entries(groups).map(([g, items]) => { const rest = items.filter(([k]) => !MAIN_VIEWS.includes(k)); return rest.length ? `<div class="navgroup">${g}</div>${rest.map(([k, v]) => navBtn(k, v, badge)).join("")}` : ""; }).join("")}</details></nav>
     <div class="sync" id="sync">${syncBox()}</div>
   </aside>`;
 }
@@ -1320,6 +1416,7 @@ function renderDrawer() {
       <article class="card mdbody">${md(body) || empty("This note has no text yet.")}</article>
       <div class="dside">
         <section class="card form"><h3>Decide</h3>${decide}${stepSel}</section>
+        ${feedbackCard(n)}
         ${metrics}
         ${recordCard(n)}
         <details class="card"><summary><b>Properties</b> <span class="who">${Object.keys(n.fm).length}</span></summary><dl class="props" style="margin-top:8px">${props}</dl></details>
@@ -1335,6 +1432,15 @@ function toast(msg, opts = {}) {
 }
 
 /* ================= events ================= */
+document.addEventListener("dragstart", (e) => { const c = e.target.closest?.("[data-drag]"); if (!c) return; e.dataTransfer.setData("text/plain", c.dataset.drag); e.dataTransfer.effectAllowed = "move"; });
+document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (!z) return; e.preventDefault(); z.classList.add("drop-ok"); });
+document.addEventListener("dragleave", (e) => { const z = e.target.closest?.("[data-drop]"); if (z && !z.contains(e.relatedTarget)) z.classList.remove("drop-ok"); });
+document.addEventListener("drop", (e) => {
+  const z = e.target.closest?.("[data-drop]"); if (!z) return; e.preventDefault(); z.classList.remove("drop-ok");
+  const n = S.notes.find((x) => x.fileId === e.dataTransfer.getData("text/plain")); if (!n) return;
+  if (n.stage === "drafts" && n.status === "review") return write(n, { status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` }, "Approved to post");
+  toast("Only pieces in Your review can be approved by dragging.");
+});
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]"); if (!t) return;
   const a = t.dataset.act, k = t.dataset.k;
@@ -1349,6 +1455,13 @@ document.addEventListener("click", (e) => {
     case "status": return write(note, { status: t.dataset.to }, ST_NAME[t.dataset.to]);
     case "savestatus": { const v = document.getElementById("d-status")?.value; if (v) write(note, { status: v }, ST_NAME[v]); return; }
     case "approve": return write(note, { status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` }, "Approved to post");
+    case "savefb": case "sendback": {
+      const v = (document.getElementById("d-fb")?.value || "").replace(/\s*\n+\s*/g, " / ").trim();
+      if (!v) { toast("Write the feedback first."); return; }
+      const fbv = `${v.slice(0, 1200)} (Eduardo, ${isoToday()})`;
+      return a === "sendback" ? write(note, { feedback: fbv, status: "copy", approved: null }, "Sent back to Jorge with your feedback") : write(note, { feedback: fbv }, "Feedback saved");
+    }
+    case "flow": S.view = "board"; S.bfocus = k; S.open = null; history.replaceState(null, "", "#board"); render(); return setTimeout(() => document.getElementById(`col-${k}`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" }), 60);
     case "savestep": { const v = document.getElementById("d-step")?.value; return write(note, v ? { awareness: v, awareness_status: "confirmed" } : { awareness: null, awareness_status: null }, v ? `Step: ${STEP[v].name}` : "Step removed"); }
     case "refresh": return guarded(loadAll);
     case "signout": TOKEN = null; ss.del("whs.token"); S.auth = "out"; S.notes = []; S.lanes = []; S.loadedAt = null; S.open = null; S.authMsg = ""; return render();
