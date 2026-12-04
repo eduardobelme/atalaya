@@ -2312,7 +2312,7 @@ document.addEventListener("click", (e) => {
     case "forget": return guarded(async () => {
       if (!confirm("Delete this browser's copy of your notes and sign out? Your notes in Drive are not touched.")) return;
       try { if (!MOCK_API && TOKEN && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(TOKEN, () => {}); } catch {}
-      await idb.clear(); ["whs.lane", "whs.email", "whs.clientId", "whs.pview"].forEach((x) => ls.del(x)); TOKEN = null; ss.del("whs.token");
+      await idb.clear(); try { indexedDB.deleteDatabase("atalaya-thumbs"); } catch {} THUMB.clear(); ["whs.lane", "whs.email", "whs.clientId", "whs.pview"].forEach((x) => ls.del(x)); TOKEN = null; ss.del("whs.token");
       S.auth = "out"; S.notes = []; S.lanes = []; S.loadedAt = null; S.email = ""; S.lane = "all"; render(); toast("This device forgot your notes.");
     });
     case "month": { if (k === "0") { S.month = isoToday().slice(0, 7); return render(); } const [y, m] = S.month.split("-").map(Number); const d = new Date(y, m - 1 + Number(k), 1); S.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; return render(); }
