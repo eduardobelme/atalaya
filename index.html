@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5 (4 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.1 (4 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
-  `awareness:` step, and new idea notes. It never moves, renames or deletes a note, and never
+  `awareness:` step with `awareness_status: confirmed`, and new idea notes. It reads `design:` to show the images. It never moves, renames or deletes a note, and never
   changes the text below a note's properties. Test it without touching real notes: dev/mock_drive.py.
 -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -667,6 +667,115 @@ details.sec[open]>summary{margin-bottom:10px}
 @media (prefers-reduced-transparency: reduce){
   .sb,.topbar,.tabbar,.shead,.dz{background:var(--mat-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ===== v5.1 (4 Dec 2026): business menu, settings at the bottom, thumbnails, slideshow, hover ===== */
+/* sidebar: one business menu instead of a list; global settings at the bottom */
+.bizsel{position:relative;margin:0 2px 10px}
+.bizcur{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--surface);box-shadow:var(--sh-card);border-radius:10px;padding:8px 10px;font-weight:600;font-size:14.5px;color:var(--ink);cursor:pointer;min-height:40px;margin-top:6px;transition:box-shadow .15s ease}
+.bizcur:hover{box-shadow:var(--sh-hover)}
+.bizcur[aria-expanded="true"]{box-shadow:0 0 0 2px var(--accent-soft),var(--sh-card)}
+.bizcur .ic{margin-left:auto;width:16px;height:16px;color:var(--muted)}
+.bizmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:80;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-radius:12px;box-shadow:var(--sh-panel);padding:6px;display:flex;flex-direction:column;gap:2px;transform-origin:top center;animation:menuin .22s var(--spring)}
+@keyframes menuin{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+.bizitem{display:flex;align-items:center;gap:9px;border:0;background:transparent;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left;min-height:38px}
+.bizitem:hover{background:var(--fill)}
+.bizitem[aria-checked="true"]{font-weight:650}
+.bizitem .ct{margin-left:auto;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.bizitem .ck{display:flex}
+.bizitem .ck .ic{width:15px;height:15px;color:var(--accent)}
+.sb nav{display:flex;flex-direction:column;gap:2px}
+.sbbottom{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:.5px solid var(--line)}
+.sbbottom .sbfoot{margin-top:0;border-top:0;padding-top:4px}
+
+/* thumbnails of the design */
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+.kthumb,.rthumb,.cth{display:block;background-color:var(--fill-2);background-repeat:no-repeat;background-position:center top;background-size:cover}
+.kthumb:not(.on):not(.none),.rthumb:not(.on):not(.none){background-image:linear-gradient(90deg,transparent,var(--fill),transparent);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.kthumb{margin:-4px -6px 2px;border-radius:8px;aspect-ratio:16/10}
+.kthumb.on{background-size:cover;animation:none}
+.kthumb.none{display:none}
+.rthumb{flex:0 0 auto;width:46px;height:46px;border-radius:9px;box-shadow:inset 0 0 0 .5px var(--line)}
+.rthumb.on{background-size:cover;animation:none}
+.cth{flex:0 0 auto;width:18px;height:18px;border-radius:4px;background-color:var(--fill)}
+.irow:has(.rthumb)+.irow::before,.irow+.irow:has(.rthumb)::before{left:72px}
+
+/* hover and press: you always see what you're about to click */
+@media (hover:hover){
+  .kcard:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent),var(--sh-hover);transform:translateY(-1px)}
+  .irow.click:hover{background:var(--fill-2)}
+  .irow.click:hover::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+  .irow.click:hover .tt{color:var(--accent-text)}
+  .tile:hover,.bh:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent),var(--sh-hover)}
+  .cev:hover{box-shadow:0 0 0 1px var(--accent)}
+  .spick button:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent),var(--sh-card)}
+}
+.kcard:active{transform:scale(.985)}
+.irow.click:active{background:var(--fill)}
+.kcard .kf{flex-wrap:wrap;justify-content:flex-start}
+.kcard .kf .age{margin-left:auto}
+.b.danger:hover{background:var(--bad-soft)}
+.dz.danger{color:var(--bad)}
+.dz.danger.over{background:var(--bad);color:#fff}
+.tsel.tsm{width:auto;min-height:34px;padding:5px 10px;font-size:13.5px;border-radius:10px;background:var(--fill);border:0}
+.cev .lnk{font-style:normal;margin-left:auto;color:var(--accent-text);font-size:11px;flex:0 0 auto}
+
+/* the design gallery opens the slideshow */
+.gimg{border:0;padding:0;cursor:zoom-in;transition:transform .15s ease,box-shadow .15s ease}
+.gimg:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--accent),var(--sh-hover)}
+.gimg .spin{position:static;background:none;padding:0;border-radius:50%}
+.lb{position:fixed;inset:0;z-index:500;background:rgba(10,10,12,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff;animation:lbin .22s ease}
+@keyframes lbin{from{opacity:0}to{opacity:1}}
+.lbbar{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-size:14px}
+.lbbar .trunc{flex:1;opacity:.7}
+.lbbar .b{background:rgba(255,255,255,.14);color:#fff}
+.lbbar .b:hover{background:rgba(255,255,255,.24)}
+.lbn{font-weight:650;font-variant-numeric:tabular-nums}
+.lbstage{position:relative;display:grid;place-items:center;min-height:0;padding:0 72px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lbstage img{max-width:100%;max-height:calc(100dvh - 190px);object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lbnav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background-color .15s ease}
+.lbnav:hover{background:rgba(255,255,255,.28)}
+.lbnav:active{transform:translateY(-50%) scale(.94)}
+.lbnav.prev{left:14px} .lbnav.next{right:14px}
+.lbnav .ic{width:24px;height:24px}
+.lbthumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom));justify-content:safe center;scrollbar-width:none}
+.lbt{flex:0 0 auto;width:52px;height:64px;border-radius:6px;overflow:hidden;border:0;padding:0;background:rgba(255,255,255,.1);opacity:.45;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:opacity .15s ease}
+.lbt img{width:100%;height:100%;object-fit:cover;display:block}
+.lbt:hover{opacity:.85}
+.lbt.on{opacity:1;outline-color:#fff}
+
+/* sheet actions: one clear primary, the rest share a row */
+.actions .b:not(.pri):not(.you){min-height:44px}
+@media (max-width:760px){
+  .actions .b{flex:1 1 30%}
+  .actions .b.pri,.actions .b.you{flex:1 1 100%}
+  .lbstage{padding:0 6px}
+  .lbnav{display:none}
+  .lbstage img{max-height:calc(100dvh - 180px)}
+  .rthumb{width:42px;height:42px}
+}
+@media (prefers-reduced-motion: reduce){
+  .kthumb,.rthumb{animation:none!important}
+  .bizmenu,.lb{animation:none}
+  .kcard:hover,.gimg:hover{transform:none}
+}
+/* v5.1 fixes after the first test: card buttons never truncate; phone rows with a thumbnail; a solid slideshow */
+.kcard .kact{flex-wrap:wrap;gap:4px 6px}
+.kcard .kact .b{flex:1 1 0;min-width:0}
+.kcard .kact .b.pri,.kcard .kact .b.you{flex:1 1 100%}
+.kcard .kact .b:not(.pri):not(.you){background:transparent;min-height:28px}
+.kcard .kact .b:not(.pri):not(.you):hover{background:var(--fill)}
+.kcard .kact .b.danger:not(.pri):hover{background:var(--bad-soft)}
+.lb{background:rgba(12,12,14,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media (max-width:760px){
+  .irow.has-acts:has(.rthumb) .im{flex:1 1 calc(100% - 60px)}
+  .irow.has-acts:has(.rthumb) .ia{padding-left:54px}
+  .irow:has(.rthumb)+.irow::before,.irow+.irow:has(.rthumb)::before{left:70px}
+}
+/* while dragging, the toast steps aside so it never covers the Icebox / Reject targets */
+body.is-dragging #toast-root{opacity:0;transition:opacity .12s ease}
+body.is-dragging #toast-root *{pointer-events:none!important}
+.bizmenu{background:var(--surface)}
+.legacy .lhead:has(>span:only-child:empty){display:none}
 </style>
 </head>
 <body>
@@ -723,6 +832,7 @@ const LANE_FAMS = {
   PB: { video:"YouTube", social:"Instagram, Facebook, LinkedIn, X / Threads", podcast:"Podcast", web:"Web" },
 };
 const FAM_PLANNED = { AI:["email"], PB:["podcast"] };
+const ALL_FAMS = (() => { const o = {}; for (const m of Object.values(LANE_FAMS)) for (const [f, d] of Object.entries(m)) o[f] = [...new Set([...(o[f] ? o[f].split(", ") : []), ...d.split(", ")])].join(", "); return o; })();
 const HOOK_METRIC = { video:"Thumbnail CTR · still watching at 0:30", short:"3-second retention (Shorts: viewed vs swiped)", carousel:"Past the cover · saves", ad:"Hook rate · CTR" };
 // formats that fit each step (the funnel reference read the other way)
 const STEP_FMT = {
@@ -736,10 +846,10 @@ const STEP_FMT = {
 };
 const FMT_CH = { "Long video":"YouTube", Short:"YouTube Shorts", Video:"TikTok", Reel:"Instagram", Episode:"Podcast", Carousel:"Instagram", Email:"Newsletter", Thread:"X / Threads", Ad:"Meta Ads", "Live workshop":"Skool", Page:"Web", Resource:"Skool" };
 const LANE_SKIP = { AI:["Long video", "Short", "Thread"], PB:["Video", "Ad", "Live workshop", "Resource", "Email"] };
-const IDEA_ST = ["new", "refining", "approved", "icebox", "dead"];
-const DRAFT_ST = ["copy", "visual", "record", "edit", "review", "approved", "parked"]; // "approved" = Eduardo's go to post: the daily content task picks it up
-const ST_NAME = { new:"New", refining:"Refining", approved:"Approved", icebox:"Icebox", dead:"Dead", copy:"Copy", visual:"Visual", record:"Record", edit:"Edit", review:"Review", parked:"Parked", ready:"Ready to post", posted:"Posted", other:"Other" };
-const ST_GROUP = { new:"idea", refining:"idea", approved:"pack", icebox:"shelf", dead:"shelf", copy:"script", visual:"script", record:"prod", edit:"prod", review:"prod", parked:"shelf", ready:"pub", posted:"pub", other:"shelf" };
+const IDEA_ST = ["new", "refining", "approved", "drafted", "icebox", "dead"]; // "drafted" = Jorge already turned it into a piece
+const DRAFT_ST = ["copy", "visual", "record", "edit", "review", "approved", "rejected", "parked"]; // "review" needs a design: line (4 Dec 2026) // "approved" = Eduardo's go to post: the daily content task picks it up
+const ST_NAME = { new:"New", refining:"Refining", approved:"Approved", drafted:"Became a piece", rejected:"Rejected", icebox:"Icebox", dead:"Rejected", copy:"Copy", visual:"Visual", record:"Record", edit:"Edit", review:"Review", parked:"Parked", ready:"Ready to post", posted:"Posted", other:"Other" };
+const ST_GROUP = { new:"idea", refining:"idea", approved:"pack", drafted:"shelf", rejected:"shelf", icebox:"shelf", dead:"shelf", copy:"script", visual:"script", record:"prod", edit:"prod", review:"prod", parked:"shelf", ready:"pub", posted:"pub", other:"shelf" };
 const CH = { IG:"Instagram", FB:"Facebook", TT:"TikTok", SK:"Skool", YT:"YouTube", YS:"YouTube Shorts", LI:"LinkedIn", X:"X / Threads", NL:"Newsletter", EM:"Email", PC:"Podcast", WEB:"Web", AD:"Ads" };
 const STAGE_OF = { "01 IDEAS":"ideas", "02 DRAFTS":"drafts", "03 READY TO POST":"ready", "04 POSTED":"posted" };
 const METRICS = [
@@ -860,6 +970,7 @@ function parseNote(file, text) {
     postedAt: dateOf(p.posted_at), scheduledAt: dateOf(p.scheduled_at), date: dateOf(p.date) || dateOf(file.name),
     approved: String(p.approved || ""), awareness: STEP[aw] ? aw : "", awStatus: String(p.awareness_status || ""),
     score: (p.score !== undefined && p.score !== "" && isFinite(+p.score)) ? +p.score : null, scoreDetail: String(p.score_detail || ""), sendTest: String(p.send_test || ""),
+    design: String(p.design || "").replace(/^["']|["']$/g, ""), awWhy: String(p.awareness_why || ""),
     angle: String(p.angle || ""), keyword: String(p.keyword || ""), feedback: String(p.feedback || ""), cs: Array.isArray(p.cs) ? p.cs.map(String) : (p.cs ? String(p.cs).split(/\s*,\s*/).filter(Boolean) : []),
     fm: p, body, perf: parsePerf(body), checkpoints: parseCheckpoints(p.checkpoints),
   };
@@ -1292,7 +1403,7 @@ function journey() {
   });
   const bands = BANDS.map((b) => { const rs = rows.filter((r) => r.s.band === b), count = rs.reduce((a, r) => a + r.list.length, 0);
     return { name: b, rows: rs, count, share: T.length ? count / T.length : 0, flags: rs.filter((r) => r.flag).length }; });
-  const present = new Set(N.map(famOf)), base = LANE_FAMS[laneCode()] || {};
+  const present = new Set(N.map(famOf)), base = laneCode() ? (LANE_FAMS[laneCode()] || {}) : ALL_FAMS;
   return { N, T, rows, bands, flagsOn, fams: FAM_ORDER.filter((f) => base[f] || present.has(f)) };
 }
 function changeLog(L) {
@@ -1300,13 +1411,13 @@ function changeLog(L) {
   <p class="small muted" style="margin-top:8px">The notes that changed last in Drive, whoever changed them: you, an agent's routine or this page.</p>`;
 }
 function vJourney() {
-  const J = journey(), fams = J.fams, code = laneCode(), base = LANE_FAMS[code] || {}, planned = FAM_PLANNED[code] || [];
+  const J = journey(), fams = J.fams, code = laneCode(), base = code ? (LANE_FAMS[code] || {}) : ALL_FAMS, planned = FAM_PLANNED[code] || [];
   const widths = [100, 80, 62, 46];
   const funnel = `<section class="card"><div class="spread" style="margin-bottom:10px"><h3>The funnel at a glance</h3><span class="small muted">${J.T.length} of ${J.N.length} pieces have a step, grouped into the four stages of the funnel</span></div>
     <div class="funnelv">${J.bands.map((b, i) => `<div class="fband" style="width:${widths[i]}%;background:var(--s${BAND_COLOR[b.name]});color:var(--on-s${BAND_COLOR[b.name]})">
       <div><b>${b.name}</b> <span class="fs">${b.rows.map((r) => esc(r.s.name)).join(" · ")}</span><div class="fs">${esc(BAND_NOTE[b.name])}${b.flags ? ` · ${b.flags} step${b.flags > 1 ? "s" : ""} flagged` : ""}</div></div>
       <div class="fn">${b.count}<div class="fs">${pctS(b.share)}</div></div></div>`).join("")}</div>
-    ${J.T.length < J.N.length ? `<p class="small muted" style="margin-top:10px">${J.N.length - J.T.length} pieces have no step yet (last row of the table). ${proposed(J.N).length ? `${proposed(J.N).length} steps are proposed and wait for your confirmation in <a href="#today" data-act="view" data-k="today">Today</a>.` : ""}</p>` : ""}</section>`;
+    ${J.T.length < J.N.length ? `<p class="small muted" style="margin-top:10px">${J.N.length - J.T.length} pieces have no step yet (last row of the table). Jorge sets them on his next run.</p>` : ""}</section>`;
   const famHead = (f) => `<th><div class="fh"><span>${FAM_NAME[f]}${f === "ads" ? ' <span class="chip paid">paid</span>' : ""}${planned.includes(f) ? ' <span class="chip">planned</span>' : ""}</span><small>${esc(base[f] || [...new Set(J.N.filter((n) => famOf(n) === f).map((n) => CH[n.ch] || n.ch || "No channel"))].join(", "))}</small></div></th>`;
   const cell = (key, list, f) => { const v = list.filter((n) => famOf(n) === f), k = `${key}|${f}`;
     return `<td><button class="cell ${v.length ? "" : "zero"} ${f === "ads" ? "paid" : ""}" data-act="${v.length || key === "none" ? "jcell" : "jcreate"}" data-k="${k}" aria-pressed="${S.jcell === k}" aria-label="${key === "none" ? "No step yet" : STEP[key].name} in ${FAM_NAME[f]}: ${v.length} pieces"><b>${v.length}</b><span>${v.length ? `${v.filter((n) => n.stage === "posted").length} posted` : key === "none" ? "" : "+ create"}</span></button></td>`; };
@@ -1318,7 +1429,7 @@ function vJourney() {
     const L = J.N.filter((n) => (step === "none" ? !n.awareness : n.awareness === step) && (!f || famOf(n) === f));
     picked = `<section class="card"><h3>${step === "none" ? "No step yet" : esc(STEP[step].name)}${f ? ` · ${FAM_NAME[f]}` : ""}: ${L.length}</h3><div class="list">${L.slice(0, 80).map((n) => row(n, n.awStatus === "proposed" ? `<button class="btn xs primary" data-act="confirmstep" data-id="${esc(n.fileId)}">Confirm ${esc(STEP[n.awareness].name)}</button>` : "")).join("") || empty("None.")}</div></section>`;
   }
-  return head("Journey", "Which step of the customer's journey is missing content, in every kind of channel you run. Click a number to see the pieces; click an empty cell to start an idea for it.") + funnel + `
+  return head("Journey", "") + funnel + `
   <section class="card"><div class="tablewrap"><table class="jt"><thead><tr><th>Step</th>${fams.map(famHead).join("")}<th>Share of tagged</th></tr></thead><tbody>
     ${J.bands.map((b) => `<tr class="bandrow"><td colspan="${fams.length + 2}"><span>${b.name}</span></td></tr>${b.rows.map((r) => `<tr><th class="rowhead" scope="row"><span class="step s${r.s.n}">${r.s.n}. ${r.s.name}</span><div class="small muted" style="font-weight:400;text-transform:none;letter-spacing:0;margin-top:4px;font-family:var(--f-body)">${esc(r.s.talks)}</div></th>${fams.map((f) => cell(r.s.key, r.list, f)).join("")}${shareCell(r)}</tr>`).join("")}`).join("")}
     <tr class="bandrow"><td colspan="${fams.length + 2}"><span>Not tagged</span></td></tr>
@@ -1488,18 +1599,19 @@ function vSettings() {
 }
 
 
-/* ================= v5 (4 Dec 2026): the interface ================= */
-const LIMIT = 7; // pieces waiting per business (Eduardo, 24 Oct 2026)
+/* ================= v5.1 (4 Dec 2026): the interface ================= */
+const REVIEW_CAP = 10; // finished pieces waiting for Eduardo's review, per business (4 Dec 2026)
+const PER_RUN = 3;     // finished pieces Jorge makes per business per daily run (4 Dec 2026)
 const SVG = (d, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   foryou: SVG('<path d="M3 13.5h4.5l1.8 2.8h5.4l1.8-2.8H21"/><path d="M5.2 5h13.6L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5.5z"/>'),
   pipeline: SVG('<rect x="3" y="4" width="5" height="16" rx="1.6"/><rect x="10" y="4" width="5" height="11" rx="1.6"/><rect x="17" y="4" width="4" height="7" rx="1.6"/>'),
+  journey: SVG('<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/>'),
   calendar: SVG('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   results: SVG('<path d="M5 20v-7M11 20V5M17 20v-10M3 20h18"/>'),
   system: SVG('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
   plus: SVG('<path d="M12 5v14M5 12h14"/>'),
   more: SVG('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
-  close: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
   refresh: SVG('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
   search: SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
   chev: SVG('<path d="m9 6 6 6-6 6"/>', "ic chev"),
@@ -1511,76 +1623,97 @@ const ICON = {
 };
 const TOWER = `<svg class="tw" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f6b5a"/><g stroke="#f5c400" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M19 25 L32 12 L45 25 Z"/><path d="M22 25 H42 V32 H22 Z"/><path d="M25 32 L19 54 M39 32 L45 54 M22 44 H42"/></g></svg>`;
 
-Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" }, pview: ls.get("whs.pview") === "list" ? "list" : "board", pstage: "", needs: false, shelf: false, q: "", sheet: null, showAll: {} });
+Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" }, pview: ls.get("whs.pview") === "list" ? "list" : "board", pstage: "", needs: false, shelf: false, fstep: "", q: "", sheet: null, showAll: {}, bizOpen: false });
 
 /* ---- businesses ---- */
 const bcode = (key) => key === "all" ? "all" : ({ AI: "ai", PB: "pb", CR: "cr" }[laneOf(key)?.code] || "none");
 const bdot = (key) => `<span class="bdot ${bcode(key)}"></span>`;
 const bname = (key) => key === "all" ? "All businesses" : key === "none" ? "No business" : (laneOf(key)?.name || "—");
 const bizKeys = () => [...S.lanes.map((l) => l.key), ...(S.notes.some((n) => n.lane === "none") ? ["none"] : [])];
+const bcount = (k) => k === "all" ? S.notes.length : S.notes.filter((n) => n.lane === k).length;
 
 /* ---- where a piece is, and who it waits on ---- */
+let SRC = { key: "", set: new Set() };
+function sourceSet() { // idea names that already became a piece (the piece's `source idea:`)
+  const key = `${S.loadedAt}|${S.notes.length}`;
+  if (SRC.key !== key) SRC = { key, set: new Set(S.notes.map((x) => String(x.fm["source idea"] || "").replace(/^\[\[|\]\]$/g, "").split("|")[0].trim()).filter(Boolean)) };
+  return SRC.set;
+}
 const isSched = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt >= isoToday());
-const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead")) || (n.stage === "drafts" && n.status === "parked");
+const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
 function stageOf(n) {
   if (n.stage === "posted") return "posted";
   if (isShelf(n)) return "shelf";
   if (n.stage === "ready" || isSched(n)) return "ready";
-  if (n.stage === "ideas") return n.status === "approved" ? "queued" : "ideas";
-  if (n.status === "review") return "review";
+  if (n.stage === "ideas") return n.status === "drafted" || (n.status === "approved" && sourceSet().has(n.name.replace(/\.md$/i, ""))) ? "drafted" : n.status === "approved" ? "queued" : "ideas";
+  if (n.status === "review") return n.design ? "review" : "making"; // review means finished: text AND design
   if (n.status === "approved") return "ready";
   return "making";
 }
 const STAGES = [
-  { k: "ideas", name: "Ideas", who: "you", hint: "Approve the ones worth making. The rest go to the icebox." },
-  { k: "queued", name: "Approved ideas", who: "jorge", hint: "Waiting for Jorge to draft them." },
-  { k: "making", name: "In production", who: "jorge", hint: "Jorge writes and designs. Videos wait for you to record." },
-  { k: "review", name: "Your review", who: "you", hint: "Approve to post, or send back with feedback." },
-  { k: "ready", name: "Ready to post", who: "jorge", hint: "Approved. Jorge schedules them in Meta Business Suite." },
-  { k: "posted", name: "Posted", who: "done", hint: "Live. Readings at 1, 3, 7, 30 and 90 days." },
-  { k: "shelf", name: "Parked & icebox", who: "done", hint: "Parked drafts (the bank) and ideas on ice. Nothing is deleted." },
+  { k: "ideas", name: "Ideas", who: "you", hint: "Decide: approve the idea, put it on ice, or reject it." },
+  { k: "queued", name: "Approved ideas", who: "jorge", hint: "You said yes to the idea. Jorge turns it into a finished piece: text and design." },
+  { k: "making", name: "In production", who: "jorge", hint: "Jorge writes and designs. Only the ones marked You need you (videos to record)." },
+  { k: "review", name: "Your review", who: "you", hint: "Finished pieces with their design. Approve to post, send back with feedback, or reject." },
+  { k: "ready", name: "Ready to post", who: "jorge", hint: "You approved them. Jorge schedules them." },
+  { k: "posted", name: "Posted", who: "done", hint: "Live. Jorge reads their numbers at 1, 3, 7, 30 and 90 days." },
+  { k: "shelf", name: "Parked, icebox & rejected", who: "done", hint: "Nothing is deleted. Parked drafts can come back; rejected ones don't." },
 ];
 const STG = Object.fromEntries(STAGES.map((s) => [s.k, s]));
 const ageDays = (n) => { const d = dateOf(n.file?.modifiedTime) || n.date; return d ? Math.max(0, daysAgo(d)) : 0; };
 const ageTxt = (n) => { const d = ageDays(n); return d === 0 ? "today" : `${d} d`; };
+function nextRunDate() { const now = new Date(), t = new Date(now); t.setHours(6, 52, 0, 0); if (now > t) t.setDate(t.getDate() + 1); return t; }
+const dayShort = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 function laneQ(key) {
-  const L = S.notes.filter((n) => n.lane === key && (n.stage === "drafts" || n.stage === "ready") && !isShelf(n) && !n.scheduledAt);
-  const q = { n: L.length, review: 0, record: 0, jorge: 0, ready: 0 };
-  for (const n of L) { const s = stageOf(n); if (s === "review") q.review++; else if (s === "ready") q.ready++; else if (n.status === "record") q.record++; else q.jorge++; }
-  q.full = q.n >= LIMIT; q.ideas = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").length; q.bank = S.notes.filter((n) => n.lane === key && n.stage === "drafts" && n.status === "parked").length;
+  const q = { review: 0, record: 0, jorge: 0, ready: 0 };
+  for (const n of S.notes) { if (n.lane !== key) continue; const s = stageOf(n); if (s === "review") q.review++; else if (s === "ready") q.ready++; else if (s === "making") { if (n.status === "record") q.record++; else q.jorge++; } }
+  q.full = q.review >= REVIEW_CAP;
+  q.queued = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   return q;
 }
-function nextRun() { const now = new Date(), t = new Date(now); t.setHours(6, 52, 0, 0); if (now > t) t.setDate(t.getDate() + 1); return `${t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, 6:52`; }
+function etaOf(n) { // when Jorge should deliver an approved idea as a finished piece
+  if (n.lane === "none") return { none: true };
+  const q = laneQ(n.lane); if (q.full) return { full: true, q };
+  const before = q.jorge + q.queued.findIndex((x) => x.fileId === n.fileId); // Jorge finishes his own pieces first, then approved ideas, oldest first
+  if (before >= REVIEW_CAP - q.review) return { later: true, q };
+  const d = nextRunDate(); d.setDate(d.getDate() + Math.floor(before / PER_RUN)); return { date: d, q };
+}
 function waitOf(n) {
   const s = stageOf(n);
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
-  if (s === "queued") return laneQ(n.lane).full ? { who: "jorge", label: "Waiting for room", cls: "warn" } : { who: "jorge", label: "Next run", cls: "" };
+  if (s === "queued") { const e = etaOf(n); return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
   if (s === "making") {
     if (n.status === "record") return { who: "you", label: "Record", cls: "you" };
+    if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
     const stuck = ageDays(n) > 2; return { who: "jorge", label: `${stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
   if (s === "review") return { who: "you", label: "Review", cls: "you" };
   if (s === "ready") return isSched(n) ? { who: "", label: `Live ${fmtDate(n.scheduledAt)}`, cls: "ok" } : n.stage === "ready" ? { who: "jorge", label: "Ready to post", cls: "ok" } : { who: "jorge", label: "To schedule", cls: "ok" };
   if (s === "posted") return { who: "", label: n.postedAt ? `Posted ${fmtDate(n.postedAt)}` : "Posted", cls: "" };
-  return { who: "", label: n.status === "parked" ? "Parked" : ST_NAME[n.status] || "Shelf", cls: "" };
+  if (s === "drafted") return { who: "", label: "Became a piece", cls: "ok" };
+  return { who: "", label: n.status === "parked" ? "Parked" : n.status === "rejected" ? "Rejected" : n.status === "dead" ? "Rejected" : ST_NAME[n.status] || "Shelf", cls: "" };
 }
 const wtag = (n) => { const w = waitOf(n); return `<span class="wt ${w.cls}">${w.who === "you" ? "You · " : w.who === "jorge" ? "Jorge · " : ""}${esc(w.label)}</span>`; };
 function whyText(n) {
-  const s = stageOf(n), q = n.lane !== "none" ? laneQ(n.lane) : null, nm = bname(n.lane);
-  if (s === "ideas") return "Your call: approve it and it joins Jorge's queue for a draft, or put it on ice.";
+  const s = stageOf(n), nm = bname(n.lane);
+  if (s === "ideas") return "Your call on the idea only: approving it tells Jorge to make it. You'll approve the finished post separately, with its design in front of you.";
   if (s === "queued") {
-    if (!q) return "It has no business yet. Jorge assigns one, then it follows that business's queue.";
-    if (q.full) return `${nm} has ${q.n} pieces waiting and the limit is ${LIMIT}, so Jorge drafts nothing new there until it drops below ${LIMIT}. To make room: review (${q.review}) and record (${q.record}).`;
-    return `${nm} has room (${q.n} of ${LIMIT}). Jorge drafts one piece a day per business; next run ${nextRun()}. Parked pieces still worth posting go first.`;
+    const e = etaOf(n);
+    if (e.none) return "It has no business yet. Jorge assigns one first.";
+    if (e.full) return `${nm} already has ${e.q.review} finished pieces waiting for your review (the most is ${REVIEW_CAP}). Jorge makes nothing new there until you approve or reject some.`;
+    if (e.later) return `Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish and ${e.q.queued.length} approved idea${e.q.queued.length === 1 ? "" : "s"} in ${nm}; this one comes after you review some of them.`;
+    return `Jorge makes up to ${PER_RUN} finished pieces per business on each morning run, oldest approved idea first. Expected in your review: ${dayShort(e.date)} (an estimate).`;
   }
   if (s === "making") {
-    if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it next.";
-    return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The daily run finishes the oldest stuck piece first and sends it to your review.` : "Jorge is writing or designing it. It comes to your review when text and visual are done.";
+    if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it and sends it to your review.";
+    if (n.status === "review") return "Jorge marked it for review but its design isn't attached, so it isn't in your review yet. He builds the design first.";
+    return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
   }
-  if (s === "review") return "Text and visual are ready. Approve it to post, or tell Jorge what to change.";
-  if (s === "ready") return isSched(n) ? `Scheduled to go live ${fmtDay(n.scheduledAt)}.` : n.stage === "ready" ? "Ready to post." : "You approved it. Jorge schedules it in Meta Business Suite on the next run.";
-  if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}. Jorge reads its numbers at 1, 3, 7, 30 and 90 days.` : "Posted.";
-  return n.status === "parked" ? "Parked in the bank. Jorge brings it back when there's room and it's still worth posting." : "On ice. Bring it back any time.";
+  if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
+  if (s === "ready") return isSched(n) ? `Scheduled to go live ${fmtDay(n.scheduledAt)}.` : n.stage === "ready" ? "Ready to post." : "You approved it. Jorge schedules it on the next run.";
+  if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
+  if (s === "drafted") return `Jorge turned this idea into a piece${n.fm.piece ? `: ${stripMd(String(n.fm.piece))}` : ""}.`;
+  return n.status === "parked" ? `Parked in the bank${n.fm["park note"] ? `: ${stripMd(String(n.fm["park note"]))}` : ""}. Jorge brings it back if it's still worth posting.` : n.status === "rejected" || n.status === "dead" ? "Rejected. Kept so it isn't repeated." : "On ice. Bring it back any time.";
 }
 const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && n.status === "record"); };
 
@@ -1588,62 +1721,168 @@ const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "
 const APPROVE = () => ({ status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` });
 function moveFor(n, to) {
   const s = stageOf(n);
-  if (s === "ideas" && to === "queued") return { changes: { status: "approved" }, label: "Idea approved" };
-  if ((s === "ideas" || s === "queued") && to === "icebox") return { changes: { status: "icebox" }, label: "Moved to the icebox" };
+  if (s === "ideas" && to === "queued") return { changes: { status: "approved" }, label: "Idea approved: Jorge will make it" };
+  if ((s === "ideas" || s === "queued") && to === "icebox") return { changes: { status: "icebox" }, label: "Idea moved to the icebox" };
+  if ((s === "ideas" || s === "queued") && to === "reject") return { changes: { status: "dead" }, label: "Idea rejected" };
   if (s === "queued" && to === "ideas") return { changes: { status: "new" }, label: "Back to ideas" };
   if (s === "shelf" && n.stage === "ideas" && to === "ideas") return { changes: { status: "new" }, label: "Back to ideas" };
   if (s === "review" && to === "ready") return { changes: APPROVE(), label: "Approved to post" };
+  if (s === "review" && to === "reject") return { changes: { status: "rejected" }, label: "Piece rejected" };
   if (s === "review" && to === "making") return { feedback: true };
   if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt && to === "review") return { changes: { status: "review", approved: null }, label: "Approval undone" };
+  if (s === "shelf" && n.stage === "drafts" && n.status === "rejected" && to === "review") return { changes: { status: "review" }, label: "Back in your review" };
   return null;
 }
 const canDrag = (n) => ["ideas", "queued", "review"].includes(stageOf(n)) || (stageOf(n) === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) || (isShelf(n) && n.stage === "ideas");
 function blockedMsg(n) {
   const s = stageOf(n);
-  if (s === "making") return n.status === "record" ? "Record it first, then tap “I recorded it”." : "Pieces in production move on their own: Jorge sends them to your review when they're done.";
+  if (s === "making") return n.status === "record" ? "Record it first, then tap “I recorded it”." : "Pieces in production move on their own: Jorge sends them to your review when text and design are done.";
   if (s === "posted") return "Posted pieces stay where they are.";
   if (s === "ready") return "Scheduled pieces can't be moved from here.";
   return "This one can't be moved.";
 }
 function quick(n, size = "sm") {
   const s = stageOf(n), id = esc(n.fileId);
-  if (s === "ideas") return `<button class="b ${size} pri" data-act="mv" data-to="queued" data-id="${id}">Approve</button><button class="b ${size}" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`;
-  if (s === "review") return `<button class="b ${size} pri" data-act="mv" data-to="ready" data-id="${id}">Approve</button><button class="b ${size}" data-act="changes" data-id="${id}">Changes</button>`;
+  if (s === "ideas") return `<button class="b ${size} pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button><button class="b ${size}" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
+  if (s === "review") return `<button class="b ${size} pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
   if (s === "making" && n.status === "record") return `<button class="b ${size} you" data-act="recorded" data-id="${id}">I recorded it</button>`;
   return "";
 }
 
+/* ---- design: the images in the piece's output folder, read from Drive ---- */
+const IMG = /\.(png|jpe?g|webp|gif)$/i;
+const visualPaths = (n) => [n.design, ...[...n.body.matchAll(/`([^`\n]*?(?:Piezas|OUTPUTS|Outputs)\/[^`\n]*)`/g)].map((m) => m[1])].filter(Boolean);
+const FOLDER = new Map(), KIDS = new Map();
+async function resolveFolder(path) {
+  let segs = path.trim().replace(/^\/+|\/+$/g, "").replace(/^My Drive\//, "").split("/").filter(Boolean);
+  if (/\.[a-z0-9]{2,4}$/i.test(segs[segs.length - 1] || "")) segs = segs.slice(0, -1);
+  let cur = "root", key = "";
+  for (const s of segs) {
+    key += `/${s}`;
+    if (!FOLDER.has(key)) { const parent = cur; FOLDER.set(key, folderIn(parent, s).then((f) => f ? f.id : null).catch(() => null)); }
+    cur = await FOLDER.get(key); if (!cur) return null;
+  }
+  return cur === "root" ? null : cur;
+}
+async function kidsOf(folder) { if (!KIDS.has(folder)) KIDS.set(folder, children(folder)); return KIDS.get(folder); }
+async function designFolder(n) {
+  for (const p of visualPaths(n)) { const f = await resolveFolder(p); if (f) return f; }
+  if (n.id && !MOCK_API) return (await list(`name = '${q(n.id)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`))[0]?.id || null;
+  return null;
+}
+const imgType = (name) => /\.png$/i.test(name) ? "image/png" : /\.webp$/i.test(name) ? "image/webp" : /\.gif$/i.test(name) ? "image/gif" : "image/jpeg";
+async function imageBlob(it) { const b = await (await api(`/drive/v3/files/${encodeURIComponent(it.id)}?alt=media`)).blob(); return new Blob([b], { type: imgType(it.name) }); }
+const GAL = new Map(); // note fileId → { st, items: [{ name, id, url }], folder, other }
+function paintGallery(n) { const el = document.querySelector(`#gal[data-id="${CSS.escape(n.fileId)}"]`); if (el) el.innerHTML = galleryInner(n); if (LB && LB.id === n.fileId) renderLB(); }
+async function loadGallery(n) {
+  if (GAL.has(n.fileId)) return;
+  GAL.set(n.fileId, { st: "loading", items: [] });
+  try {
+    const folder = await designFolder(n);
+    if (!folder) { GAL.set(n.fileId, { st: "none", items: [] }); return paintGallery(n); }
+    const kids = (await kidsOf(folder)).filter((k) => !isFolder(k)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const imgs = kids.filter((k) => IMG.test(k.name)).slice(0, 24);
+    const g = { st: "ok", items: imgs.map((k) => ({ name: k.name, id: k.id, url: "" })), folder, other: kids.length - imgs.length };
+    GAL.set(n.fileId, g); paintGallery(n);
+    await pool(g.items, 3, async (it) => { it.url = URL.createObjectURL(await imageBlob(it)); paintGallery(n); });
+  } catch (e) { console.warn("Atalaya: design images", e); GAL.set(n.fileId, { st: "err", items: [] }); paintGallery(n); }
+}
+function galleryInner(n) {
+  const g = GAL.get(n.fileId), id = esc(n.fileId);
+  if (!g || g.st === "loading") return `<div class="galmsg"><span class="spin"></span>Loading the design from Drive…</div>`;
+  if (g.st === "none") { const p = visualPaths(n)[0]; return `<div class="galmsg">${p ? `Couldn't find the design folder in Drive: <span class="mono">${esc(p)}</span>` : "No design attached to this piece."}</div>`; }
+  if (g.st === "err") return `<div class="galmsg">Couldn't load the images. <button class="b sm" data-act="galretry" data-id="${id}">Try again</button></div>`;
+  const open = `<a class="b sm ghost" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.folder)}" target="_blank" rel="noopener noreferrer">Open folder ${ICON.ext}</a>`;
+  if (!g.items.length) return `<div class="galmsg">No images in the design folder${g.other ? ` (${g.other} other file${g.other > 1 ? "s" : ""}, for example a video)` : ""}. ${open}</div>`;
+  return `<div class="gal">${g.items.map((it, i) => `<button class="gimg" data-act="lb" data-id="${id}" data-k="${i}" title="${esc(it.name)}" aria-label="Open image ${i + 1}">${it.url ? `<img src="${it.url}" alt="">` : `<span class="spin"></span>`}<span class="gn">${i + 1}</span></button>`).join("")}</div>
+    <div class="galfoot"><span>${g.items.length} image${g.items.length > 1 ? "s" : ""}${g.other ? ` · ${g.other} other file${g.other > 1 ? "s" : ""}` : ""} · open any image for the slideshow</span>${open}</div>`;
+}
+
+/* ---- thumbnails: the first image, kept small on this device ---- */
+const THUMB = new Map(); // note fileId → data URL ("" = none)
+const tdb = (() => {
+  let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("atalaya-thumbs", 1); r.onupgradeneeded = () => r.result.createObjectStore("t"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return {
+    async get(k) { try { const db = await open(); return await new Promise((res) => { const g = db.transaction("t").objectStore("t").get(k); g.onsuccess = () => res(g.result); g.onerror = () => res(undefined); }); } catch { return undefined; } },
+    async put(k, v) { try { (await open()).transaction("t", "readwrite").objectStore("t").put(v, k); } catch {} },
+  };
+})();
+const hasDesign = (n) => !!(n.design || (n.stage !== "ideas" && visualPaths(n).length));
+let thumbRunning = 0; const thumbQueue = [];
+function wantThumb(n) { if (THUMB.has(n.fileId) || thumbQueue.includes(n)) return; thumbQueue.push(n); pumpThumbs(); }
+function pumpThumbs() {
+  while (thumbRunning < 3 && thumbQueue.length) {
+    const n = thumbQueue.shift(); thumbRunning++;
+    makeThumb(n).catch((e) => { console.warn("Atalaya: thumbnail", n.id || n.title, e); return ""; }).then((url) => {
+      THUMB.set(n.fileId, url);
+      document.querySelectorAll(`[data-thumb="${CSS.escape(n.fileId)}"]`).forEach((el) => { if (url) { el.style.backgroundImage = `url("${url}")`; el.classList.add("on"); } else el.classList.add("none"); });
+    }).finally(() => { thumbRunning--; pumpThumbs(); });
+  }
+}
+async function makeThumb(n) {
+  const folder = await designFolder(n); if (!folder) return "";
+  const f = (await kidsOf(folder)).filter((k) => !isFolder(k) && IMG.test(k.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))[0];
+  if (!f) return "";
+  const key = `${f.id}:${f.md5Checksum || f.modifiedTime || ""}`, hit = await tdb.get(key); if (hit) return hit;
+  const bmp = await createImageBitmap(await imageBlob(f)), w = 360, h = Math.round((bmp.height * w) / bmp.width);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  const url = c.toDataURL("image/jpeg", 0.8); tdb.put(key, url); return url;
+}
+const thumbEl = (n, cls) => { const u = THUMB.get(n.fileId); return `<span class="${cls}${u ? " on" : u === "" ? " none" : ""}" data-thumb="${esc(n.fileId)}"${u ? ` style="background-image:url('${u}')"` : ""}></span>`; };
+let thumbIO = null;
+function observeThumbs() {
+  thumbIO?.disconnect();
+  thumbIO = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { thumbIO.unobserve(e.target); const n = S.notes.find((x) => x.fileId === e.target.dataset.thumb); if (n) wantThumb(n); } }, { rootMargin: "300px" });
+  document.querySelectorAll("[data-thumb]:not(.on):not(.none)").forEach((el) => thumbIO.observe(el));
+}
+
+/* ---- slideshow ---- */
+let LB = null;
+function renderLB() {
+  let root = document.getElementById("lb-root"); if (!root) { root = document.createElement("div"); root.id = "lb-root"; document.body.appendChild(root); }
+  const g = LB && GAL.get(LB.id); if (!g || !g.items?.length) { root.innerHTML = ""; return; }
+  LB.i = (LB.i + g.items.length) % g.items.length; const it = g.items[LB.i];
+  const inner = `<div class="lbbar"><span class="lbn">${LB.i + 1} / ${g.items.length}</span><span class="trunc">${esc(it.name)}</span><button class="b sm" data-act="lbclose">Close</button></div>
+    <div class="lbstage" id="lbstage"><button class="lbnav prev" data-act="lbgo" data-k="-1" aria-label="Previous">${ICON.left}</button>${it.url ? `<img src="${it.url}" alt="${esc(it.name)}" draggable="false">` : `<span class="spin"></span>`}<button class="lbnav next" data-act="lbgo" data-k="1" aria-label="Next">${ICON.right}</button></div>
+    <div class="lbthumbs">${g.items.map((x, j) => `<button class="lbt${j === LB.i ? " on" : ""}" data-act="lbto" data-k="${j}" aria-label="Image ${j + 1}">${x.url ? `<img src="${x.url}" alt="">` : ""}</button>`).join("")}</div>`;
+  const cur = root.querySelector(".lb"), label = `Design, image ${LB.i + 1} of ${g.items.length}`;
+  if (cur && cur.dataset.id === LB.id) { const sc = cur.querySelector(".lbthumbs")?.scrollLeft || 0; cur.innerHTML = inner; cur.setAttribute("aria-label", label); cur.querySelector(".lbthumbs").scrollLeft = sc; }
+  else root.innerHTML = `<div class="lb" role="dialog" aria-modal="true" data-id="${esc(LB.id)}" aria-label="${label}">${inner}</div>`;
+  root.querySelector(".lbt.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+const openLB = (id, i) => { LB = { id, i: Number(i) || 0 }; renderLB(); };
+const closeLB = () => { LB = null; renderLB(); };
+
 /* ---- filters ---- */
-const matchQ = (n) => { const q = S.q.trim().toLowerCase(); return !q || `${n.title} ${n.id} ${n.name}`.toLowerCase().includes(q); };
-const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)));
+const matchQ = (n) => { const qq = S.q.trim().toLowerCase(); return !qq || `${n.title} ${n.id} ${n.name}`.toLowerCase().includes(qq); };
+const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep));
 const byOld = (a, b) => ageDays(b) - ageDays(a) || (a.date || "").localeCompare(b.date || "");
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "");
 const SORT = { ideas: byNew, queued: (a, b) => (a.date || "").localeCompare(b.date || ""), making: byOld, review: byOld, ready: (a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9") || byOld(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
 function stageItems(k, N = inView()) {
   let L = N.filter((n) => stageOf(n) === k);
-  if (k === "posted") L = L.filter((n) => !n.postedAt || daysAgo(n.postedAt) <= 30 || S.showAll["posted-old"]);
+  if (k === "posted") L = L.filter((n) => !n.postedAt || daysAgo(n.postedAt) <= 30);
   return L.sort(SORT[k]);
 }
+const stepTagS = (n) => n.awareness ? `<span class="step s${STEP[n.awareness].n}" title="Awareness step${n.awStatus === "confirmed" ? " (you set it)" : " (set by Jorge)"}">${esc(STEP[n.awareness].name)}</span>` : "";
 
 /* ---- page frame ---- */
 function bizBtn() { return `<button class="bizbtn" data-act="bizpick">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>`; }
 function pageHead(title, sub, tools = "", biz = true, stack = false) {
   return `<header class="topbar${stack ? " stack" : ""}"><div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}</header>`;
 }
-// legacy screens (Results, System) call head(); inside v5 it becomes a short intro line under the page's own title
 const head = (title, sub, extra = "") => `<div class="lhead">${sub ? `<p>${sub}</p>` : "<span></span>"}${extra ? `<div class="tools">${extra}</div>` : ""}</div>`;
-
+const youCount = (N) => N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
 function sidebar() {
-  const N = scope(), you = N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
+  const N = scope(), you = youCount(N);
   const item = (tab, label, ct, hot) => `<button class="sbitem" data-act="tab" data-k="${tab}" aria-current="${S.tab === tab}">${ICON[tab]}<span>${label}</span>${ct ? `<span class="ct${hot ? " you" : ""}">${ct}</span>` : ""}</button>`;
-  const biz = ["all", ...bizKeys()].map((k) => `<button class="sbitem" data-act="biz" data-k="${esc(k)}" aria-current="${S.lane === k}">${bdot(k)}<span class="trunc">${esc(bname(k))}</span><span class="ct">${k === "all" ? S.notes.length : S.notes.filter((n) => n.lane === k).length}</span></button>`).join("");
+  const menu = S.bizOpen ? `<div class="bizmenu" role="menu">${["all", ...bizKeys()].map((k) => `<button class="bizitem" role="menuitemradio" aria-checked="${S.lane === k}" data-act="biz" data-k="${esc(k)}">${bdot(k)}<span class="trunc">${esc(bname(k))}</span><span class="ct">${bcount(k)}</span>${S.lane === k ? `<span class="ck">${ICON.check}</span>` : ""}</button>`).join("")}</div>` : "";
   return `<aside class="sb" aria-label="Navigation">
     <div class="brandrow">${TOWER}<span class="wordmark">Atalaya</span></div>
     <button class="b pri newbtn" data-act="new">${ICON.plus}New idea</button>
-    <nav aria-label="Screens">${item("foryou", "For You", you, true)}${item("pipeline", "Pipeline")}${item("calendar", "Calendar")}${item("results", "Results")}</nav>
-    <div class="sbhead">Businesses</div><nav aria-label="Businesses">${biz}</nav>
-    <div class="sbhead">System</div>${item("system", "Blueprint & settings")}
-    <div class="sbfoot" id="sync">${syncLine()}</div>
+    <div class="bizsel"><div class="sbhead" style="margin-top:0">Business</div><button class="bizcur" data-act="bizmenu" aria-haspopup="menu" aria-expanded="${S.bizOpen}">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>${menu}</div>
+    <nav aria-label="Screens">${item("foryou", "For You", you, true)}${item("pipeline", "Pipeline")}${item("journey", "Journey")}${item("calendar", "Calendar")}${item("results", "Results")}</nav>
+    <div class="sbbottom">${item("system", "Settings & system")}<div class="sbfoot" id="sync">${syncLine()}</div></div>
   </aside>`;
 }
 function syncLine() {
@@ -1652,22 +1891,37 @@ function syncLine() {
   return `<span class="dot ${ok ? (S.fromCache ? "warn" : "ok") : "bad"}"></span><span class="trunc">${ok ? (S.loadedAt ? `Up to date · ${ago(S.loadedAt)}` : "Connecting…") : "Signed out"}</span><button class="b icon sm" data-act="refresh" title="Read Drive again" aria-label="Read Drive again">${ICON.refresh}</button>`;
 }
 function tabbar() {
-  const N = scope(), you = N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
-  const t = (tab, label, extra = "") => `<button data-act="tab" data-k="${tab}" aria-current="${S.tab === tab || (tab === "more" && (S.tab === "results" || S.tab === "system"))}">${ICON[tab]}<span>${label}</span>${extra}</button>`;
+  const you = youCount(scope());
+  const t = (tab, label, extra = "") => `<button data-act="tab" data-k="${tab}" aria-current="${S.tab === tab || (tab === "more" && ["results", "system", "journey"].includes(S.tab))}">${ICON[tab]}<span>${label}</span>${extra}</button>`;
   return `<nav class="tabbar" aria-label="Screens">${t("foryou", "For You", you ? `<span class="badge">${you}</span>` : "")}${t("pipeline", "Pipeline")}<button class="plus" data-act="new" aria-label="New idea"><span class="pc2">${ICON.plus}</span></button>${t("calendar", "Calendar")}${t("more", "More")}</nav>`;
 }
 
-/* ---- For You ---- */
+/* ---- rows and cards ---- */
 function irow(n, acts = "", showBiz = S.lane === "all") {
   const where = [showBiz ? bname(n.lane) : "", n.ch ? (CH[n.ch] || n.ch) : ""].filter(Boolean).join(" · ");
-  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}"><span class="lead">${bdot(n.lane)}</span><div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${wtag(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
+  const lead = hasDesign(n) ? thumbEl(n, "rthumb") : `<span class="lead">${bdot(n.lane)}</span>`;
+  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
 }
+function kcard(n) {
+  const a = quick(n), s = stageOf(n);
+  return `<div class="kcard" data-open="${esc(n.fileId)}"${canDrag(n) ? ` data-drag="${esc(n.fileId)}"` : ""} tabindex="0" role="button" aria-label="${esc(n.title)}">
+    ${hasDesign(n) && s !== "ideas" && s !== "queued" ? thumbEl(n, "kthumb") : ""}
+    <div class="km"><span class="trunc">${n.ch ? esc(CH[n.ch] || n.ch) : esc(n.stage === "ideas" ? "Idea" : "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
+    <div class="kt">${esc(n.title)}</div>
+    ${n.feedback && s === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
+    <div class="kf">${wtag(n)}${stepTagS(n)}<span class="age" title="Last change in the note">${ageTxt(n)}</span></div>
+    ${a ? `<div class="kact">${a}</div>` : ""}
+  </div>`;
+}
+
+/* ---- For You ---- */
 function bizHealth(key) {
-  const q = laneQ(key), max = Math.max(q.n, LIMIT), w = (x) => `${(x / max) * 100}%`;
-  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q${q.full ? " over" : ""}">${q.n}<small> / ${LIMIT} waiting</small></span></div>
-    <div class="meter" role="img" aria-label="${q.n} waiting of ${LIMIT}"><i class="rv" style="width:${w(q.review)}"></i><i class="rc" style="width:${w(q.record)}"></i><i class="jo" style="width:${w(q.jorge)}"></i><i class="rd" style="width:${w(q.ready)}"></i><span class="lim" style="left:calc(${(LIMIT / max) * 100}% - 1px)"></span></div>
+  const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate()), make = Math.min(PER_RUN, REVIEW_CAP - q.review);
+  const note = q.full ? `<b>Your review is full.</b> Jorge makes nothing new here until you approve or reject some.` : `<b>Next run ${next}, 6:52:</b> up to ${make} finished piece${make === 1 ? "" : "s"}${q.jorge ? `, starting with Jorge's ${q.jorge} in production` : ""}${q.queued.length ? `${q.jorge ? ", then" : ", from"} ${q.queued.length} approved idea${q.queued.length > 1 ? "s" : ""}` : ""}.`;
+  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q${q.full ? " over" : ""}">${q.review}<small> / ${REVIEW_CAP} in your review</small></span></div>
+    <div class="meter" role="img" aria-label="${q.review} of ${REVIEW_CAP} in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
     <div class="legend"><span><i style="background:var(--you)"></i>${q.review} to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorge} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
-    <div class="note">${q.full ? `<b>At the limit.</b> Jorge drafts nothing new here until it's under ${LIMIT}${q.ideas ? `; ${q.ideas} approved idea${q.ideas > 1 ? "s" : ""} wait${q.ideas > 1 ? "" : "s"}` : ""}.` : `<b>Has room.</b> Next draft run ${nextRun()}${q.ideas ? ` · ${q.ideas} approved idea${q.ideas > 1 ? "s" : ""} in line` : ""}.`}</div></button>`;
+    <div class="note">${note}</div></button>`;
 }
 function connAlert() {
   if (S.expired) return `<div class="alert"><span class="dot bad"></span><div class="im"><b>Your Google session ended</b>What you see is from ${S.loadedAt ? ago(S.loadedAt) : "earlier"}. Changes need a new sign-in.</div><button class="b pri sm" data-act="signin">Sign in</button></div>`;
@@ -1677,39 +1931,27 @@ function connAlert() {
 function pForYou() {
   const N = scope();
   const rev = N.filter((n) => stageOf(n) === "review").sort(byOld), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record").sort(byOld);
-  const ideas = N.filter((n) => stageOf(n) === "ideas"), ready = N.filter((n) => stageOf(n) === "ready").sort(SORT.ready), steps = proposed(N).filter((n) => n.stage !== "ideas");
+  const ideas = N.filter((n) => stageOf(n) === "ideas"), ready = N.filter((n) => stageOf(n) === "ready").sort(SORT.ready);
   const posted = N.filter((n) => n.stage === "posted" && n.postedAt).sort(SORT.posted).slice(0, 5);
-  const youN = rev.length + rec.length;
-  const h = new Date().getHours(), hello = h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
-  const sub = `${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${youN ? `${youN} thing${youN > 1 ? "s" : ""} need${youN > 1 ? "" : "s"} you` : "nothing needs you right now"}`;
+  const youN = rev.length + rec.length, h = new Date().getHours(), hello = h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
+  const sub = `${hello}, Eduardo · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${youN ? `${youN} thing${youN > 1 ? "s" : ""} need${youN > 1 ? "" : "s"} you` : "nothing needs you right now"}`;
   const tile = (k, label, n, you) => `<button class="tile${you ? " you" : ""}${n ? "" : " zero"}" data-act="stagego" data-k="${k}"><span class="tl">${label}</span><b>${n}</b></button>`;
   const cap = (L, k, c) => L.length > c ? `<div class="row2"><button class="b sm ghost" data-act="stagego" data-k="${k}">See all ${L.length}</button></div>` : "";
   const left = `
-    <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Text and visual are ready. Approve to post, or send back with what to change.</p>
-      ${rev.length ? `<div class="ilist">${rev.slice(0, 8).map((n) => irow(n, quick(n))).join("")}</div>${cap(rev, "review", 8)}` : `<div class="caught"><b>Nothing to review</b>Jorge sends finished pieces here.</div>`}</section>
-    ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}
-    ${steps.length ? `<section class="grp"><h2>Steps to confirm <span class="ct">${steps.length}</span></h2><p class="gsub">Jorge proposed the awareness step. One tap confirms it.</p><div class="ilist">${steps.slice(0, 5).map((n) => irow(n, `<button class="b sm" data-act="confirmstep" data-id="${esc(n.fileId)}">${esc(STEP[n.awareness].name)} ✓</button>`)).join("")}</div></section>` : ""}`;
+    <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Open one to see every image, or approve from here.</p>
+      ${rev.length ? `<div class="ilist">${rev.slice(0, 8).map((n) => irow(n, quick(n))).join("")}</div>${cap(rev, "review", 8)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
+    ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}`;
   const lanes = S.lane === "all" ? S.lanes.map((l) => l.key) : S.lane !== "none" ? [S.lane] : [];
   const right = `
-    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Pieces waiting per business. Over ${LIMIT}, Jorge makes nothing new there.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
+    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Each business can have up to ${REVIEW_CAP} finished pieces waiting for you; Jorge makes up to ${PER_RUN} per business every morning.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
     <section class="grp"><h2>Ready to post <span class="ct">${ready.length}</span></h2>${ready.length ? `<div class="ilist">${ready.slice(0, 5).map((n) => irow(n)).join("")}</div>${cap(ready, "ready", 5)}` : `<div class="caught">Nothing approved yet.</div>`}</section>
     <section class="grp"><h2>Recently posted</h2>${posted.length ? `<div class="ilist">${posted.map((n) => irow(n)).join("")}</div>` : `<div class="caught">Nothing posted yet.</div>`}</section>`;
-  return pageHead("For You", `${hello}, Eduardo · ${sub}`) + connAlert() + `
+  return pageHead("For You", sub) + connAlert() + `
     <div class="tiles">${tile("review", "To review", rev.length, true)}${tile("making", "To record", rec.length, true)}${tile("ideas", "Ideas to decide", ideas.length)}${tile("ready", "Ready to post", ready.length)}</div>
     <div class="fy"><div class="fycol">${left}</div><div class="fycol">${right}</div></div>`;
 }
 
 /* ---- Pipeline ---- */
-function kcard(n) {
-  const a = quick(n);
-  return `<div class="kcard" data-open="${esc(n.fileId)}"${canDrag(n) ? ` data-drag="${esc(n.fileId)}"` : ""} tabindex="0" role="button" aria-label="${esc(n.title)}">
-    <div class="km"><span class="trunc">${n.ch ? esc(CH[n.ch] || n.ch) : esc(n.stage === "ideas" ? "Idea" : "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
-    <div class="kt">${esc(n.title)}</div>
-    ${n.feedback && stageOf(n) === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
-    <div class="kf">${wtag(n)}<span class="age" title="Last change in the note">${ageTxt(n)}</span></div>
-    ${a ? `<div class="kact">${a}</div>` : ""}
-  </div>`;
-}
 function colBody(k, L) {
   if (!L.length) return `<div class="kempty">Nothing here</div>`;
   if (S.lane !== "all") { const key = `${k}|one`, cap = S.showAll[key] ? 999 : 30; return L.slice(0, cap).map(kcard).join("") + (L.length > cap ? `<button class="kmore" data-act="showmore" data-k="${key}">Show ${L.length - cap} more</button>` : ""); }
@@ -1724,14 +1966,14 @@ function pPipeline() {
   const counts = Object.fromEntries(STAGES.map((s) => [s.k, stageItems(s.k, N).length]));
   const tools = `<div class="segc deskonly" role="group" aria-label="View"><button data-act="pview" data-k="board" aria-pressed="${S.pview === "board"}">Board</button><button data-act="pview" data-k="list" aria-pressed="${S.pview === "list"}">List</button></div>
     <label class="search">${ICON.search}<input type="search" data-in="pq" placeholder="Search" value="${esc(S.q)}" aria-label="Search pieces"></label>
+    <select class="tsel tsm" data-in="fstep" aria-label="Awareness step"><option value="">All steps</option>${STEPS.map((x) => `<option value="${x.key}" ${S.fstep === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select>
     <button class="tg" data-act="toggle" data-k="needs" aria-pressed="${S.needs}"><span class="dotyou"></span>Needs me</button>
-    <button class="tg" data-act="toggle" data-k="shelf" aria-pressed="${S.shelf}">Parked & icebox</button>`;
-  const sub = `From idea to posted${S.lane === "all" ? ", grouped by business" : ""}. ${S.pview === "board" ? "Drag a card to move it, or use its buttons." : "Tap a piece to open it."}`;
-  const phone = matchMedia("(max-width:760px)").matches;
-  if (phone) return pageHead("Pipeline", "", tools, true, true) + pStageList(N, counts);
+    <button class="tg" data-act="toggle" data-k="shelf" aria-pressed="${S.shelf}">Parked, icebox & rejected</button>`;
+  const sub = `From idea to posted${S.lane === "all" ? ", grouped by business" : ""}. Drag a card to move it, or use its buttons.`;
+  if (matchMedia("(max-width:760px)").matches) return pageHead("Pipeline", "", tools, true, true) + pStageList(N, counts);
   if (S.pview === "list") return pageHead("Pipeline", sub, tools, true, true) + pList(N);
   const board = `<div class="kb" id="kb" style="--cols:${cols.length}">${cols.map((k) => { const s = STG[k], L = stageItems(k, N); return `<section class="kcol" data-col="${k}" aria-label="${esc(s.name)}"><h3><span class="trunc">${esc(s.name)}</span> <span class="ct">${L.length}</span></h3><div class="khint">${s.who === "you" ? `<span class="whotag you">You</span> ` : s.who === "jorge" ? `<span class="whotag">Jorge</span> ` : ""}${esc(s.hint)}</div>${colBody(k, L)}</section>`; }).join("")}</div>
-    <p class="kfoot">${counts.posted} posted in the last 30 days: see <button class="kmore" data-act="tab" data-k="calendar">Calendar</button> or <button class="kmore" data-act="tab" data-k="results">Results</button>.</p>`;
+    <p class="kfoot">${counts.posted} posted in the last 30 days: <button class="kmore" data-act="tab" data-k="calendar">Calendar</button> · <button class="kmore" data-act="tab" data-k="results">Results</button></p>`;
   return pageHead("Pipeline", sub, tools, true, true) + board + `<div class="dock" id="dock"></div>`;
 }
 function pList(N) {
@@ -1749,25 +1991,29 @@ function pStageList(N, counts) {
   const pills = `<div class="spick" role="tablist">${order.map((x) => `<button data-act="pstage" data-k="${x}" aria-pressed="${x === k}" class="${STG[x].who === "you" && counts[x] ? "you" : ""}">${esc(STG[x].name)} <span class="n">${counts[x]}</span></button>`).join("")}</div><p class="stagehint">${esc(s.hint)}</p>`;
   if (!L.length) return pills + `<div class="caught">Nothing here.</div>`;
   const key = `phone|${k}`, cap = S.showAll[key] ? 999 : 25;
-  let body;
-  if (S.lane === "all") body = bizKeys().map((b) => { const G = L.filter((n) => n.lane === b); return G.length ? `<div class="bizhead">${bdot(b)}${esc(bname(b))} · ${G.length}</div><div class="ilist">${G.slice(0, cap).map((n) => irow(n, quick(n), false)).join("")}</div>` : ""; }).join("");
-  else body = `<div class="ilist">${L.slice(0, cap).map((n) => irow(n, quick(n))).join("")}</div>`;
+  const body = S.lane === "all" ? bizKeys().map((b) => { const G = L.filter((n) => n.lane === b); return G.length ? `<div class="bizhead">${bdot(b)}${esc(bname(b))} · ${G.length}</div><div class="ilist">${G.slice(0, cap).map((n) => irow(n, quick(n), false)).join("")}</div>` : ""; }).join("") : `<div class="ilist">${L.slice(0, cap).map((n) => irow(n, quick(n))).join("")}</div>`;
   return pills + body + (L.length > cap && S.lane !== "all" ? `<div class="row2"><button class="b sm ghost" data-act="showmore" data-k="${key}">Show ${L.length - cap} more</button></div>` : "");
+}
+
+/* ---- Journey: the matrix ---- */
+function pJourney() {
+  return pageHead("Journey", "The matrix: every awareness step against every kind of channel you run (video, social, ads, community, email, podcast, web). A number opens its pieces; an empty cell starts an idea for it. Jorge sets the step of every idea and piece.") + `<div class="legacy">${vJourney()}</div>`;
 }
 
 /* ---- Calendar ---- */
 function pCalendar() {
   const N = scope(), [y, m] = S.month.split("-").map(Number), first = new Date(y, m - 1, 1);
-  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7)); // weeks start Monday
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
   const ev = {}; const add = (d, n, sched) => (ev[d] ||= []).push({ n, sched });
   for (const n of N) { if (n.postedAt) add(n.postedAt, n, false); if (n.scheduledAt && n.stage !== "posted") add(n.scheduledAt, n, true); }
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const lead = (first.getDay() + 6) % 7, total = Math.ceil((lead + new Date(y, m, 0).getDate()) / 7) * 7;
   const cells = []; const d = new Date(start);
-  for (let i = 0; i < 42; i++) { cells.push(new Date(d)); d.setDate(d.getDate() + 1); if (i >= 34 && d.getMonth() !== m - 1) break; }
+  for (let i = 0; i < total; i++) { cells.push(new Date(d)); d.setDate(d.getDate() + 1); }
   const label = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-  const evBtn = (e) => `<button class="cev${e.sched ? " sched" : ""}" data-open="${esc(e.n.fileId)}" title="${esc(e.n.title)}">${bdot(e.n.lane)}<span>${esc(e.n.title)}</span></button>`;
+  const evBtn = (e) => `<button class="cev${e.sched ? " sched" : ""}" data-open="${esc(e.n.fileId)}" title="${esc(e.n.title)}">${hasDesign(e.n) ? thumbEl(e.n, "cth") : bdot(e.n.lane)}<span>${esc(e.n.title)}</span>${e.n.url ? `<i class="lnk" title="Has a link to the live post">↗</i>` : ""}</button>`;
   const grid = `<div class="cal">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => `<div class="dow">${x}</div>`).join("")}${cells.map((c) => { const k = iso(c), E = ev[k] || []; return `<div class="dc${c.getMonth() !== m - 1 ? " out" : ""}${k === isoToday() ? " today" : ""}"><span class="dn">${c.getDate()}</span>${E.slice(0, 3).map(evBtn).join("")}${E.length > 3 ? `<span class="cmore">+${E.length - 3} more</span>` : ""}</div>`; }).join("")}</div>
-    <div class="callegend calhint"><span><i></i>Posted</span><span><i class="s"></i>Scheduled</span></div>`;
+    <div class="callegend calhint"><span><i></i>Posted</span><span><i class="s"></i>Scheduled</span><span>↗ link to the live post · click any piece for its design and numbers</span></div>`;
   const days = Object.keys(ev).filter((k) => k.startsWith(S.month)).sort();
   const agenda = `<div class="agenda2">${days.length ? days.map((k) => `<section class="lsec"><h3>${fmtDay(k)}${k === isoToday() ? ` <span class="whotag you">Today</span>` : ""}</h3><div class="ilist">${ev[k].map((e) => irow(e.n)).join("")}</div></section>`).join("") : `<div class="caught" style="margin-top:12px">Nothing posted or scheduled this month.</div>`}</div>`;
   const tools = `<div class="calhead"><button class="b icon" data-act="month" data-k="-1" aria-label="Previous month">${ICON.left}</button><b>${label}</b><button class="b icon" data-act="month" data-k="1" aria-label="Next month">${ICON.right}</button><button class="b sm" data-act="month" data-k="0">Today</button></div>`;
@@ -1775,14 +2021,14 @@ function pCalendar() {
 }
 
 /* ---- Results, System, More ---- */
-const RESULTS = [["posts", "Posts", () => vMeasure()], ["hooks", "Hooks", () => vHooks()], ["funnel", "Funnel", () => vJourney()]];
+const RESULTS = [["posts", "Posts", () => vMeasure()], ["hooks", "Hooks", () => vHooks()]];
 const SYSTEM = [["overview", "Overview", () => vOverview()], ["blueprint", "Blueprint", () => vBlueprint()], ["playbook", "Playbook", () => vPlaybook()], ["businesses", "Businesses", () => vBusinesses()], ["agents", "Agents", () => vAgents()], ["settings", "Settings", () => connList() + vSettings()]];
 function subPage(title, sub, list, tab) {
   const cur = list.find(([k]) => k === S.sub[tab]) || list[0];
   return pageHead(title, sub, `<div class="segc" role="tablist">${list.map(([k, label]) => `<button data-act="sub" data-k="${k}" aria-pressed="${k === cur[0]}">${label}</button>`).join("")}</div>`, tab === "results") + `<div class="legacy">${cur[2]()}</div>`;
 }
-const pResults = () => subPage("Results", "How the posted pieces did.", RESULTS, "results");
-const pSystem = () => subPage("System", "The rules behind everything. They live in your notes; this is the easy way to read them.", SYSTEM, "system");
+const pResults = () => subPage("Results", "How the posted pieces did. The matrix by awareness step is in Journey.", RESULTS, "results");
+const pSystem = () => subPage("Settings & system", "The same for every business: the rules behind everything (they live in your notes), the agents and this app's settings.", SYSTEM, "system");
 function connList() {
   const sys = S.sys || {}, ok = S.auth === "in" && !S.expired, nl = Object.keys(sys.learn || {}).length;
   const r = (st, t, d) => `<div class="irow"><span class="lead"><span class="dot ${st}"></span></span><div class="im"><div class="tt">${esc(t)}</div>${d ? `<div class="mm">${esc(d)}</div>` : ""}</div></div>`;
@@ -1796,11 +2042,11 @@ function connList() {
 function pMore() {
   const r = (act, k, label, ico, sub = "") => `<div class="irow click" data-act="${act}" data-k="${k}" role="button" tabindex="0"><span class="lead" style="width:22px;color:var(--accent)">${ico}</span><div class="im"><div class="tt">${label}</div>${sub ? `<div class="mm">${sub}</div>` : ""}</div>${ICON.chev}</div>`;
   return pageHead("More", "", "", false) + `
-    <section class="grp" style="margin-top:6px"><h2>Results</h2><div class="ilist">${RESULTS.map(([k, l]) => r("subgo", `results|${k}`, l, ICON.results)).join("")}</div></section>
-    <section class="grp"><h2>System</h2><div class="ilist">${SYSTEM.map(([k, l]) => r("subgo", `system|${k}`, l, ICON.system)).join("")}</div></section>
+    <section class="grp" style="margin-top:6px"><div class="ilist">${r("tab", "journey", "Journey", ICON.journey, "The matrix: awareness steps × channels")}${RESULTS.map(([k, l]) => r("subgo", `results|${k}`, `Results · ${l}`, ICON.results)).join("")}</div></section>
+    <section class="grp"><h2>Settings & system</h2><div class="ilist">${SYSTEM.map(([k, l]) => r("subgo", `system|${k}`, l, ICON.system)).join("")}</div></section>
     <section class="grp"><h2>This device</h2><div class="ilist"><div class="irow"><span class="lead"><span class="dot ${S.auth === "in" && !S.expired ? "ok" : "bad"}"></span></span><div class="im"><div class="tt">${S.loadedAt ? `Up to date · ${ago(S.loadedAt)}` : "Not read yet"}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="refresh">Refresh</button></div></div></section>`;
 }
-const PAGES = { foryou: pForYou, pipeline: pPipeline, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
+const PAGES = { foryou: pForYou, pipeline: pPipeline, journey: pJourney, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
 
 /* ---- sign-in, loading ---- */
 function vSignIn() {
@@ -1823,7 +2069,7 @@ function render() {
   const kb = document.getElementById("kb"), keep = kb ? kb.scrollLeft : 0;
   app.innerHTML = `${banners}<div class="shell">${sidebar()}<main class="content" id="content">${page}</main></div>${tabbar()}`;
   const kb2 = document.getElementById("kb"); if (kb2 && keep) kb2.scrollLeft = keep;
-  renderSheet();
+  renderSheet(); observeThumbs();
 }
 function renderStatus() {
   const el = document.getElementById("sync"); if (el) el.innerHTML = syncLine();
@@ -1831,83 +2077,42 @@ function renderStatus() {
   if (!el && !lm && S.auth === "in") render();
 }
 
-
-/* ---- the design: images in the piece's output folder, read from Drive ---- */
-const GAL = new Map(); // note fileId → { st: loading | ok | none | err, items: [{ name, id, url }], folder, other }
-const IMG = /\.(png|jpe?g|webp|gif)$/i;
-const visualPaths = (n) => [...n.body.matchAll(/`([^`\n]*?(?:Piezas|OUTPUTS|Outputs)\/[^`\n]*)`/g)].map((m) => m[1]);
-async function resolveFolder(path) {
-  let segs = path.trim().replace(/^\/+|\/+$/g, "").replace(/^My Drive\//, "").split("/").filter(Boolean);
-  if (/\.[a-z0-9]{2,4}$/i.test(segs[segs.length - 1] || "")) segs = segs.slice(0, -1);
-  let cur = "root";
-  for (const s of segs) { const f = await folderIn(cur, s); if (!f) return null; cur = f.id; }
-  return cur === "root" ? null : cur;
-}
-function paintGallery(n) { const el = document.querySelector(`#gal[data-id="${CSS.escape(n.fileId)}"]`); if (el) el.innerHTML = galleryInner(n); }
-async function loadGallery(n) {
-  if (GAL.has(n.fileId)) return;
-  GAL.set(n.fileId, { st: "loading", items: [] });
-  try {
-    let folder = null;
-    for (const p of visualPaths(n)) { folder = await resolveFolder(p); if (folder) break; }
-    if (!folder && n.id && !MOCK_API) folder = (await list(`name = '${q(n.id)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`))[0]?.id || null;
-    if (!folder) { GAL.set(n.fileId, { st: "none", items: [] }); return paintGallery(n); }
-    const kids = (await children(folder)).filter((k) => !isFolder(k)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    const imgs = kids.filter((k) => IMG.test(k.name)).slice(0, 20);
-    const g = { st: "ok", items: imgs.map((k) => ({ name: k.name, id: k.id, url: "" })), folder, other: kids.length - imgs.length };
-    GAL.set(n.fileId, g); paintGallery(n);
-    await pool(g.items, 3, async (it) => {
-      const b = await (await api(`/drive/v3/files/${encodeURIComponent(it.id)}?alt=media`)).blob();
-      const type = /\.png$/i.test(it.name) ? "image/png" : /\.webp$/i.test(it.name) ? "image/webp" : /\.gif$/i.test(it.name) ? "image/gif" : "image/jpeg";
-      it.url = URL.createObjectURL(new Blob([b], { type })); paintGallery(n);
-    });
-  } catch (e) { console.warn("Atalaya: design images", e); GAL.set(n.fileId, { st: "err", items: [] }); paintGallery(n); }
-}
-function galleryInner(n) {
-  const g = GAL.get(n.fileId), id = esc(n.fileId);
-  if (!g || g.st === "loading") return `<div class="galmsg"><span class="spin"></span>Loading the design from Drive…</div>`;
-  if (g.st === "none") { const p = visualPaths(n)[0]; return `<div class="galmsg">${p ? `Couldn't find the design folder in Drive: <span class="mono">${esc(p)}</span>` : "This note doesn't point to a design folder yet."}</div>`; }
-  if (g.st === "err") return `<div class="galmsg">Couldn't load the images. <button class="b sm" data-act="galretry" data-id="${id}">Try again</button></div>`;
-  const open = `<a class="b sm ghost" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.folder)}" target="_blank" rel="noopener noreferrer">Open folder ${ICON.ext}</a>`;
-  if (!g.items.length) return `<div class="galmsg">No images in the folder yet${g.other ? ` (${g.other} other file${g.other > 1 ? "s" : ""})` : ""}. ${open}</div>`;
-  return `<div class="gal">${g.items.map((it, i) => it.url ? `<a class="gimg" href="${it.url}" target="_blank" rel="noopener" title="${esc(it.name)}"><img src="${it.url}" alt="${esc(it.name)}"><span>${i + 1}</span></a>` : `<div class="gimg ph"><span class="spin"></span></div>`).join("")}</div>
-    <div class="galfoot"><span>${g.items.length} image${g.items.length > 1 ? "s" : ""}${g.other ? ` · ${g.other} other file${g.other > 1 ? "s" : ""}` : ""}</span>${open}</div>`;
-}
-
 /* ---- sheets: a piece, a new idea, the business picker ---- */
 function pieceSheet(n, fb) {
   const s = stageOf(n), id = esc(n.fileId), canSend = n.stage === "drafts" && (n.status === "review" || n.status === "approved");
   const A = [];
-  if (s === "ideas") A.push(`<button class="b lg pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="dead" data-id="${id}">Dead</button>`);
-  if (s === "queued") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Back to ideas</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`);
-  if (s === "review") A.push(`<button class="b lg pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button>`, `<button class="b lg" data-act="changes" data-id="${id}">Needs changes</button>`);
+  if (s === "ideas") A.push(`<button class="b lg pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
+  if (s === "queued") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Undo: back to ideas</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
+  if (s === "review") A.push(`<button class="b lg pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "making" && n.status === "record") A.push(`<button class="b lg you" data-act="recorded" data-id="${id}">I recorded it</button>`);
   if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo approval</button>`);
   if (s === "shelf" && n.stage === "ideas") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Back to ideas</button>`);
+  if (s === "shelf" && n.status === "rejected") A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo: back to my review</button>`);
   const l = n.perf?.latest;
-  const metrics = l ? `<section class="sec"><h3>Latest reading${l.label ? ` · ${esc(l.label)}` : ""}</h3><div class="metrics">${METRICS.filter(([k]) => l[k] != null).map(([k, , label]) => `<div><b>${fmtNum(l[k])}</b><span>${label}</span></div>`).join("")}</div>${n.url ? `<div class="row2"><a class="b sm" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Open the post ${ICON.ext}</a></div>` : ""}</section>` : "";
+  const post = s === "posted" || n.url ? `<section class="sec"><h3>The post</h3><div class="row2" style="margin-top:0">${n.url ? `<a class="b pri" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">View the live post ${ICON.ext}</a>` : `<span class="hint" style="margin:0">The note has no link to the live post yet.</span>`}<button class="b" data-act="tab" data-k="results">All results</button></div>
+    ${l ? `<div class="metrics" style="margin-top:12px">${METRICS.filter(([k]) => l[k] != null).map(([k, , label]) => `<div><b>${fmtNum(l[k])}</b><span>${label}</span></div>`).join("")}</div><p class="hint">Latest reading${l.label ? `: ${esc(l.label)}` : ""}${l.date ? `, ${fmtDate(l.date)}` : ""} · ${n.perf.rows} reading${n.perf.rows === 1 ? "" : "s"} in the note (the full table is under Content).</p>` : `<p class="hint">No readings in the note yet.</p>`}</section>` : "";
+  const design = n.stage !== "ideas" ? `<section class="sec"><h3>Design</h3><div id="gal" data-id="${id}">${galleryInner(n)}</div></section>` : "";
+  const fbBox = n.stage !== "posted" ? `<section class="sec" id="fbsec"><h3>Feedback for Jorge</h3>
+      ${n.feedback ? `<div class="fbwait">Waiting for Jorge: ${esc(n.feedback)}</div>` : ""}
+      <textarea id="d-fb" class="fbtext" placeholder="${s === "review" ? "What should change before it's posted? Example: shorter hook; use my photo on the cover." : "Anything Jorge should know about this one."}"></textarea>
+      <div class="row2">${canSend ? `<button class="b pri" data-act="sendback" data-id="${id}">Send back with this feedback</button>` : ""}<button class="b" data-act="savefb" data-id="${id}">Save feedback</button></div>
+      <p class="hint">Saved in the note. Jorge applies it on his next run and keeps it as a lesson.</p></section>` : "";
   const body = n.body.replace(/^\s*#\s+.+\r?\n?/, "");
   const obs = `obsidian://open?vault=${encodeURIComponent(CONFIG.obsidianVault)}&file=${encodeURIComponent(n.path.replace(/\.md$/i, ""))}`;
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
-  const showFb = fb || !!n.feedback || s === "review";
+  const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
+  const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
   return `
     <div class="hero"><div class="pmeta">${bdot(n.lane)}<span>${esc(bname(n.lane))}</span>${n.ch ? `<span>· ${esc(CH[n.ch] || n.ch)}</span>` : ""}${n.id ? `<span class="mono">· ${esc(n.id)}</span>` : ""}</div>
       <h2 class="ptitle">${esc(n.title)}</h2>
-      <div class="pstate">${wtag(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span>${stepChip(n)}</div>
+      <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
       <p class="pwhy">${esc(whyText(n))}</p></div>
-    ${A.length ? `<div class="actions">${A.join("")}</div>` : ""}
-    ${n.stage !== "ideas" ? `<section class="sec"><h3>Design</h3><div id="gal" data-id="${id}">${galleryInner(n)}</div></section>` : ""}
-    <details class="sec" id="fbsec" ${showFb ? "open" : ""}><summary>Feedback for Jorge</summary>
-      ${n.feedback ? `<div class="fbwait">Waiting for Jorge: ${esc(n.feedback)}</div>` : ""}
-      <textarea id="d-fb" class="fbtext" placeholder="What should change? Example: shorter hook, and use my story about the first workshop."></textarea>
-      <p class="hint">Saved in the note. Jorge applies it on his next run and keeps it as a lesson.</p>
-      <div class="row2">${canSend ? `<button class="b pri" data-act="sendback" data-id="${id}">Send back with this feedback</button>` : ""}<button class="b" data-act="savefb" data-id="${id}">Save feedback</button></div></details>
-    ${metrics}
+    ${s === "review" ? design + actions + fbBox : post + actions + design + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
-    <section class="sec"><h3>Awareness step</h3><div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step yet</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Save</button>${n.awareness && n.awStatus === "proposed" ? `<button class="b pri" data-act="confirmstep" data-id="${id}">Confirm ${esc(STEP[n.awareness].name)}</button>` : ""}</div></section>
+    ${step}
     ${recordCard(n)}
     <details class="sec"><summary>Details</summary><dl class="kv">${props}</dl><p class="hint" style="overflow-wrap:anywhere">${esc(n.path)}</p>
-      <div class="row2"><a class="b sm" href="https://drive.google.com/file/d/${encodeURIComponent(n.fileId)}/view" target="_blank" rel="noopener noreferrer">Open in Drive ${ICON.ext}</a><a class="b sm" href="${esc(obs)}">Open in Obsidian</a></div></details>`;
+      <div class="row2"><a class="b sm" href="https://drive.google.com/file/d/${encodeURIComponent(n.fileId)}/view" target="_blank" rel="noopener noreferrer">Open the note in Drive ${ICON.ext}</a><a class="b sm" href="${esc(obs)}">Open in Obsidian</a></div></details>`;
 }
 function newSheet(p) {
   const def = p.lane || (S.lane !== "all" ? S.lane : (S.lanes[0]?.key || "none"));
@@ -1915,10 +2120,9 @@ function newSheet(p) {
   return `<form id="new-form" autocomplete="off" style="display:flex;flex-direction:column;gap:14px">
     <section class="sec"><h3>Business</h3><div class="bizseg" id="bizseg">${bizKeys().filter((k) => k !== "none").concat("none").map((k) => `<button type="button" data-act="newlane" data-k="${esc(k)}" aria-pressed="${k === def}">${bdot(k)}<span class="trunc">${esc(k === "none" ? "Not sure" : bname(k))}</span></button>`).join("")}</div><input type="hidden" name="lane" id="f-lane" value="${esc(def)}"></section>
     <section class="sec"><input class="tin big" id="f-title" name="title" type="text" required maxlength="120" placeholder="Working title"><textarea class="fbtext" id="f-text" name="text" rows="6" placeholder="The idea, the way you'd say it: what happened, what people should get from it…" style="margin-top:8px">${esc(p.text || "")}</textarea></section>
-    <section class="sec"><label class="switch"><span>Approve it now</span><input type="checkbox" name="approve"><i></i></label><p class="hint">Approved ideas go straight to Jorge's queue for a draft.</p></section>
-    <details class="sec" ${p.step ? "open" : ""}><summary>More options</summary>
-      <div class="field2"><label for="f-step">Awareness step</label><select id="f-step" name="step" class="tsel"><option value="">Not sure yet</option>${STEPS.map((x) => `<option value="${x.key}" ${p.step === x.key ? "selected" : ""}>${x.n}. ${x.name}: ${x.knows}</option>`).join("")}</select></div>
-      <div id="fit" style="margin-top:8px">${fitHtml(p.step || "", def)}</div>
+    <section class="sec"><div class="field2" style="margin-top:0"><label for="f-step">Awareness step</label><select id="f-step" name="step" class="tsel"><option value="">Let Jorge choose</option>${STEPS.map((x) => `<option value="${x.key}" ${p.step === x.key ? "selected" : ""}>${x.n}. ${x.name}: ${x.knows}</option>`).join("")}</select></div><div id="fit" style="margin-top:8px">${fitHtml(p.step || "", def)}</div></section>
+    <section class="sec"><label class="switch"><span>Approve the idea now</span><input type="checkbox" name="approve"><i></i></label><p class="hint">Jorge turns approved ideas into finished pieces; you approve the post later, with its design.</p></section>
+    <details class="sec"><summary>Channel, format, offer</summary>
       <div class="field2"><label for="f-ch">Channel</label><input class="tin" id="f-ch" name="channel" type="text" list="dl-ch" placeholder="Instagram, YouTube…"></div>
       <div class="field2"><label for="f-format">Format</label><input class="tin" id="f-format" name="format" type="text" list="dl-format" placeholder="Reel, carousel, article…"></div>
       <div class="field2"><label for="f-offer">Leads to</label><input class="tin" id="f-offer" name="offer" type="text" placeholder="The offer it points to"></div>
@@ -1929,12 +2133,12 @@ function newSheet(p) {
   </form>`;
 }
 function bizSheet() {
-  return `<div class="ilist bizlist">${["all", ...bizKeys()].map((k) => `<div class="irow click" data-act="biz" data-k="${esc(k)}" role="button" tabindex="0"><span class="lead">${bdot(k)}</span><div class="im"><div class="tt">${esc(bname(k))}</div><div class="mm">${k === "all" ? S.notes.length : S.notes.filter((n) => n.lane === k).length} notes</div></div>${S.lane === k ? `<span style="color:var(--accent)">${ICON.check}</span>` : ""}</div>`).join("")}</div>`;
+  return `<div class="ilist bizlist">${["all", ...bizKeys()].map((k) => `<div class="irow click" data-act="biz" data-k="${esc(k)}" role="button" tabindex="0"><span class="lead">${bdot(k)}</span><div class="im"><div class="tt">${esc(bname(k))}</div><div class="mm">${bcount(k)} notes</div></div>${S.lane === k ? `<span style="color:var(--accent)">${ICON.check}</span>` : ""}</div>`).join("")}</div>`;
 }
 function renderSheet() {
   const root = document.getElementById("drawer-root");
   const sh = S.auth === "in" ? S.sheet : null;
-  let n = null; if (sh?.kind === "piece") { n = S.notes.find((x) => x.fileId === sh.id); if (!n) { S.sheet = null; } }
+  let n = null; if (sh?.kind === "piece") { n = S.notes.find((x) => x.fileId === sh.id); if (!n) S.sheet = null; }
   if (!S.sheet) {
     const el = root.querySelector(".sheet"), sc = root.querySelector(".scrim");
     if (el) { el.classList.remove("on"); sc?.classList.remove("on"); document.body.style.overflow = ""; setTimeout(() => { if (!S.sheet) root.innerHTML = ""; }, 420); }
@@ -1950,16 +2154,15 @@ function renderSheet() {
     cur.classList.add("on"); root.querySelector(".scrim")?.classList.add("on"); document.body.style.overflow = "hidden";
     return;
   }
-  const narrow = sh.kind === "biz" ? " narrow" : "";
-  root.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet${narrow}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-key="${esc(key)}"><div class="grabber"></div>
-    <div class="shead"><div><button class="b sm ghost" data-act="close">Close</button></div><div class="stitle">${esc(title)}</div><div class="r">${sh.kind === "piece" ? `<a class="b sm icon" href="https://drive.google.com/file/d/${encodeURIComponent(n.fileId)}/view" target="_blank" rel="noopener noreferrer" title="Open in Drive" aria-label="Open in Drive">${ICON.ext}</a>` : ""}</div></div>
+  root.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet${sh.kind === "biz" ? " narrow" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-key="${esc(key)}"><div class="grabber"></div>
+    <div class="shead"><div><button class="b sm ghost" data-act="close">Close</button></div><div class="stitle">${esc(title)}</div><div class="r"></div></div>
     <div class="sbody">${body}</div></div>`;
   document.body.style.overflow = "hidden";
   const el = root.querySelector(".sheet"), sc = root.querySelector(".scrim");
   requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("on"); sc.classList.add("on"); }));
-  if (sh.fb) setTimeout(() => root.querySelector("#d-fb")?.focus(), 380);
-  if (sh.kind === "piece" && n.stage !== "ideas") guarded(() => loadGallery(n));
+  if (sh.fb) setTimeout(() => { const t = root.querySelector("#d-fb"); t?.scrollIntoView({ block: "center", behavior: "smooth" }); t?.focus({ preventScroll: true }); }, 420);
   if (sh.kind === "new") setTimeout(() => root.querySelector("#f-title")?.focus(), 380);
+  if (sh.kind === "piece" && n.stage !== "ideas") guarded(() => loadGallery(n));
 }
 const openPiece = (id, fb = false) => { S.sheet = { kind: "piece", id, fb }; renderSheet(); };
 const openNew = (preset = {}) => { S.sheet = { kind: "new", ...preset }; renderSheet(); };
@@ -1974,12 +2177,12 @@ function toast(msg, opts = {}) {
 }
 
 /* ---- navigation ---- */
-const LEGACY = { today: ["foryou"], foryou: ["foryou"], board: ["pipeline"], ideas: ["pipeline"], pipeline: ["pipeline"], calendar: ["calendar"], measure: ["results", "posts"], hooks: ["results", "hooks"], journey: ["results", "funnel"], overview: ["system", "overview"], blueprint: ["system", "blueprint"], playbook: ["system", "playbook"], businesses: ["system", "businesses"], agents: ["system", "agents"], settings: ["system", "settings"], results: ["results"], system: ["system"], more: ["more"] };
+const LEGACY = { today: ["foryou"], foryou: ["foryou"], board: ["pipeline"], ideas: ["pipeline"], pipeline: ["pipeline"], calendar: ["calendar"], measure: ["results", "posts"], hooks: ["results", "hooks"], journey: ["journey"], overview: ["system", "overview"], blueprint: ["system", "blueprint"], playbook: ["system", "playbook"], businesses: ["system", "businesses"], agents: ["system", "agents"], settings: ["system", "settings"], results: ["results"], system: ["system"], more: ["more"] };
 function go(tab, sub) {
   if (tab === "studio" || tab === "new") return openNew();
   const m = LEGACY[tab]; if (m) { tab = m[0]; sub = sub || m[1]; }
   if (tab === "more" && !matchMedia("(max-width:760px)").matches) tab = "results";
-  S.tab = tab; if (sub) S.sub[tab] = sub; S.sheet = null;
+  S.tab = tab; if (sub) S.sub[tab] = sub; S.sheet = null; S.bizOpen = false;
   history.replaceState(null, "", `#${tab}${(tab === "results" || tab === "system") ? `/${S.sub[tab]}` : ""}`);
   render(); window.scrollTo({ top: 0 });
 }
@@ -2005,11 +2208,11 @@ function startDrag(e) {
   D.card.classList.add("dragging"); document.body.classList.add("is-dragging");
   document.querySelectorAll(".kcol").forEach((c) => c.classList.add(c.dataset.col === stageOf(n) ? "home" : moveFor(n, c.dataset.col) ? "can" : "no"));
   const dock = document.getElementById("dock");
-  if (dock) { const t = moveFor(n, "icebox") ? `<div class="dz" data-to="icebox">Icebox</div>` : ""; dock.innerHTML = t; dock.classList.toggle("show", !!t); }
+  if (dock) { const t = [["icebox", "Icebox"], ["reject", "Reject"]].filter(([k]) => moveFor(n, k)).map(([k, l]) => `<div class="dz${k === "reject" ? " danger" : ""}" data-to="${k}">${l}</div>`).join(""); dock.innerHTML = t; dock.classList.toggle("show", !!t); }
   moveDrag(e);
 }
 function moveDrag(e) {
-  const x = e.clientX - D.ox, y = e.clientY - D.oy; D.lx = x; D.ly = y;
+  const x = e.clientX - D.ox, y = e.clientY - D.oy;
   D.g.style.transform = `translate3d(${x}px,${y}px,0) rotate(1.6deg) scale(1.03)`;
   const t = dropTarget(e.clientX, e.clientY), ok = t && t.to !== stageOf(D.n) && moveFor(D.n, t.to);
   if (D.over && D.over !== (ok ? t.el : null)) D.over.classList.remove("over");
@@ -2026,7 +2229,9 @@ function endDrag(d) {
   d.g.classList.add("back"); d.g.style.transform = `translate3d(${r.left}px,${r.top}px,0) rotate(0) scale(1)`;
   setTimeout(() => { d.g.remove(); d.card.classList.remove("dragging"); }, 330);
 }
+let SW = null; // swipe in the slideshow
 document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("#lbstage") && !e.target.closest("button")) { SW = { x: e.clientX, id: e.pointerId }; return; }
   if (e.button !== 0) return;
   const card = e.target.closest(".kcard"); if (!card || e.target.closest("button,a,input,textarea,select")) return;
   const r = card.getBoundingClientRect();
@@ -2036,7 +2241,7 @@ document.addEventListener("pointermove", (e) => {
   if (!D || e.pointerId !== D.pid) return;
   if (!D.started) {
     if (Math.hypot(e.clientX - D.x0, e.clientY - D.y0) < 6) return;
-    if (D.type === "touch") { D = null; return; } // on touch screens a swipe scrolls; buttons move cards
+    if (D.type === "touch") { D = null; return; }
     if (!D.can) { D.blocked = true; return; }
     try { D.card.setPointerCapture(e.pointerId); } catch {}
     startDrag(e); if (!D) return;
@@ -2044,17 +2249,19 @@ document.addEventListener("pointermove", (e) => {
   e.preventDefault(); moveDrag(e);
 });
 document.addEventListener("pointerup", (e) => {
+  if (SW && e.pointerId === SW.id) { const dx = e.clientX - SW.x; SW = null; if (Math.abs(dx) > 50 && LB) { LB.i += dx < 0 ? 1 : -1; renderLB(); } return; }
   if (!D || e.pointerId !== D.pid) return;
   const d = D; D = null;
   if (d.started) return endDrag(d);
   if (d.blocked) { const n = S.notes.find((x) => x.fileId === d.id); return n && toast(blockedMsg(n)); }
   if (d.id) openPiece(d.id);
 });
-document.addEventListener("pointercancel", () => { if (D?.started) { const d = D; D = null; d.to = null; endDrag(d); } else D = null; });
+document.addEventListener("pointercancel", () => { SW = null; if (D?.started) { const d = D; D = null; d.to = null; endDrag(d); } else D = null; });
 
 /* ---- clicks ---- */
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]"), opener = e.target.closest("[data-open]");
+  if (S.bizOpen && !e.target.closest(".bizsel")) { S.bizOpen = false; if (!t) return render(); }
   if (opener && !opener.classList.contains("kcard") && !(t && opener.contains(t))) return openPiece(opener.dataset.open);
   if (!t) return;
   const a = t.dataset.act, k = t.dataset.k;
@@ -2065,7 +2272,8 @@ document.addEventListener("click", (e) => {
     case "sub": S.sub[S.tab] = k; history.replaceState(null, "", `#${S.tab}/${k}`); return render();
     case "subgo": { const [tab, sub] = k.split("|"); return go(tab, sub); }
     case "view": return go(k);
-    case "biz": S.lane = k; ls.set("whs.lane", k); S.showAll = {}; S.f.ch = ""; S.f.who = ""; S.f.step = ""; S.jcell = null; if (S.sheet?.kind === "biz") S.sheet = null; return render();
+    case "bizmenu": S.bizOpen = !S.bizOpen; return render();
+    case "biz": S.lane = k; ls.set("whs.lane", k); S.showAll = {}; S.bizOpen = false; S.f.ch = ""; S.f.who = ""; S.f.step = ""; S.jcell = null; if (S.sheet?.kind === "biz") S.sheet = null; return render();
     case "bizgo": S.lane = k; ls.set("whs.lane", k); S.showAll = {}; return go("pipeline");
     case "bizpick": S.sheet = { kind: "biz" }; return renderSheet();
     case "stagego": return stageGo(k);
@@ -2074,15 +2282,18 @@ document.addEventListener("click", (e) => {
     case "toggle": S[k] = !S[k]; return render();
     case "showmore": S.showAll[k] = true; return render();
     case "new": return openNew();
-    case "galretry": if (note) { GAL.delete(note.fileId); paintGallery(note); guarded(() => loadGallery(note)); } return;
     case "open": return openPiece(t.dataset.id);
     case "close": return closeSheet();
+    case "lb": return openLB(t.dataset.id, k);
+    case "lbgo": if (LB) { LB.i += Number(k); renderLB(); } return;
+    case "lbto": if (LB) { LB.i = Number(k); renderLB(); } return;
+    case "lbclose": return closeLB();
     case "mv": return note && doMove(note, t.dataset.to);
-    case "dead": return note && write(note, { status: "dead" }, "Marked dead");
     case "recorded": return note && write(note, { status: "edit" }, "Marked as recorded: Jorge edits it next");
-    case "changes": return note && (S.sheet?.kind === "piece" && S.sheet.id === note.fileId ? (document.getElementById("fbsec").open = true, document.getElementById("d-fb").focus()) : openPiece(note.fileId, true));
+    case "changes": return note && openPiece(note.fileId, true);
     case "approve": return note && write(note, APPROVE(), "Approved to post");
     case "status": return note && write(note, { status: t.dataset.to }, ST_NAME[t.dataset.to]);
+    case "galretry": if (note) { GAL.delete(note.fileId); paintGallery(note); guarded(() => loadGallery(note)); } return;
     case "savefb": case "sendback": {
       const v = (document.getElementById("d-fb")?.value || "").replace(/\s*\n+\s*/g, " / ").trim();
       if (!v) { toast("Write the feedback first."); document.getElementById("d-fb")?.focus(); return; }
@@ -2093,7 +2304,7 @@ document.addEventListener("click", (e) => {
     case "savestep": { const v = document.getElementById("d-step")?.value; return write(note, v ? { awareness: v, awareness_status: "confirmed" } : { awareness: null, awareness_status: null }, v ? `Step: ${STEP[v].name}` : "Step removed"); }
     case "confirmstep": return note && note.awareness ? write(note, { awareness_status: "confirmed" }, `Step confirmed: ${STEP[note.awareness].name}`) : undefined;
     case "newlane": { document.getElementById("f-lane").value = k; document.querySelectorAll("#bizseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k))); const fit = document.getElementById("fit"); if (fit) fit.innerHTML = fitHtml(document.getElementById("f-step").value, k); return; }
-    case "usefmt": { const c = document.getElementById("f-ch"), f = document.getElementById("f-format"); if (c) c.value = t.dataset.ch; if (f) f.value = t.dataset.f; return; }
+    case "usefmt": { const c = document.getElementById("f-ch"), f = document.getElementById("f-format"); if (c) c.value = t.dataset.ch; if (f) f.value = t.dataset.f; const d = c?.closest("details"); if (d) d.open = true; return; }
     case "jcreate": { const [step] = k.split("|"); return openNew({ step }); }
     case "reuse": return note && openNew({ step: note.awareness || "", text: `Reuse this hook (from ${note.id || note.title}): ${stripMd(note.hook)}` });
     case "refresh": return guarded(loadAll);
@@ -2112,9 +2323,11 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (LB) { if (e.key === "Escape") return closeLB(); if (e.key === "ArrowRight") { LB.i++; return renderLB(); } if (e.key === "ArrowLeft") { LB.i--; return renderLB(); } return; }
+  if (e.key === "Escape" && S.bizOpen) { S.bizOpen = false; return render(); }
   if (e.key === "Escape" && S.sheet) return closeSheet();
   const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
-  if ((e.key === "Enter" || e.key === " ") && !inField) { const o = document.activeElement?.closest?.("[data-open]"); if (o) { e.preventDefault(); return openPiece(o.dataset.open); } const r = document.activeElement?.closest?.(".irow[data-act]"); if (r) { e.preventDefault(); r.click(); } }
+  if ((e.key === "Enter" || e.key === " ") && !inField) { const o = document.activeElement?.closest?.("[data-open]"); if (o && !o.matches("button")) { e.preventDefault(); return openPiece(o.dataset.open); } const r = document.activeElement?.closest?.(".irow[data-act]"); if (r) { e.preventDefault(); r.click(); } }
   if (!inField && !S.sheet && S.auth === "in" && !e.metaKey && !e.ctrlKey && !e.altKey) { if (e.key === "n") { e.preventDefault(); openNew(); } else if (e.key === "/" && S.tab === "pipeline") { e.preventDefault(); document.querySelector('[data-in="pq"]')?.focus(); } }
 });
 let qTimer = 0;
@@ -2122,7 +2335,7 @@ document.addEventListener("input", (e) => {
   if (e.target.dataset?.in === "pq") { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = document.querySelector('[data-in="pq"]'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } }, 180); }
 });
 document.addEventListener("change", (e) => {
-  const k = e.target.dataset?.in; if (k === "who") { S.f.who = e.target.value; render(); } else if (k === "ch") { S.f.ch = e.target.value; render(); } else if (k === "step") { S.f.step = e.target.value; render(); }
+  const k = e.target.dataset?.in; if (k === "who") { S.f.who = e.target.value; render(); } else if (k === "ch") { S.f.ch = e.target.value; render(); } else if (k === "step") { S.f.step = e.target.value; render(); } else if (k === "fstep") { S.fstep = e.target.value; render(); }
   if (e.target.id === "f-step") { const fit = document.getElementById("fit"); if (fit) fit.innerHTML = fitHtml(e.target.value, document.getElementById("f-lane").value); }
 });
 document.addEventListener("submit", (e) => {
