@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.1 (4 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.2 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -776,6 +776,19 @@ body.is-dragging #toast-root{opacity:0;transition:opacity .12s ease}
 body.is-dragging #toast-root *{pointer-events:none!important}
 .bizmenu{background:var(--surface)}
 .legacy .lhead:has(>span:only-child:empty){display:none}
+
+/* ===== v5.2 (5 Dec 2026): headings you can see, format and channel ===== */
+.mdbody .mdh{color:var(--ink);font-weight:700;letter-spacing:-.01em;line-height:1.3;margin-top:28px;margin-bottom:-2px}
+.mdbody h2.mdh{font-size:20px}
+.mdbody h3.mdh{font-size:17.5px;padding-top:18px;border-top:1px solid var(--line)}
+.mdbody h4.mdh{font-size:16px}
+.mdbody h5.mdh,.mdbody h6.mdh{font-size:15px;color:var(--ink-2)}
+.mdbody>h3:first-child+.mdh{margin-top:4px;padding-top:0;border-top:0}
+.mdbody p+p{margin-top:12px}
+.mdbody ol,.mdbody ul{display:flex;flex-direction:column;gap:6px}
+.fmtnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font-size:15px}
+.fmtnow b{font-size:17px}
+.fmtnow span:last-child{color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -1446,7 +1459,7 @@ function vMeasure() {
   const L = [...N].sort((a, b) => { const x = mval(a, key), y = mval(b, key); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * dir; });
   const by = {}; for (const n of N) { const c = n.ch || "—"; (by[c] ||= { n: 0, read: 0, views: 0 }); by[c].n++; const l = n.perf?.latest; if (l) { by[c].read++; by[c].views += l.views || l.impressions || 0; } }
   const isNum = (k) => !["title", "ch", "postedAt", "reading"].includes(k);
-  return head("Measure", "The latest reading in each posted note's Performance table, filled by the Post performance check task.") + `
+  return head("Measure", "The latest reading in each posted note's Performance table, filled by the Post performance check task.") + fmtGrid(N) + `
   <div class="grid4">${Object.entries(by).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([c, v]) => `<div class="card kpi" style="cursor:default"><span class="eyebrow">${esc(CH[c] || c)}</span><span class="big">${fmtNum(v.views)}</span><span class="sub">views across ${v.read} of ${v.n} posts with a reading</span></div>`).join("") || `<div class="card">${empty("Nothing posted yet.")}</div>`}</div>
   <section class="card"><div class="tablewrap"><table class="t"><thead><tr>${MCOLS.map(([k, l]) => `<th class="${isNum(k) ? "num" : ""}"><button data-act="sort" data-k="${k}">${l}${key === k ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr></thead><tbody>
   ${L.map((n) => `<tr class="click" data-act="open" data-id="${esc(n.fileId)}">${MCOLS.map(([k]) => { const v = mval(n, k); return `<td class="${isNum(k) ? "num" : ""}">${k === "title" ? `${n.id ? `<span class="who">${esc(n.id)}</span><br>` : ""}${esc(v)}` : k === "postedAt" ? fmtDate(v) : isNum(k) ? fmtNum(v) : esc(v || "—")}</td>`; }).join("")}</tr>`).join("")}
@@ -1623,7 +1636,43 @@ const ICON = {
 };
 const TOWER = `<svg class="tw" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f6b5a"/><g stroke="#f5c400" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M19 25 L32 12 L45 25 Z"/><path d="M22 25 H42 V32 H22 Z"/><path d="M25 32 L19 54 M39 32 L45 54 M22 44 H42"/></g></svg>`;
 
-Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" }, pview: ls.get("whs.pview") === "list" ? "list" : "board", pstage: "", needs: false, shelf: false, fstep: "", q: "", sheet: null, showAll: {}, bizOpen: false });
+Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" }, pview: ls.get("whs.pview") === "list" ? "list" : "board", pstage: "", needs: false, shelf: false, fstep: "", ffmt: "", q: "", sheet: null, showAll: {}, bizOpen: false });
+
+/* ---- formats and channels (Blueprint 3.4: every idea and piece carries format and channel) ---- */
+const FORMATS = ["Reel", "Carousel", "Post", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Article", "Email", "Ad", "Live", "Page"];
+const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["Instagram (cuenta por abrir)", "Blog crint.mx (en evaluación)"] };
+function fmtKind(v) { // the free text of a format: line → one of FORMATS
+  const t = String(v || "").toLowerCase(); if (!t) return "";
+  if (/skool/.test(t)) return "Skool post";
+  if (/noticia|news package|paquete/.test(t)) return "News package";
+  if (/carrusel|carousel|slides|láminas/.test(t)) return "Carousel";
+  if (/long video|video largo|8–12 min|youtube/.test(t)) return "Long video";
+  if (/\bshorts?\b/.test(t)) return "Short";
+  if (/reel|tiktok|talking head|skit|video|motion/.test(t)) return "Reel";
+  if (/thread|hilo/.test(t)) return "Thread";
+  if (/podcast/.test(t)) return "Podcast episode";
+  if (/art[ií]cul|article|blog/.test(t)) return "Article";
+  if (/newsletter|e-?mail|correo/.test(t)) return "Email";
+  if (/\bads?\b|anuncio/.test(t)) return "Ad";
+  if (/\blive\b|en vivo|taller|workshop/.test(t)) return "Live";
+  if (/landing|page|página/.test(t)) return "Page";
+  if (/post|quote|aphorism|texto|text|foto|image|imagen|est[aá]tico/.test(t)) return "Post";
+  return "Other";
+}
+const fmtShort = (n) => n.format ? (fmtKind(n.format) || n.format) : "";
+function whereBits(n) {
+  const ch = n.ch && CH[n.ch] ? CH[n.ch] : n.channel ? n.channel.replace(/\s*@.*$/, "").replace(/\s*\(.*\)$/, "") : "";
+  return [fmtShort(n), ch].filter(Boolean);
+}
+const pad2 = (x) => String(x).padStart(2, "0");
+const stamp = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+function approvedAt(n) { // when Eduardo approved the idea: its idea_approved line, else the note's last change
+  const v = String(n.fm.idea_approved || "").match(/\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?/);
+  if (v) return v[0].length === 10 ? `${v[0]} 00:00:00` : v[0].length === 16 ? `${v[0]}:00` : v[0];
+  return n.file?.modifiedTime ? stamp(new Date(n.file.modifiedTime)) : `${n.date || "9999-12-31"} 23:59:59`;
+}
+const byApproval = (a, b) => approvedAt(a).localeCompare(approvedAt(b));
+const fmtStamp = (v) => { const d = new Date(v.replace(" ", "T")); return isNaN(d) ? v : d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 
 /* ---- businesses ---- */
 const bcode = (key) => key === "all" ? "all" : ({ AI: "ai", PB: "pb", CR: "cr" }[laneOf(key)?.code] || "none");
@@ -1633,19 +1682,30 @@ const bizKeys = () => [...S.lanes.map((l) => l.key), ...(S.notes.some((n) => n.l
 const bcount = (k) => k === "all" ? S.notes.length : S.notes.filter((n) => n.lane === k).length;
 
 /* ---- where a piece is, and who it waits on ---- */
-let SRC = { key: "", set: new Set() };
-function sourceSet() { // idea names that already became a piece (the piece's `source idea:`)
+let SRC = { key: "", map: new Map() };
+function sourceMap() { // idea name → the pieces made from it (each piece's `source idea:`)
   const key = `${S.loadedAt}|${S.notes.length}`;
-  if (SRC.key !== key) SRC = { key, set: new Set(S.notes.map((x) => String(x.fm["source idea"] || "").replace(/^\[\[|\]\]$/g, "").split("|")[0].trim()).filter(Boolean)) };
-  return SRC.set;
+  if (SRC.key !== key) {
+    const map = new Map();
+    for (const x of S.notes) { if (x.stage === "ideas") continue; const nm = String(x.fm["source idea"] || "").replace(/^\[\[|\]\]$/g, "").split("|")[0].trim(); if (nm) (map.get(nm) || map.set(nm, []).get(nm)).push(x); }
+    SRC = { key, map };
+  }
+  return SRC.map;
 }
+const madeFrom = (n) => n.stage === "ideas" ? sourceMap().get(n.name.replace(/\.md$/i, "")) || [] : [];
+const madeTxt = (L) => L.map((x) => `${x.id || x.title}${x.postedAt ? ` (posted ${fmtDate(x.postedAt)})` : x.stage === "posted" ? " (posted)" : ""}`).join(", ");
 const isSched = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt >= isoToday());
 const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
 function stageOf(n) {
   if (n.stage === "posted") return "posted";
   if (isShelf(n)) return "shelf";
   if (n.stage === "ready" || isSched(n)) return "ready";
-  if (n.stage === "ideas") return n.status === "drafted" || (n.status === "approved" && sourceSet().has(n.name.replace(/\.md$/i, ""))) ? "drafted" : n.status === "approved" ? "queued" : "ideas";
+  if (n.stage === "ideas") {
+    if (n.status === "drafted") return "drafted";
+    // already made into a piece: done, unless Eduardo approved it again on purpose (idea_approved, since 5 Dec 2026)
+    if ((madeFrom(n).length || n.fm["used in"]) && !(n.status === "approved" && n.fm.idea_approved)) return "drafted";
+    return n.status === "approved" ? "queued" : "ideas";
+  }
   if (n.status === "review") return n.design ? "review" : "making"; // review means finished: text AND design
   if (n.status === "approved") return "ready";
   return "making";
@@ -1657,7 +1717,7 @@ const STAGES = [
   { k: "review", name: "Your review", who: "you", hint: "Finished pieces with their design. Approve to post, send back with feedback, or reject." },
   { k: "ready", name: "Ready to post", who: "jorge", hint: "You approved them. Jorge schedules them." },
   { k: "posted", name: "Posted", who: "done", hint: "Live. Jorge reads their numbers at 1, 3, 7, 30 and 90 days." },
-  { k: "shelf", name: "Parked, icebox & rejected", who: "done", hint: "Nothing is deleted. Parked drafts can come back; rejected ones don't." },
+  { k: "shelf", name: "Parked, icebox & rejected", who: "done", hint: "Nothing is deleted. Parked drafts can come back; rejected ones don't. Ideas that already became pieces are here too." },
 ];
 const STG = Object.fromEntries(STAGES.map((s) => [s.k, s]));
 const ageDays = (n) => { const d = dateOf(n.file?.modifiedTime) || n.date; return d ? Math.max(0, daysAgo(d)) : 0; };
@@ -1668,7 +1728,7 @@ function laneQ(key) {
   const q = { review: 0, record: 0, jorge: 0, ready: 0 };
   for (const n of S.notes) { if (n.lane !== key) continue; const s = stageOf(n); if (s === "review") q.review++; else if (s === "ready") q.ready++; else if (s === "making") { if (n.status === "record") q.record++; else q.jorge++; } }
   q.full = q.review >= REVIEW_CAP;
-  q.queued = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  q.queued = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").sort(byApproval); // first approved, first made (Eduardo, 4 Dec 2026)
   return q;
 }
 function etaOf(n) { // when Jorge should deliver an approved idea as a finished piece
@@ -1681,7 +1741,7 @@ function etaOf(n) { // when Jorge should deliver an approved idea as a finished 
 function waitOf(n) {
   const s = stageOf(n);
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
-  if (s === "queued") { const e = etaOf(n); return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
+  if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
   if (s === "making") {
     if (n.status === "record") return { who: "you", label: "Record", cls: "you" };
     if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
@@ -1698,11 +1758,13 @@ function whyText(n) {
   const s = stageOf(n), nm = bname(n.lane);
   if (s === "ideas") return "Your call on the idea only: approving it tells Jorge to make it. You'll approve the finished post separately, with its design in front of you.";
   if (s === "queued") {
-    const e = etaOf(n);
+    const e = etaOf(n), again = madeFrom(n);
+    if (again.length || n.fm["used in"]) return `Made once already: ${again.length ? madeTxt(again) : stripMd(String(n.fm["used in"]))}. You approved it again, so Jorge makes a new version; reject it here if that was not the plan.`;
     if (e.none) return "It has no business yet. Jorge assigns one first.";
     if (e.full) return `${nm} already has ${e.q.review} finished pieces waiting for your review (the most is ${REVIEW_CAP}). Jorge makes nothing new there until you approve or reject some.`;
-    if (e.later) return `Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish and ${e.q.queued.length} approved idea${e.q.queued.length === 1 ? "" : "s"} in ${nm}; this one comes after you review some of them.`;
-    return `Jorge makes up to ${PER_RUN} finished pieces per business on each morning run, oldest approved idea first. Expected in your review: ${dayShort(e.date)} (an estimate).`;
+    if (e.later) { const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1; return `Number ${pos} of ${e.q.queued.length} approved ideas in ${nm}, in the order you approved them. Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish first and your review has ${REVIEW_CAP - e.q.review} free place${REVIEW_CAP - e.q.review === 1 ? "" : "s"}, so this one waits until you review some.`; }
+    const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1;
+    return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. Jorge makes up to ${PER_RUN} finished pieces per business each morning (his ${e.q.jorge} in production first). Expected in your review: ${dayShort(e.date)} (an estimate).`;
   }
   if (s === "making") {
     if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it and sends it to your review.";
@@ -1712,7 +1774,7 @@ function whyText(n) {
   if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
   if (s === "ready") return isSched(n) ? `Scheduled to go live ${fmtDay(n.scheduledAt)}.` : n.stage === "ready" ? "Ready to post." : "You approved it. Jorge schedules it on the next run.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
-  if (s === "drafted") return `Jorge turned this idea into a piece${n.fm.piece ? `: ${stripMd(String(n.fm.piece))}` : ""}.`;
+  if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
   return n.status === "parked" ? `Parked in the bank${n.fm["park note"] ? `: ${stripMd(String(n.fm["park note"]))}` : ""}. Jorge brings it back if it's still worth posting.` : n.status === "rejected" || n.status === "dead" ? "Rejected. Kept so it isn't repeated." : "On ice. Bring it back any time.";
 }
 const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && n.status === "record"); };
@@ -1721,10 +1783,10 @@ const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "
 const APPROVE = () => ({ status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` });
 function moveFor(n, to) {
   const s = stageOf(n);
-  if (s === "ideas" && to === "queued") return { changes: { status: "approved" }, label: "Idea approved: Jorge will make it" };
-  if ((s === "ideas" || s === "queued") && to === "icebox") return { changes: { status: "icebox" }, label: "Idea moved to the icebox" };
-  if ((s === "ideas" || s === "queued") && to === "reject") return { changes: { status: "dead" }, label: "Idea rejected" };
-  if (s === "queued" && to === "ideas") return { changes: { status: "new" }, label: "Back to ideas" };
+  if (s === "ideas" && to === "queued") return { changes: { status: "approved", idea_approved: `${stamp()} (Eduardo, Atalaya)` }, label: "Idea approved: Jorge will make it, in the order you approve" };
+  if ((s === "ideas" || s === "queued") && to === "icebox") return { changes: { status: "icebox", idea_approved: null }, label: "Idea moved to the icebox" };
+  if ((s === "ideas" || s === "queued") && to === "reject") return { changes: { status: "dead", idea_approved: null }, label: "Idea rejected" };
+  if (s === "queued" && to === "ideas") return { changes: { status: "new", idea_approved: null }, label: "Back to ideas" };
   if (s === "shelf" && n.stage === "ideas" && to === "ideas") return { changes: { status: "new" }, label: "Back to ideas" };
   if (s === "review" && to === "ready") return { changes: APPROVE(), label: "Approved to post" };
   if (s === "review" && to === "reject") return { changes: { status: "rejected" }, label: "Piece rejected" };
@@ -1855,12 +1917,12 @@ const closeLB = () => { LB = null; renderLB(); };
 
 /* ---- filters ---- */
 const matchQ = (n) => { const qq = S.q.trim().toLowerCase(); return !qq || `${n.title} ${n.id} ${n.name}`.toLowerCase().includes(qq); };
-const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep));
+const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep) && (!S.ffmt || fmtShort(n) === S.ffmt));
 const byOld = (a, b) => ageDays(b) - ageDays(a) || (a.date || "").localeCompare(b.date || "");
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "");
-const SORT = { ideas: byNew, queued: (a, b) => (a.date || "").localeCompare(b.date || ""), making: byOld, review: byOld, ready: (a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9") || byOld(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
+const SORT = { ideas: byNew, queued: byApproval, making: byOld, review: byOld, ready: (a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9") || byOld(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
 function stageItems(k, N = inView()) {
-  let L = N.filter((n) => stageOf(n) === k);
+  let L = N.filter((n) => stageOf(n) === k || (k === "shelf" && stageOf(n) === "drafted"));
   if (k === "posted") L = L.filter((n) => !n.postedAt || daysAgo(n.postedAt) <= 30);
   return L.sort(SORT[k]);
 }
@@ -1898,7 +1960,7 @@ function tabbar() {
 
 /* ---- rows and cards ---- */
 function irow(n, acts = "", showBiz = S.lane === "all") {
-  const where = [showBiz ? bname(n.lane) : "", n.ch ? (CH[n.ch] || n.ch) : ""].filter(Boolean).join(" · ");
+  const where = [showBiz ? bname(n.lane) : "", ...whereBits(n), n.stage === "ideas" && !n.format ? "format not set" : ""].filter(Boolean).join(" · ");
   const lead = hasDesign(n) ? thumbEl(n, "rthumb") : `<span class="lead">${bdot(n.lane)}</span>`;
   return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
 }
@@ -1906,7 +1968,7 @@ function kcard(n) {
   const a = quick(n), s = stageOf(n);
   return `<div class="kcard" data-open="${esc(n.fileId)}"${canDrag(n) ? ` data-drag="${esc(n.fileId)}"` : ""} tabindex="0" role="button" aria-label="${esc(n.title)}">
     ${hasDesign(n) && s !== "ideas" && s !== "queued" ? thumbEl(n, "kthumb") : ""}
-    <div class="km"><span class="trunc">${n.ch ? esc(CH[n.ch] || n.ch) : esc(n.stage === "ideas" ? "Idea" : "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
+    <div class="km"><span class="trunc">${esc(whereBits(n).join(" · ") || (n.stage === "ideas" ? "Idea · format not set" : "Piece"))}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
     <div class="kt">${esc(n.title)}</div>
     ${n.feedback && s === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
     <div class="kf">${wtag(n)}${stepTagS(n)}<span class="age" title="Last change in the note">${ageTxt(n)}</span></div>
@@ -1967,6 +2029,7 @@ function pPipeline() {
   const tools = `<div class="segc deskonly" role="group" aria-label="View"><button data-act="pview" data-k="board" aria-pressed="${S.pview === "board"}">Board</button><button data-act="pview" data-k="list" aria-pressed="${S.pview === "list"}">List</button></div>
     <label class="search">${ICON.search}<input type="search" data-in="pq" placeholder="Search" value="${esc(S.q)}" aria-label="Search pieces"></label>
     <select class="tsel tsm" data-in="fstep" aria-label="Awareness step"><option value="">All steps</option>${STEPS.map((x) => `<option value="${x.key}" ${S.fstep === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select>
+    <select class="tsel tsm" data-in="ffmt" aria-label="Format"><option value="">All formats</option>${FORMATS.map((x) => `<option ${S.ffmt === x ? "selected" : ""}>${x}</option>`).join("")}</select>
     <button class="tg" data-act="toggle" data-k="needs" aria-pressed="${S.needs}"><span class="dotyou"></span>Needs me</button>
     <button class="tg" data-act="toggle" data-k="shelf" aria-pressed="${S.shelf}">Parked, icebox & rejected</button>`;
   const sub = `From idea to posted${S.lane === "all" ? ", grouped by business" : ""}. Drag a card to move it, or use its buttons.`;
@@ -2029,6 +2092,13 @@ function subPage(title, sub, list, tab) {
 }
 const pResults = () => subPage("Results", "How the posted pieces did. The matrix by awareness step is in Journey.", RESULTS, "results");
 const pSystem = () => subPage("Settings & system", "The same for every business: the rules behind everything (they live in your notes), the agents and this app's settings.", SYSTEM, "system");
+function fmtGrid(N) { // Results: how each format does, from the latest reading in each posted note
+  const by = {}; for (const n of N) { const k = fmtShort(n) || "No format"; const b = (by[k] ||= { n: 0, read: 0, views: 0, saves: 0, shares: 0 }); b.n++; const l = n.perf?.latest; if (l) { b.read++; b.views += l.views || l.reach || l.impressions || 0; b.saves += l.saves || 0; b.shares += l.shares || 0; } }
+  const rows = Object.entries(by).sort((a, b) => b[1].n - a[1].n);
+  if (!rows.length) return "";
+  const avg = (x, b) => b.read ? fmtNum(Math.round(x / b.read)) : "—";
+  return `<section class="card"><h3 style="margin:0 0 4px">By format</h3><p class="small muted" style="margin:0 0 10px">Average per post with a reading. ${N.filter((n) => n.perf?.latest).length} of ${N.length} posted pieces have one; the more readings, the clearer which format wins.</p><div class="tablewrap"><table class="t"><thead><tr><th>Format</th><th class="num">Posted</th><th class="num">With a reading</th><th class="num">Views / reach</th><th class="num">Saves</th><th class="num">Shares</th></tr></thead><tbody>${rows.map(([k, b]) => `<tr><td>${esc(k)}</td><td class="num">${b.n}</td><td class="num">${b.read}</td><td class="num">${avg(b.views, b)}</td><td class="num">${avg(b.saves, b)}</td><td class="num">${avg(b.shares, b)}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
 function connList() {
   const sys = S.sys || {}, ok = S.auth === "in" && !S.expired, nl = Object.keys(sys.learn || {}).length;
   const r = (st, t, d) => `<div class="irow"><span class="lead"><span class="dot ${st}"></span></span><div class="im"><div class="tt">${esc(t)}</div>${d ? `<div class="mm">${esc(d)}</div>` : ""}</div></div>`;
@@ -2066,9 +2136,10 @@ function render() {
   if (S.auth !== "in") { app.innerHTML = vSignIn(); renderSheet(); return; }
   const banners = MOCK_API ? `<div class="banner test"><span>Test mode: fake Drive at ${esc(API)}. Your real notes are not touched.</span></div>` : "";
   const page = S.notes.length ? (PAGES[S.tab] || pForYou)() : loadingPage();
-  const kb = document.getElementById("kb"), keep = kb ? kb.scrollLeft : 0;
+  const kb = document.getElementById("kb"), keep = kb ? kb.scrollLeft : 0, sp0 = document.querySelector(".spick"), keepSp = sp0 ? sp0.scrollLeft : 0;
   app.innerHTML = `${banners}<div class="shell">${sidebar()}<main class="content" id="content">${page}</main></div>${tabbar()}`;
   const kb2 = document.getElementById("kb"); if (kb2 && keep) kb2.scrollLeft = keep;
+  const sp = document.querySelector(".spick"); if (sp) { sp.scrollLeft = keepSp; const on = sp.querySelector('[aria-pressed="true"]'); if (on && (on.offsetLeft < sp.scrollLeft || on.offsetLeft + on.offsetWidth > sp.scrollLeft + sp.clientWidth)) sp.scrollLeft = Math.max(0, on.offsetLeft - 16); }
   renderSheet(); observeThumbs();
 }
 function renderStatus() {
@@ -2102,12 +2173,18 @@ function pieceSheet(n, fb) {
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
   const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
+  const code = laneOf(n.lane)?.code || "", chs = [...new Set([...(LANE_CH[code] || []), ...(n.channel ? [n.channel] : [])])], fk = fmtShort(n);
+  const fmtSec = n.stage === "posted" ? "" : `<section class="sec" id="fmtsec"><h3>Format and channel</h3>
+    <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(n.channel || (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
+    <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
+    <div class="row2" style="margin-top:0"><select id="d-fmt" class="tsel" style="flex:1 1 140px" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select><select id="d-ch" class="tsel" style="flex:2 1 200px" aria-label="Channel"><option value="">Channel…</option>${chs.map((x) => `<option ${n.channel === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button class="b" data-act="savefmt" data-id="${id}">Change</button></div></section>`;
+  const apprLine = s === "queued" ? `<p class="hint" style="margin:8px 0 0">You approved this idea ${esc(fmtStamp(approvedAt(n)))}${n.fm.idea_approved ? "" : " (time taken from the note's last change)"}.</p>` : "";
   return `
     <div class="hero"><div class="pmeta">${bdot(n.lane)}<span>${esc(bname(n.lane))}</span>${n.ch ? `<span>· ${esc(CH[n.ch] || n.ch)}</span>` : ""}${n.id ? `<span class="mono">· ${esc(n.id)}</span>` : ""}</div>
       <h2 class="ptitle">${esc(n.title)}</h2>
       <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
-      <p class="pwhy">${esc(whyText(n))}</p></div>
-    ${s === "review" ? design + actions + fbBox : post + actions + design + fbBox}
+      <p class="pwhy">${esc(whyText(n))}</p>${apprLine}</div>
+    ${s === "review" ? design + actions + fbBox : n.stage === "ideas" ? fmtSec + actions + fbBox : post + actions + design + fmtSec + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
     ${step}
     ${recordCard(n)}
@@ -2301,6 +2378,13 @@ document.addEventListener("click", (e) => {
       const clear = () => { const x = document.getElementById("d-fb"); if (x) x.value = ""; };
       return (a === "sendback" ? write(note, { feedback: fbv, status: "copy", approved: null }, "Sent back to Jorge with your feedback") : write(note, { feedback: fbv }, "Feedback saved"))?.then(clear);
     }
+    case "savefmt": {
+      const f = document.getElementById("d-fmt")?.value || "", c = document.getElementById("d-ch")?.value || "";
+      if (!f && !c) { toast("Choose a format or a channel first."); return; }
+      const ch = {}; if (f && f !== fmtShort(note)) ch.format = f; if (c && c !== note.channel) ch.channel = c;
+      if (!Object.keys(ch).length) { toast("Nothing changed."); return; }
+      ch.format_status = "confirmed"; return write(note, ch, `Format and channel: ${[f, c].filter(Boolean).join(" · ")}`);
+    }
     case "savestep": { const v = document.getElementById("d-step")?.value; return write(note, v ? { awareness: v, awareness_status: "confirmed" } : { awareness: null, awareness_status: null }, v ? `Step: ${STEP[v].name}` : "Step removed"); }
     case "confirmstep": return note && note.awareness ? write(note, { awareness_status: "confirmed" }, `Step confirmed: ${STEP[note.awareness].name}`) : undefined;
     case "newlane": { document.getElementById("f-lane").value = k; document.querySelectorAll("#bizseg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k))); const fit = document.getElementById("fit"); if (fit) fit.innerHTML = fitHtml(document.getElementById("f-step").value, k); return; }
@@ -2335,7 +2419,7 @@ document.addEventListener("input", (e) => {
   if (e.target.dataset?.in === "pq") { S.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = document.querySelector('[data-in="pq"]'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } }, 180); }
 });
 document.addEventListener("change", (e) => {
-  const k = e.target.dataset?.in; if (k === "who") { S.f.who = e.target.value; render(); } else if (k === "ch") { S.f.ch = e.target.value; render(); } else if (k === "step") { S.f.step = e.target.value; render(); } else if (k === "fstep") { S.fstep = e.target.value; render(); }
+  const k = e.target.dataset?.in; if (k === "who") { S.f.who = e.target.value; render(); } else if (k === "ch") { S.f.ch = e.target.value; render(); } else if (k === "step") { S.f.step = e.target.value; render(); } else if (k === "fstep") { S.fstep = e.target.value; render(); } else if (k === "ffmt") { S.ffmt = e.target.value; render(); }
   if (e.target.id === "f-step") { const fit = document.getElementById("fit"); if (fit) fit.innerHTML = fitHtml(e.target.value, document.getElementById("f-lane").value); }
 });
 document.addEventListener("submit", (e) => {
