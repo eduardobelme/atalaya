@@ -1711,7 +1711,10 @@ function fmtKind(v) { // the free text of a format: line → one of FORMATS
 const fmtShort = (n) => n.format ? (fmtKind(n.format) || n.format) : "";
 const fmtName = (v) => { const s = String(v || "").trim(), x = FORMATS.find((f) => f.toLowerCase() === s.toLowerCase()); if (x) return x; const k = fmtKind(s); return k && k !== "Other" ? k : s.charAt(0).toUpperCase() + s.slice(1); };
 /* hook or angle on every idea (Eduardo, 4 Dec 2026: «at least the hook or the overall angle idea would be good. we can work on caption after approval») */
-const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a = stripMd(String(n.fm.angle || "")).trim(); return h ? `“${h}”` : a ? `Angle: ${a}` : ""; };
+/* `idea_angle` is the overall take in one line; `angle` stays the treatment of a piece (Blueprint 3.4). Until Jorge fills it, an «Ángulo:» line in the note's text is shown. */
+const bodyAngle = (n) => { const m = String(n.body || "").match(/^\s*(?:[-*]\s*)?(?:\*\*)?(?:Ángulo|Angle)(?: propuesto)?(?: \(de Claude\))?(?::\*\*|\*\*:|:)\s*(.+)$/im); return m ? stripMd(m[1]).replace(/\s+/g, " ").trim().slice(0, 220) : ""; };
+const angleOf = (n) => stripMd(String(n.fm.idea_angle || "")).trim() || bodyAngle(n);
+const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a = angleOf(n); return h ? `“${h}”` : a ? `Angle: ${a}` : ""; };
 /* one idea, several pieces from the same source (Eduardo, 4 Dec 2026) */
 /* the usual formats per lane, shown first; never a closed list: any other format can be added (Eduardo, 4 Dec 2026: «we dont need a fixed set») */
 const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"] };
@@ -2288,10 +2291,10 @@ function pieceSheet(n, fb) {
     <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
     <div class="row2" style="margin-top:0"><select id="d-fmt" class="tsel" style="flex:1 1 140px" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select><select id="d-ch" class="tsel" style="flex:2 1 200px" aria-label="Channel"><option value="">Channel…</option>${chs.map((x) => `<option ${n.channel === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button class="b" data-act="savefmt" data-id="${id}">Change</button></div></section>`;
   const lc = laneOf(n.lane)?.code || "AI", P = planOf(n), counts = Object.fromEntries(P.map((x) => [x.f, x.n])), PF = [...new Set([...(PLAN_FMTS[lc] || PLAN_FMTS.AI), ...P.map((x) => x.f)])];
-  const made = madeFrom(n), hk = stripMd(String(n.fm.hook || "")).trim(), an = stripMd(String(n.fm.angle || "")).trim();
+  const made = madeFrom(n), hk = stripMd(String(n.fm.hook || "")).trim(), an = stripMd(String(n.fm.idea_angle || "")).trim(), anB = an ? "" : bodyAngle(n);
   const hookSec = n.stage !== "ideas" ? "" : `<section class="sec" id="hooksec"><h3>Hook and angle</h3>
-    ${hk || an ? `<div class="hookbox">${hk ? `<p class="hk">“${esc(hk)}”</p>` : ""}${an ? `<p class="an"><b>Angle:</b> ${esc(an)}</p>` : ""}</div>
-    <p class="hint" style="margin:6px 0 0">${String(n.fm.hook_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.hook_why ? `: ${esc(stripMd(String(n.fm.hook_why)))}` : "."}`} The caption comes after you approve the idea.</p>` : `<p class="hint" style="margin:0">No hook or angle yet. Jorge proposes one on his next run (06:52), approved ideas first. The caption comes after you approve the idea.</p>`}
+    ${hk || an || anB ? `<div class="hookbox">${hk ? `<p class="hk">“${esc(hk)}”</p>` : ""}${an || anB ? `<p class="an"><b>Angle:</b> ${esc(an || anB)}</p>` : ""}</div>
+    <p class="hint" style="margin:6px 0 0">${!hk && !an ? "Taken from the note's text. Jorge writes the hook on his next run (06:52)." : String(n.fm.hook_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.hook_why ? `: ${esc(stripMd(String(n.fm.hook_why)))}` : "."}`} The caption comes after you approve the idea.</p>` : `<p class="hint" style="margin:0">No hook or angle yet. Jorge proposes one on his next run (06:52), approved ideas first. The caption comes after you approve the idea.</p>`}
     <details class="hedit"><summary>${hk || an ? "Change" : "Write it yourself"}</summary>
       <div class="field2"><label for="d-hook">Hook (the first line)</label><input class="tin" id="d-hook" type="text" value="${esc(hk)}" placeholder="The first line people read or hear"></div>
       <div class="field2"><label for="d-angle">Angle (one line)</label><input class="tin" id="d-angle" type="text" value="${esc(an)}" placeholder="The overall take on the idea"></div>
@@ -2524,7 +2527,7 @@ document.addEventListener("click", (e) => {
     }
     case "savehook": {
       const h = (document.getElementById("d-hook")?.value || "").replace(/\s+/g, " ").trim().slice(0, 300), g = (document.getElementById("d-angle")?.value || "").replace(/\s+/g, " ").trim().slice(0, 300);
-      const ch = {}; if (h !== stripMd(String(note.fm.hook || "")).trim()) ch.hook = h || null; if (g !== stripMd(String(note.fm.angle || "")).trim()) ch.angle = g || null;
+      const ch = {}; if (h !== stripMd(String(note.fm.hook || "")).trim()) ch.hook = h || null; if (g !== stripMd(String(note.fm.idea_angle || "")).trim()) ch.idea_angle = g || null;
       if (!Object.keys(ch).length) { toast("Nothing changed."); return; }
       ch.hook_status = h || g ? "confirmed" : null; if (!h && !g) ch.hook_why = null;
       return write(note, ch, h || g ? "Hook and angle saved" : "Hook and angle removed");
