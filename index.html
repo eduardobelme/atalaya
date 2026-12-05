@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.3 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.4 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -822,6 +822,16 @@ body.is-dragging #toast-root *{pointer-events:none!important}
   .bizhead{position:sticky;top:var(--sph,0px);z-index:20;background:var(--bg);margin:0 -16px 6px;padding:10px 22px 6px}
   .ghead{flex-wrap:wrap}
 }
+
+/* v5.4: hook or angle on ideas; flexible plan */
+.khook{margin-top:5px;font-size:12.5px;line-height:1.35;color:var(--ink-2);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.irow .ih{font-size:12.5px;line-height:1.35;color:var(--ink-2);font-style:italic;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hookbox{border-radius:12px;background:var(--fill-2);padding:10px 12px}
+.hookbox p{margin:0}.hookbox .hk{font-size:16px;font-weight:600;line-height:1.35;color:var(--ink)}.hookbox .an{margin-top:4px;font-size:14px;color:var(--ink-2)}
+.hookbox .hk+.an{margin-top:8px}
+.hedit{margin-top:10px}.hedit summary{cursor:pointer;color:var(--accent-text);font-size:14px;font-weight:500;list-style:none}.hedit summary::-webkit-details-marker{display:none}
+.hedit .field2{margin-top:10px}
+.pladd{margin-top:10px}.pladd .tin{flex:1 1 200px;padding:8px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1672,18 +1682,24 @@ const TOWER = `<svg class="tw" aria-hidden="true" xmlns="http://www.w3.org/2000/
 Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" }, pview: ls.get("whs.pview") === "list" ? "list" : "board", pstage: "", needs: false, shelf: false, fstep: "", ffmt: "", q: "", sheet: null, showAll: {}, bizOpen: false });
 
 /* ---- formats and channels (Blueprint 3.4: every idea and piece carries format and channel) ---- */
-const FORMATS = ["Reel", "Carousel", "Post", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Article", "Email", "Ad", "Live", "Page"];
-const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["Instagram (cuenta por abrir)", "Blog crint.mx (en evaluación)"] };
+const FORMATS = ["Reel", "Faceless reel", "Carousel", "Post", "Quote post", "Hero picture", "Long post", "X quote", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Audio", "Article", "Email", "Ad", "Live", "Page"];
+const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram + Facebook @eduardobelme", "Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
 function fmtKind(v) { // the free text of a format: line → one of FORMATS
   const t = String(v || "").toLowerCase(); if (!t) return "";
   if (/skool/.test(t)) return "Skool post";
   if (/noticia|news package|paquete/.test(t)) return "News package";
   if (/carrusel|carousel|slides|láminas/.test(t)) return "Carousel";
+  if (/faceless|sin cara|sin rostro/.test(t)) return "Faceless reel";
+  if (/\bx quote|tweet|twitter|quote on x|frase en x/.test(t)) return "X quote";
+  if (/hero (picture|image|photo|shot)|foto hero|imagen hero/.test(t)) return "Hero picture";
+  if (/quote (post|card)|frase|cita/.test(t)) return "Quote post";
+  if (/long[- ]?form post|long post|post largo|publicación larga/.test(t)) return "Long post";
   if (/long video|video largo|8–12 min|youtube/.test(t)) return "Long video";
   if (/\bshorts?\b/.test(t)) return "Short";
   if (/reel|tiktok|talking head|skit|video|motion/.test(t)) return "Reel";
   if (/thread|hilo/.test(t)) return "Thread";
   if (/podcast/.test(t)) return "Podcast episode";
+  if (/\baudio\b|nota de voz|voice note/.test(t)) return "Audio";
   if (/art[ií]cul|article|blog/.test(t)) return "Article";
   if (/newsletter|e-?mail|correo/.test(t)) return "Email";
   if (/\bads?\b|anuncio/.test(t)) return "Ad";
@@ -1693,16 +1709,20 @@ function fmtKind(v) { // the free text of a format: line → one of FORMATS
   return "Other";
 }
 const fmtShort = (n) => n.format ? (fmtKind(n.format) || n.format) : "";
+const fmtName = (v) => { const s = String(v || "").trim(), x = FORMATS.find((f) => f.toLowerCase() === s.toLowerCase()); if (x) return x; const k = fmtKind(s); return k && k !== "Other" ? k : s.charAt(0).toUpperCase() + s.slice(1); };
+/* hook or angle on every idea (Eduardo, 4 Dec 2026: «at least the hook or the overall angle idea would be good. we can work on caption after approval») */
+const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a = stripMd(String(n.fm.angle || "")).trim(); return h ? `“${h}”` : a ? `Angle: ${a}` : ""; };
 /* one idea, several pieces from the same source (Eduardo, 4 Dec 2026) */
-const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Reel", "Carousel", "Post", "Thread", "Short", "Long video"], CR: ["Reel", "Carousel", "Post", "Article", "Podcast episode"] };
+/* the usual formats per lane, shown first; never a closed list: any other format can be added (Eduardo, 4 Dec 2026: «we dont need a fixed set») */
+const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"] };
 const PLAN_CH = {
   AI: { Reel: "Instagram + Facebook @escuder.ia", Carousel: "Instagram + Facebook @escuder.ia", Post: "Instagram + Facebook @escuder.ia", "Skool post": "Skool EscuderIA", Short: "YouTube" },
-  PB: { Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
-  CR: { Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)", Article: "Blog crint.mx (en evaluación)", "Podcast episode": "Podcast (en evaluación)" },
+  PB: { "Quote post": "Instagram + Facebook @eduardobelme", "Hero picture": "Instagram + Facebook @eduardobelme", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
+  CR: { Article: "LinkedIn (español)", "Long post": "LinkedIn (español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
 };
 function planOf(n) {
   const raw = String(n.fm.outputs || "").trim();
-  if (raw) { const L = raw.split("+").map((x) => { const m = x.trim().match(/^(\d+)\s*(?:×|x)?\s*(.+)$/i); return m ? { f: fmtKind(m[2]) || m[2].trim(), n: Number(m[1]) } : x.trim() ? { f: fmtKind(x) || x.trim(), n: 1 } : null; }).filter((x) => x && x.n > 0); if (L.length) return L; }
+  if (raw) { const L = raw.split("+").map((x) => { const m = x.trim().match(/^(\d+)\s*(?:×|x)?\s*(.+)$/i); return m ? { f: fmtName(m[2]), n: Number(m[1]) } : x.trim() ? { f: fmtName(x), n: 1 } : null; }).filter((x) => x && x.n > 0); if (L.length) return L; }
   const f = fmtShort(n); return f ? [{ f, n: 1 }] : [];
 }
 const plural = (f, k) => k === 1 ? f : /s$/.test(f) ? f : `${f}s`;
@@ -2035,7 +2055,7 @@ function tabbar() {
 function irow(n, acts = "", showBiz = S.lane === "all", tag = "") {
   const where = [showBiz ? bname(n.lane) : "", ...(n.stage === "ideas" ? [planOf(n).length ? planTxt(planOf(n)) : "plan not set"] : whereBits(n))].filter(Boolean).join(" · ");
   const lead = hasDesign(n) ? thumbEl(n, "rthumb") : `<span class="lead">${bdot(n.lane)}</span>`;
-  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${tag || wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
+  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div>${n.stage === "ideas" && ideaHook(n) ? `<div class="ih">${esc(ideaHook(n))}</div>` : ""}<div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${tag || wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
 }
 function kcard(n) {
   const a = quick(n), s = stageOf(n);
@@ -2044,6 +2064,7 @@ function kcard(n) {
     <div class="km"><span class="trunc">${esc(n.stage === "ideas" ? (planOf(n).length ? planTxt(planOf(n)) : "Idea · plan not set") : whereBits(n).join(" · ") || "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
     ${n.stage !== "ideas" && siblings(n).length > 1 ? `<div class="ksrc" title="${esc(srcName(n))}">${siblings(n).length} pieces from one idea</div>` : ""}
     <div class="kt">${esc(n.title)}</div>
+    ${n.stage === "ideas" && ideaHook(n) ? `<div class="khook">${esc(ideaHook(n))}</div>` : ""}
     ${n.feedback && s === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
     <div class="kf">${wtag(n)}${stepTagS(n)}<span class="age" title="Last change in the note">${ageTxt(n)}</span></div>
     ${a ? `<div class="kact">${a}</div>` : ""}
@@ -2267,10 +2288,18 @@ function pieceSheet(n, fb) {
     <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
     <div class="row2" style="margin-top:0"><select id="d-fmt" class="tsel" style="flex:1 1 140px" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select><select id="d-ch" class="tsel" style="flex:2 1 200px" aria-label="Channel"><option value="">Channel…</option>${chs.map((x) => `<option ${n.channel === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button class="b" data-act="savefmt" data-id="${id}">Change</button></div></section>`;
   const lc = laneOf(n.lane)?.code || "AI", P = planOf(n), counts = Object.fromEntries(P.map((x) => [x.f, x.n])), PF = [...new Set([...(PLAN_FMTS[lc] || PLAN_FMTS.AI), ...P.map((x) => x.f)])];
-  const made = madeFrom(n);
+  const made = madeFrom(n), hk = stripMd(String(n.fm.hook || "")).trim(), an = stripMd(String(n.fm.angle || "")).trim();
+  const hookSec = n.stage !== "ideas" ? "" : `<section class="sec" id="hooksec"><h3>Hook and angle</h3>
+    ${hk || an ? `<div class="hookbox">${hk ? `<p class="hk">“${esc(hk)}”</p>` : ""}${an ? `<p class="an"><b>Angle:</b> ${esc(an)}</p>` : ""}</div>
+    <p class="hint" style="margin:6px 0 0">${String(n.fm.hook_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.hook_why ? `: ${esc(stripMd(String(n.fm.hook_why)))}` : "."}`} The caption comes after you approve the idea.</p>` : `<p class="hint" style="margin:0">No hook or angle yet. Jorge proposes one on his next run (06:52), approved ideas first. The caption comes after you approve the idea.</p>`}
+    <details class="hedit"><summary>${hk || an ? "Change" : "Write it yourself"}</summary>
+      <div class="field2"><label for="d-hook">Hook (the first line)</label><input class="tin" id="d-hook" type="text" value="${esc(hk)}" placeholder="The first line people read or hear"></div>
+      <div class="field2"><label for="d-angle">Angle (one line)</label><input class="tin" id="d-angle" type="text" value="${esc(an)}" placeholder="The overall take on the idea"></div>
+      <div class="row2"><button class="b" data-act="savehook" data-id="${id}">Save</button></div></details></section>`;
   const planSec = `<section class="sec" id="plansec"><h3>Pieces from this idea</h3>
-    <p class="hint" style="margin:0 0 10px">One source, several pieces: each tells it differently (another story, another text, another voice). ${P.length ? (String(n.fm.outputs_status || "") === "confirmed" ? "You set this plan." : `Proposed by Jorge${n.fm.outputs_why ? `: ${esc(stripMd(String(n.fm.outputs_why)))}` : "."}`) : "Jorge proposes the plan on his next run."}</p>
+    <p class="hint" style="margin:0 0 10px">Jorge proposes the set for each idea; there is no fixed set. The formats below are the usual ones for this business, not a rule: add any other. ${P.length ? (String(n.fm.outputs_status || "") === "confirmed" ? "You set this plan." : `Proposed by Jorge${n.fm.outputs_why ? `: ${esc(stripMd(String(n.fm.outputs_why)))}` : "."}`) : "Jorge proposes the plan on his next run."}</p>
     <div class="plan">${PF.map((f) => `<div class="prow"><div class="im"><b>${esc(f)}</b><span>${esc((PLAN_CH[lc] || {})[f] || "")}</span></div><div class="cnt"><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="-1" aria-label="One less ${esc(f)}">−</button><output data-pl="${esc(f)}">${counts[f] || 0}</output><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="1" aria-label="One more ${esc(f)}">+</button></div></div>`).join("")}</div>
+    <div class="row2 pladd"><input class="tin" id="pl-new" type="text" list="dl-plfmt" placeholder="Another format (Live, Email, Infographic…)" aria-label="Another format"><button class="b" data-act="pladd">Add</button><datalist id="dl-plfmt">${FORMATS.filter((f) => !PF.includes(f)).map((f) => `<option value="${esc(f)}">`).join("")}</datalist></div>
     <div class="row2"><button class="b pri" data-act="saveplan" data-id="${id}">Save plan</button><span class="hint" style="margin:0" id="pltotal">${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} in total</span></div>
     ${made.length ? `<p class="hint">Made from it so far: ${esc(madeTxt(made))}.</p>` : ""}</section>`;
   const sib = n.stage !== "ideas" ? siblings(n) : [], idea = n.stage !== "ideas" ? ideaNote(n) : null;
@@ -2281,7 +2310,7 @@ function pieceSheet(n, fb) {
       <h2 class="ptitle">${esc(n.title)}</h2>
       <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
       <p class="pwhy">${esc(whyText(n))}</p>${apprLine}</div>
-    ${s === "review" ? design + actions + sibSec + fbBox : n.stage === "ideas" ? planSec + actions + fbBox : post + actions + design + sibSec + fmtSec + fbBox}
+    ${s === "review" ? design + actions + sibSec + fbBox : n.stage === "ideas" ? hookSec + planSec + actions + fbBox : post + actions + design + sibSec + fmtSec + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
     ${step}
     ${recordCard(n)}
@@ -2481,7 +2510,27 @@ document.addEventListener("click", (e) => {
       o.value = o.textContent = String(Math.max(0, Math.min(9, Number(o.textContent) + Number(k))));
       const tot = [...document.querySelectorAll("output[data-pl]")].reduce((a, x) => a + Number(x.textContent), 0), el = document.getElementById("pltotal"); if (el) el.textContent = `${tot} piece${tot === 1 ? "" : "s"} in total`; return;
     }
+    case "pladd": {
+      const inp = document.getElementById("pl-new"), f = fmtName(inp?.value || "").slice(0, 40);
+      if (!f) { toast("Write a format first."); inp?.focus(); return; }
+      let o = [...document.querySelectorAll("output[data-pl]")].find((x) => x.dataset.pl.toLowerCase() === f.toLowerCase());
+      if (o) o.value = o.textContent = String(Math.min(9, Number(o.textContent) + 1));
+      else {
+        const box = document.querySelector("#plansec .plan"); if (!box) return;
+        box.insertAdjacentHTML("beforeend", `<div class="prow"><div class="im"><b>${esc(f)}</b><span>Added by you</span></div><div class="cnt"><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="-1" aria-label="One less ${esc(f)}">−</button><output data-pl="${esc(f)}">1</output><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="1" aria-label="One more ${esc(f)}">+</button></div></div>`);
+      }
+      inp.value = "";
+      const tot = [...document.querySelectorAll("output[data-pl]")].reduce((a, x) => a + Number(x.textContent), 0), el = document.getElementById("pltotal"); if (el) el.textContent = `${tot} piece${tot === 1 ? "" : "s"} in total · Save plan to keep it`; return;
+    }
+    case "savehook": {
+      const h = (document.getElementById("d-hook")?.value || "").replace(/\s+/g, " ").trim().slice(0, 300), g = (document.getElementById("d-angle")?.value || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      const ch = {}; if (h !== stripMd(String(note.fm.hook || "")).trim()) ch.hook = h || null; if (g !== stripMd(String(note.fm.angle || "")).trim()) ch.angle = g || null;
+      if (!Object.keys(ch).length) { toast("Nothing changed."); return; }
+      ch.hook_status = h || g ? "confirmed" : null; if (!h && !g) ch.hook_why = null;
+      return write(note, ch, h || g ? "Hook and angle saved" : "Hook and angle removed");
+    }
     case "saveplan": {
+      if ((document.getElementById("pl-new")?.value || "").trim()) { toast("Press Add for the format you typed, or clear it."); document.getElementById("pl-new").focus(); return; }
       const parts = [...document.querySelectorAll("output[data-pl]")].map((x) => [x.dataset.pl, Number(x.textContent)]).filter(([, c]) => c > 0);
       if (!parts.length) { toast("Add at least one piece."); return; }
       const str = parts.map(([f, c]) => `${c} ${f}`).join(" + ");
