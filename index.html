@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.5 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.6 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -841,6 +841,7 @@ body.is-dragging #toast-root *{pointer-events:none!important}
 .flabel{font-size:13px;font-weight:600;color:var(--ink-2);margin:12px 0 6px}
 .flabel span{font-weight:400}
 .galmsg .mono{overflow-wrap:anywhere}
+html.lockpage,html.lockpage body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -2282,13 +2283,21 @@ function render() {
   const kb2 = document.getElementById("kb"); if (kb2 && keep) kb2.scrollLeft = keep;
   const sp = document.querySelector(".spick"); if (sp) { sp.scrollLeft = keepSp; const on = sp.querySelector('[aria-pressed="true"]'); if (on && (on.offsetLeft < sp.scrollLeft || on.offsetLeft + on.offsetWidth > sp.scrollLeft + sp.clientWidth)) sp.scrollLeft = Math.max(0, on.offsetLeft - 16); }
   document.querySelectorAll(".kcol[data-col] .kbody").forEach((b) => { const v = colTop[b.parentElement.dataset.col]; if (v) b.scrollTop = v; });
-  layoutSticky(); renderSheet(); observeThumbs();
+  layoutSticky(); renderSheet(); observeThumbs(); requestAnimationFrame(() => layoutSticky());
 }
 function layoutSticky() { // titles that stay put: board columns scroll inside; list titles and phone chips stick under the bar
   const root = document.documentElement, tb = document.querySelector(".topbar"), kb = document.getElementById("kb"), sp = document.querySelector(".spick");
   root.style.setProperty("--tbh", `${tb && getComputedStyle(tb).position === "sticky" ? tb.offsetHeight : 0}px`);
   root.style.setProperty("--sph", `${sp ? sp.offsetHeight : 0}px`);
-  if (kb) { const top = kb.getBoundingClientRect().top + window.scrollY; kb.style.height = `${Math.max(380, innerHeight - top - 46)}px`; }
+  if (kb) { // the board fills the window exactly, so the page itself never scrolls and the column titles never slide under the bar
+    const top = kb.getBoundingClientRect().top + window.scrollY, de = document.documentElement;
+    let h = Math.max(380, innerHeight - top - 46); kb.style.height = `${h}px`;
+    const over = de.scrollHeight - innerHeight; if (over > 0) { h = Math.max(380, h - over); kb.style.height = `${h}px`; }
+    if (de.scrollHeight <= innerHeight + 1 && window.scrollY) window.scrollTo(0, 0);
+  }
+  // with the board on screen and room for it, the page is locked: scrolling a column never drags the whole page up (Eduardo, 5 Dec 2026)
+  const lock = !!kb && innerHeight - (kb.getBoundingClientRect().top + window.scrollY) - 46 >= 380;
+  if (lock !== root.classList.contains("lockpage")) { root.classList.toggle("lockpage", lock); if (lock) window.scrollTo(0, 0); }
 }
 function renderStatus() {
   const el = document.getElementById("sync"); if (el) el.innerHTML = syncLine();
@@ -2653,6 +2662,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && S.auth === "in" && !S.expired && !S.busy && S.loadedAt && Date.now() - new Date(S.loadedAt) > 5 * 60e3) guarded(loadAll);
 });
 let wasPhone = matchMedia("(max-width:760px)").matches;
+document.fonts?.ready?.then(() => layoutSticky());
 addEventListener("resize", () => { layoutSticky(); const p = matchMedia("(max-width:760px)").matches; if (p !== wasPhone) { wasPhone = p; if (S.auth === "in" && !D) render(); } });
 
 /* ================= start ================= */
