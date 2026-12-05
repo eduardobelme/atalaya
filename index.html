@@ -1683,7 +1683,7 @@ Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" },
 
 /* ---- formats and channels (Blueprint 3.4: every idea and piece carries format and channel) ---- */
 const FORMATS = ["Reel", "Faceless reel", "Carousel", "Post", "Quote post", "Hero picture", "Long post", "X quote", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Audio", "Article", "Email", "Ad", "Live", "Page"];
-const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram + Facebook @eduardobelme", "Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
+const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram + Facebook @eduardobelme", "Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (tu perfil, en español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
 function fmtKind(v) { // the free text of a format: line → one of FORMATS
   const t = String(v || "").toLowerCase(); if (!t) return "";
   if (/skool/.test(t)) return "Skool post";
@@ -1721,7 +1721,7 @@ const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB:
 const PLAN_CH = {
   AI: { Reel: "Instagram + Facebook @escuder.ia", Carousel: "Instagram + Facebook @escuder.ia", Post: "Instagram + Facebook @escuder.ia", "Skool post": "Skool EscuderIA", Short: "YouTube" },
   PB: { "Quote post": "Instagram + Facebook @eduardobelme", "Hero picture": "Instagram + Facebook @eduardobelme", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
-  CR: { Article: "LinkedIn (español)", "Long post": "LinkedIn (español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
+  CR: { Article: "LinkedIn (tu perfil, en español)", "Long post": "LinkedIn (tu perfil, en español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
 };
 function planOf(n) {
   const raw = String(n.fm.outputs || "").trim();
