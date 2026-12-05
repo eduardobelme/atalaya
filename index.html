@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.6 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.7 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1666,8 +1666,12 @@ function vSettings() {
 
 
 /* ================= v5.1 (4 Dec 2026): the interface ================= */
-const REVIEW_CAP = 10; // finished pieces waiting for Eduardo's review, per business (4 Dec 2026)
-const PER_RUN = 3;     // finished pieces Jorge makes per business per daily run (4 Dec 2026)
+const REVIEW_CAP = 10; // ideas waiting for Eduardo's review, per business: a minimum since 5 Dec 2026 (it was a maximum), videos with his face not counted
+const PER_RUN = 3;     // finished pieces Jorge makes per business per daily run (4 Dec 2026; replaced on 5 Dec by PACE)
+/* 5 Dec 2026, Eduardo: «lets focus on AI business for now. I want to pump a LOT OF CONTENT for THIS NOW. personal branding can wait. CRINT also has enough drafts»
+   all = every run makes everything approved, then more until your review has at least REVIEW_CAP ideas; hold = only your feedback is applied */
+const PACE = { AI: "all", PB: "hold", CR: "hold" };
+const paceOf = (key) => PACE[laneOf(key)?.code] || "all";
 const SVG = (d, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   foryou: SVG('<path d="M3 13.5h4.5l1.8 2.8h5.4l1.8-2.8H21"/><path d="M5.2 5h13.6L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5.5z"/>'),
@@ -1717,7 +1721,7 @@ function chanList(n, raw) {
 }
 const CH_SHORT = (c) => /^instagram/i.test(c) ? "IG" : /^facebook/i.test(c) ? "FB" : /^tiktok/i.test(c) ? "TikTok" : /^skool/i.test(c) ? "Skool" : /^meta ads/i.test(c) ? "Ads" : /^linkedin/i.test(c) ? "LinkedIn" : /^x \//i.test(c) ? "X" : /^youtube/i.test(c) ? "YouTube" : /^podcast/i.test(c) ? "Podcast" : /^blog/i.test(c) ? "Blog" : c;
 /* formats that need Eduardo to record something (face or voice); everything else is built by Jorge */
-const REC_KINDS = ["Reel", "Faceless reel", "Short", "Long video", "Live", "Podcast episode", "Audio", "Other"];
+const REC_KINDS = ["Reel", "Short", "Long video", "Live", "Podcast episode", "Audio", "Other"]; // a faceless reel is Jorge's: no recording (5 Dec 2026)
 const needsRec = (n, f) => { const k = f != null ? fmtName(f) : fmtShort(n); return !k || REC_KINDS.includes(k) || !FORMATS.includes(k); };
 function fmtKind(v) { // the free text of a format: line → one of FORMATS
   const t = String(v || "").toLowerCase(); if (!t) return "";
@@ -1850,25 +1854,19 @@ function laneQ(key) {
   const q = { review: 0, reviewPieces: 0, record: 0, jorge: 0, jorgePieces: 0, ready: 0 }, rv = new Set(), jg = new Map();
   for (const n of S.notes) { if (n.lane !== key) continue; const s = stageOf(n); if (s === "review") { q.reviewPieces++; rv.add(pkey(n)); } else if (s === "ready") q.ready++; else if (s === "making") { if (n.status === "record") q.record++; else { q.jorgePieces++; jg.set(pkey(n), (jg.get(pkey(n)) || 0) + 1); } } }
   q.review = rv.size; q.jorge = jg.size; q.jorgeSets = [...jg.values()];
-  q.full = q.review >= REVIEW_CAP;
+  q.hold = paceOf(key) === "hold"; q.full = false; // no maximum since 5 Dec 2026
   q.queued = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").sort(byApproval); // first approved, first made (Eduardo, 4 Dec 2026)
   return q;
 }
-function etaOf(n) { // when Jorge should deliver an approved idea's full set
+function etaOf(n) { // when Jorge should deliver an approved idea's full set (5 Dec 2026: every run makes all it can, in approval order)
   if (n.lane === "none") return { none: true };
-  const q = laneQ(n.lane); if (q.full) return { full: true, q };
-  const pos = q.queued.findIndex((x) => x.fileId === n.fileId);
-  if (q.jorge + pos >= REVIEW_CAP - q.review) return { later: true, q };
-  // each run: one idea's full set, or up to PER_RUN single pieces; Jorge's unfinished sets first, then approved ideas in the order you approved them
-  const sizes = [...q.jorgeSets, ...q.queued.slice(0, pos + 1).map((x) => planCount(planOf(x)) || 1)];
-  let day = 0, used = 0;
-  for (let i = 0; i < sizes.length; i++) { const k = sizes[i]; if (used && (k > 1 || used + k > PER_RUN)) { day++; used = 0; } used += k > 1 ? PER_RUN : k; }
-  const d = nextRunDate(); d.setDate(d.getDate() + day); return { date: d, q };
+  const q = laneQ(n.lane); if (q.hold) return { hold: true, q };
+  return { date: nextRunDate(), q };
 }
 function waitOf(n) {
   const s = stageOf(n);
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
-  if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
+  if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.hold ? { who: "jorge", label: "Business on hold", cls: "warn" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
   if (s === "making") {
     if (n.status === "record") return needsRec(n) ? { who: "you", label: "Record", cls: "you" } : { who: "you", label: "Move it", cls: "you" };
     if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
@@ -1890,11 +1888,12 @@ function whyText0(n) {
     const e = etaOf(n), again = madeFrom(n);
     if (again.length || n.fm["used in"]) return `Made once already: ${again.length ? madeTxt(again) : stripMd(String(n.fm["used in"]))}. You approved it again, so Jorge makes a new version; reject it here if that was not the plan.`;
     if (e.none) return "It has no business yet. Jorge assigns one first.";
+    if (e.hold) return `${nm} is on hold since 5 Dec 2026 (you: «personal branding can wait. CRINT also has enough drafts»). Jorge only applies your feedback there and makes no new pieces until you restart it.`;
     if (e.full) return `${nm} already has ${e.q.review} ideas (${e.q.reviewPieces} pieces) waiting for your review (the most is ${REVIEW_CAP} ideas). Jorge makes nothing new there until you approve or reject some.`;
     if (e.later) { const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1; return `Number ${pos} of ${e.q.queued.length} approved ideas in ${nm}, in the order you approved them. Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish first and your review has ${REVIEW_CAP - e.q.review} free place${REVIEW_CAP - e.q.review === 1 ? "" : "s"}, so this one waits until you review some.`; }
     const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1;
     const P = planOf(n);
-    return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. ${P.length ? `Jorge makes its ${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} (${planTxt(P)}) from this same source, together.` : ""} Each morning he finishes one idea's full set per business (his ${e.q.jorge} unfinished first). Expected in your review: ${dayShort(e.date)} (an estimate).`;
+    return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. ${P.length ? `Jorge makes its ${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} (${planTxt(P)}) from this same source, together, ` : "Jorge makes it "}in the next run (${dayShort(e.date)}, 6:52), with every other approved idea: each run makes all it can. Faceless reels go to editing (10:00 and 15:00) and then to your review; a reel with your face waits for you without holding the rest.`;
   }
   if (s === "making") {
     if (n.status === "record" && !needsRec(n)) return `The note says «record», but a ${fmtShort(n).toLowerCase()} needs no recording from you. ${n.design ? "Its design is ready: send it to your review" : "Send it back to Jorge to build"}, or use «Move to» below.`;
@@ -2112,10 +2111,10 @@ function kcard(n) {
 
 /* ---- For You ---- */
 function bizHealth(key) {
-  const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate()), nx = q.queued[0];
-  const note = q.full ? `<b>Your review is full.</b> Jorge makes nothing new here until you approve or reject some.` : `<b>Next run ${next}, 6:52:</b> ${q.jorge ? `Jorge finishes his ${q.jorge} unfinished idea${q.jorge === 1 ? "" : "s"} first` : nx ? `the full set of «${esc(nx.title.slice(0, 48))}» (${planTxt(planOf(nx)) || "1 piece"})` : "nothing approved is waiting"}${q.queued.length > 1 ? `; ${q.queued.length - 1} more approved idea${q.queued.length > 2 ? "s" : ""} in line` : ""}.`;
-  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q${q.full ? " over" : ""}">${q.review}<small> / ${REVIEW_CAP} ideas in your review</small></span></div>
-    <div class="meter" role="img" aria-label="${q.review} of ${REVIEW_CAP} in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
+  const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate());
+  const note = q.hold ? `<b>On hold since 5 Dec.</b> Jorge only applies your feedback here; nothing new until you restart it.` : `<b>Next run ${next}, 6:52:</b> ${q.queued.length ? `all ${q.queued.length} approved idea${q.queued.length === 1 ? "" : "s"}, oldest approval first` : "nothing approved is waiting"}${q.review < REVIEW_CAP ? `, then more until your review has ${REVIEW_CAP} ideas` : ""}.`;
+  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q">${q.review}<small> ideas in your review${q.hold ? " · on hold" : ` · at least ${REVIEW_CAP}`}</small></span></div>
+    <div class="meter" role="img" aria-label="${q.review} ideas in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
     <div class="legend"><span><i style="background:var(--you)"></i>${q.reviewPieces} pieces to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorgePieces} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
     <div class="note">${note}</div></button>`;
 }
@@ -2123,6 +2122,20 @@ function connAlert() {
   if (S.expired) return `<div class="alert"><span class="dot bad"></span><div class="im"><b>Your Google session ended</b>What you see is from ${S.loadedAt ? ago(S.loadedAt) : "earlier"}. Changes need a new sign-in.</div><button class="b pri sm" data-act="signin">Sign in</button></div>`;
   if (S.sys?.playbook && S.sys.playbook !== "blueprint") return `<div class="alert"><span class="dot warn"></span><div class="im"><b>The Blueprint wasn't read</b>The Playbook is showing the copy inside the page.</div><button class="b sm" data-act="refresh">Try again</button></div>`;
   return "";
+}
+/* when Jorge made or edited a piece: made (Daily content), edited (editing queue), unparked (out of the bank); since 5 Dec 2026 */
+function madeAt(n) {
+  for (const [k, who] of [["edited", "editing"], ["made", "production"], ["unparked", "production"]]) {
+    const m = String(n.fm[k] || "").match(/(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/); if (m) return { at: new Date(`${m[1]}T${m[2] || "07:00"}:00`), who, k };
+  }
+  return null;
+}
+function madeSec() {
+  const N = scope().filter((n) => n.stage !== "ideas" && madeAt(n)), now = Date.now(), recent = N.filter((n) => now - madeAt(n).at < 36e5 * 30).sort((a, b) => madeAt(b).at - madeAt(a).at);
+  const last = (who) => { const L = S.notes.map(madeAt).filter((x) => x && x.who === who).sort((a, b) => b.at - a.at); return L[0] ? L[0].at.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "no record yet"; };
+  const by = {}; for (const n of recent) by[bname(n.lane)] = (by[bname(n.lane)] || 0) + 1;
+  const sub = `Last production run: ${last("production")} · last editing run: ${last("editing")}. Each run also writes what it did in Log - Content runs.`;
+  return `<section class="grp"><h2>New from Jorge <span class="ct">${recent.length}</span></h2><p class="gsub">${esc(sub)}${recent.length ? ` Last 30 hours: ${esc(Object.entries(by).map(([k, v]) => `${k} ${v}`).join(" · "))}.` : ""}</p>${recent.length ? `<div class="ilist">${recent.slice(0, 8).map((n) => irow(n, quick(n))).join("")}</div>${recent.length > 8 ? `<p class="hint" style="margin:6px 0 0">${recent.length - 8} more in the Pipeline.</p>` : ""}` : `<div class="caught"><b>Nothing new in the last 30 hours</b>Pieces appear here as soon as a run finishes them.</div>`}</section>`;
 }
 function pForYou() {
   const N = scope();
@@ -2140,13 +2153,14 @@ function pForYou() {
     const idea = ideaNote(G[0]); return `<div class="rgrp"><div class="ghead"><div class="im"><span class="eyebrow2">From one idea · ${G.length} pieces</span><b class="trunc">${esc(idea ? idea.title : srcName(G[0]))}</b></div><button class="b sm pri" data-act="approveall" data-k="${esc(pkey(G[0]))}">Approve all ${G.length}</button></div><div class="ilist">${G.map((n) => irow(n, quick(n))).join("")}</div></div>`; }).join("");
   const left = `
     ${stuck.length ? `<section class="grp"><h2>Stuck <span class="ct warn">${stuck.length}</span></h2><p class="gsub">Pieces that aren't moving, and why. Jorge also lists them in his morning notice, so you don't have to ask.</p><div class="ilist">${stuck.slice(0, 8).map((n) => irow(n, "", S.lane === "all", `<span class="wt warn">${esc(stuckOf(n))}</span>`)).join("")}</div>${stuck.length > 8 ? `<p class="gsub" style="margin-top:6px">And ${stuck.length - 8} more in the Pipeline.</p>` : ""}</section>` : ""}
+    ${madeSec()}
     <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Pieces made from the same idea come together. Open one to see every image, or approve from here.</p>
       ${rev.length ? `<div class="revlist">${revHtml}</div>${cap(rev, "review", shown)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
     ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}
     ${fix.length ? `<section class="grp"><h2>Nothing to record <span class="ct">${fix.length}</span></h2><p class="gsub">Their notes say «record», but their format needs no recording. Send each one on.</p><div class="ilist">${fix.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div></section>` : ""}`;
   const lanes = S.lane === "all" ? S.lanes.map((l) => l.key) : S.lane !== "none" ? [S.lane] : [];
   const right = `
-    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Each business can have up to ${REVIEW_CAP} ideas (with all their pieces) waiting for your review; every morning Jorge finishes one idea's full set per business.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
+    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Since 5 Dec, AI Business gets everything: each morning Jorge makes every approved idea, then more until your review has at least ${REVIEW_CAP} ideas (videos with your face not counted). Personal Brand and CRINT are on hold.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
     <section class="grp"><h2>Ready to post <span class="ct">${ready.length}</span></h2>${ready.length ? `<div class="ilist">${ready.slice(0, 5).map((n) => irow(n)).join("")}</div>${cap(ready, "ready", 5)}` : `<div class="caught">Nothing approved yet.</div>`}</section>
     <section class="grp"><h2>Recently posted</h2>${posted.length ? `<div class="ilist">${posted.map((n) => irow(n)).join("")}</div>` : `<div class="caught">Nothing posted yet.</div>`}</section>`;
   return pageHead("For You", sub) + connAlert() + `
