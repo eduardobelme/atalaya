@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.4 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.5 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -832,6 +832,15 @@ body.is-dragging #toast-root *{pointer-events:none!important}
 .hedit{margin-top:10px}.hedit summary{cursor:pointer;color:var(--accent-text);font-size:14px;font-weight:500;list-style:none}.hedit summary::-webkit-details-marker{display:none}
 .hedit .field2{margin-top:10px}
 .pladd{margin-top:10px}.pladd .tin{flex:1 1 200px;padding:8px 12px;font-size:14px}
+
+/* v5.5: move to, channels as toggles */
+.mvrow{display:flex;flex-wrap:wrap;gap:8px}
+.mvrow .tg[disabled]{cursor:default;opacity:1}
+.tg.tgdanger{color:var(--danger,#c0392b)}
+.tg.tgdanger[aria-pressed="true"]{background:var(--danger,#c0392b);color:#fff}
+.flabel{font-size:13px;font-weight:600;color:var(--ink-2);margin:12px 0 6px}
+.flabel span{font-weight:400}
+.galmsg .mono{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1683,7 +1692,32 @@ Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" },
 
 /* ---- formats and channels (Blueprint 3.4: every idea and piece carries format and channel) ---- */
 const FORMATS = ["Reel", "Faceless reel", "Carousel", "Post", "Quote post", "Hero picture", "Long post", "X quote", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Audio", "Article", "Email", "Ad", "Live", "Page"];
-const LANE_CH = { AI: ["Instagram + Facebook @escuder.ia", "Skool EscuderIA", "TikTok @escuder.ia", "Meta Ads"], PB: ["Instagram + Facebook @eduardobelme", "Instagram @eduardobelme", "LinkedIn", "Facebook @eduardobelme", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (tu perfil, en español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
+const LANE_CH = { AI: ["Instagram @escuder.ia", "Facebook EscuderIA", "TikTok @escuder.ia", "Skool EscuderIA", "Meta Ads"], PB: ["Instagram @eduardobelme", "Facebook Eduardo Beltran", "LinkedIn", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (tu perfil, en español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
+/* a channel line holds places only, joined with « + »; old lines that mixed in formats («Instagram carrusel», «(Reel)», «also works on…») are read as places */
+const CH_MAP = {
+  AI: { ig: "Instagram @escuder.ia", fb: "Facebook EscuderIA", tt: "TikTok @escuder.ia", sk: "Skool EscuderIA", ads: "Meta Ads", li: "LinkedIn", x: "X / Threads", yt: "YouTube", pod: "Podcast", blog: "Blog" },
+  PB: { ig: "Instagram @eduardobelme", fb: "Facebook Eduardo Beltran", tt: "TikTok", sk: "Skool EscuderIA", ads: "Meta Ads", li: "LinkedIn", x: "X / Threads", yt: "YouTube @eduardobelme", pod: "Podcast", blog: "Blog" },
+  CR: { ig: "Instagram (cuenta por abrir)", fb: "Facebook", tt: "TikTok", sk: "Skool", ads: "Meta Ads", li: "LinkedIn (tu perfil, en español)", x: "X / Threads", yt: "YouTube", pod: "Podcast (en evaluación)", blog: "Blog crint.mx (en evaluación)" },
+};
+const CH_RULES = [[/instagram|\big\b/i, "ig"], [/facebook|\bfb\b/i, "fb"], [/tiktok/i, "tt"], [/skool/i, "sk"], [/meta ads|\bads?\b|anuncio/i, "ads"], [/linkedin/i, "li"], [/\bx\b|twitter|threads/i, "x"], [/youtube|\bshorts?\b/i, "yt"], [/podcast/i, "pod"], [/\bblog\b|crint\.mx/i, "blog"]];
+function chanList(n, raw) {
+  const code = laneOf(n.lane)?.code || "AI", M = CH_MAP[code] || CH_MAP.AI, out = [], add = (v) => { if (v && !out.includes(v)) out.push(v); };
+  const src = String(raw != null ? raw : n.channel || "").replace(/^["']|["']$/g, "").trim(); if (!src) return out;
+  const parens = [...src.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]).join(" ");
+  const body = src.split(/;| — | - (?=la |the |also |tambi)/i)[0].replace(/\([^)]*\)/g, " ");
+  for (let part of body.split(/\s*(?:\+|,|\/(?! ?threads)|\by\b|\band\b)\s*/i)) {
+    part = part.replace(/\b(carrusel(es)?|carousels?|reels?|posts?|historias?|stories|static|est[aá]tico|on|en|de|página|page)\b/gi, " ").trim();
+    if (!part) continue;
+    const r = CH_RULES.find(([re]) => re.test(part));
+    if (r) add(M[r[1]]); else if (/@escuder\.ia/i.test(part)) add(CH_MAP.AI.ig); else if (/@eduardobelme/i.test(part)) add(CH_MAP.PB.ig); else { const pr = CH_RULES.find(([re]) => re.test(parens)); if (pr) add(M[pr[1]]); else if (/[a-z]{3}/i.test(part)) add(part); }
+  }
+  if (!out.length) { const r = CH_RULES.find(([re]) => re.test(parens)); if (r) add(M[r[1]]); }
+  return out;
+}
+const CH_SHORT = (c) => /^instagram/i.test(c) ? "IG" : /^facebook/i.test(c) ? "FB" : /^tiktok/i.test(c) ? "TikTok" : /^skool/i.test(c) ? "Skool" : /^meta ads/i.test(c) ? "Ads" : /^linkedin/i.test(c) ? "LinkedIn" : /^x \//i.test(c) ? "X" : /^youtube/i.test(c) ? "YouTube" : /^podcast/i.test(c) ? "Podcast" : /^blog/i.test(c) ? "Blog" : c;
+/* formats that need Eduardo to record something (face or voice); everything else is built by Jorge */
+const REC_KINDS = ["Reel", "Faceless reel", "Short", "Long video", "Live", "Podcast episode", "Audio", "Other"];
+const needsRec = (n, f) => { const k = f != null ? fmtName(f) : fmtShort(n); return !k || REC_KINDS.includes(k) || !FORMATS.includes(k); };
 function fmtKind(v) { // the free text of a format: line → one of FORMATS
   const t = String(v || "").toLowerCase(); if (!t) return "";
   if (/skool/.test(t)) return "Skool post";
@@ -1719,8 +1753,8 @@ const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a =
 /* the usual formats per lane, shown first; never a closed list: any other format can be added (Eduardo, 4 Dec 2026: «we dont need a fixed set») */
 const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"] };
 const PLAN_CH = {
-  AI: { Reel: "Instagram + Facebook @escuder.ia", Carousel: "Instagram + Facebook @escuder.ia", Post: "Instagram + Facebook @escuder.ia", "Skool post": "Skool EscuderIA", Short: "YouTube" },
-  PB: { "Quote post": "Instagram + Facebook @eduardobelme", "Hero picture": "Instagram + Facebook @eduardobelme", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
+  AI: { Reel: "Instagram @escuder.ia + Facebook EscuderIA", Carousel: "Instagram @escuder.ia + Facebook EscuderIA", Post: "Instagram @escuder.ia + Facebook EscuderIA", "Skool post": "Skool EscuderIA", Short: "YouTube" },
+  PB: { "Quote post": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Hero picture": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
   CR: { Article: "LinkedIn (tu perfil, en español)", "Long post": "LinkedIn (tu perfil, en español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
 };
 function planOf(n) {
@@ -1748,7 +1782,7 @@ function stuckOf(n) {
   return "";
 }
 function whereBits(n) {
-  const ch = n.ch && CH[n.ch] ? CH[n.ch] : n.channel ? n.channel.replace(/\s*@.*$/, "").replace(/\s*\(.*\)$/, "") : "";
+  const L = chanList(n), ch = L.length ? L.map(CH_SHORT).join(" + ") : n.ch && CH[n.ch] ? CH[n.ch] : "";
   return [fmtShort(n), ch].filter(Boolean);
 }
 const pad2 = (x) => String(x).padStart(2, "0");
@@ -1835,7 +1869,7 @@ function waitOf(n) {
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
   if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
   if (s === "making") {
-    if (n.status === "record") return { who: "you", label: "Record", cls: "you" };
+    if (n.status === "record") return needsRec(n) ? { who: "you", label: "Record", cls: "you" } : { who: "you", label: "Move it", cls: "you" };
     if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
     const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
@@ -1862,6 +1896,7 @@ function whyText0(n) {
     return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. ${P.length ? `Jorge makes its ${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} (${planTxt(P)}) from this same source, together.` : ""} Each morning he finishes one idea's full set per business (his ${e.q.jorge} unfinished first). Expected in your review: ${dayShort(e.date)} (an estimate).`;
   }
   if (s === "making") {
+    if (n.status === "record" && !needsRec(n)) return `The note says «record», but a ${fmtShort(n).toLowerCase()} needs no recording from you. ${n.design ? "Its design is ready: send it to your review" : "Send it back to Jorge to build"}, or use «Move to» below.`;
     if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it and sends it to your review.";
     if (n.status === "review") return "Jorge marked it for review but its design isn't attached, so it isn't in your review yet. He builds the design first.";
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
@@ -1894,7 +1929,7 @@ function moveFor(n, to) {
 const canDrag = (n) => ["ideas", "queued", "review"].includes(stageOf(n)) || (stageOf(n) === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) || (isShelf(n) && n.stage === "ideas");
 function blockedMsg(n) {
   const s = stageOf(n);
-  if (s === "making") return n.status === "record" ? "Record it first, then tap “I recorded it”." : "Pieces in production move on their own: Jorge sends them to your review when text and design are done.";
+  if (s === "making") return n.status === "record" ? (needsRec(n) ? "Record it first, then tap “I recorded it”." : "Open it and use «Move to».") : "Pieces in production move on their own: Jorge sends them to your review when text and design are done. To move one by hand, open it and use «Move to».";
   if (s === "posted") return "Posted pieces stay where they are.";
   if (s === "ready") return "Scheduled pieces can't be moved from here.";
   return "This one can't be moved.";
@@ -1903,7 +1938,7 @@ function quick(n, size = "sm") {
   const s = stageOf(n), id = esc(n.fileId);
   if (s === "ideas") return `<button class="b ${size} pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button><button class="b ${size}" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
   if (s === "review") return `<button class="b ${size} pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
-  if (s === "making" && n.status === "record") return `<button class="b ${size} you" data-act="recorded" data-id="${id}">I recorded it</button>`;
+  if (s === "making" && n.status === "record") return needsRec(n) ? `<button class="b ${size} you" data-act="recorded" data-id="${id}">I recorded it</button>` : n.design ? `<button class="b ${size} pri" data-act="setst" data-st="review" data-id="${id}">Send to my review</button>` : `<button class="b ${size}" data-act="setst" data-st="visual" data-id="${id}">Send to Jorge to build</button>`;
   return "";
 }
 
@@ -2090,7 +2125,7 @@ function connAlert() {
 }
 function pForYou() {
   const N = scope();
-  const rev = N.filter((n) => stageOf(n) === "review").sort(byOld), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record").sort(byOld);
+  const rev = N.filter((n) => stageOf(n) === "review").sort(byOld), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record" && needsRec(n)).sort(byOld), fix = N.filter((n) => stageOf(n) === "making" && n.status === "record" && !needsRec(n)).sort(byOld);
   const ideas = N.filter((n) => stageOf(n) === "ideas"), ready = N.filter((n) => stageOf(n) === "ready").sort(SORT.ready);
   const posted = N.filter((n) => n.stage === "posted" && n.postedAt).sort(SORT.posted).slice(0, 5);
   const stuck = N.filter((n) => stuckOf(n)).sort(byOld);
@@ -2106,7 +2141,8 @@ function pForYou() {
     ${stuck.length ? `<section class="grp"><h2>Stuck <span class="ct warn">${stuck.length}</span></h2><p class="gsub">Pieces that aren't moving, and why. Jorge also lists them in his morning notice, so you don't have to ask.</p><div class="ilist">${stuck.slice(0, 8).map((n) => irow(n, "", S.lane === "all", `<span class="wt warn">${esc(stuckOf(n))}</span>`)).join("")}</div>${stuck.length > 8 ? `<p class="gsub" style="margin-top:6px">And ${stuck.length - 8} more in the Pipeline.</p>` : ""}</section>` : ""}
     <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Pieces made from the same idea come together. Open one to see every image, or approve from here.</p>
       ${rev.length ? `<div class="revlist">${revHtml}</div>${cap(rev, "review", shown)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
-    ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}`;
+    ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}
+    ${fix.length ? `<section class="grp"><h2>Nothing to record <span class="ct">${fix.length}</span></h2><p class="gsub">Their notes say «record», but their format needs no recording. Send each one on.</p><div class="ilist">${fix.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div></section>` : ""}`;
   const lanes = S.lane === "all" ? S.lanes.map((l) => l.key) : S.lane !== "none" ? [S.lane] : [];
   const right = `
     ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Each business can have up to ${REVIEW_CAP} ideas (with all their pieces) waiting for your review; every morning Jorge finishes one idea's full set per business.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
@@ -2267,7 +2303,7 @@ function pieceSheet(n, fb) {
   if (s === "ideas") A.push(`<button class="b lg pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "queued") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Undo: back to ideas</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "review") A.push(`<button class="b lg pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
-  if (s === "making" && n.status === "record") A.push(`<button class="b lg you" data-act="recorded" data-id="${id}">I recorded it</button>`);
+  if (s === "making" && n.status === "record") A.push(quick(n, "lg"));
   if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo approval</button>`);
   if (s === "shelf" && n.stage === "ideas") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Back to ideas</button>`);
   if (s === "shelf" && n.status === "rejected") A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo: back to my review</button>`);
@@ -2285,11 +2321,15 @@ function pieceSheet(n, fb) {
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
   const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
-  const code = laneOf(n.lane)?.code || "", chs = [...new Set([...(LANE_CH[code] || []), ...(n.channel ? [n.channel] : [])])], fk = fmtShort(n);
+  const MV = [["copy", "Jorge: write"], ["visual", "Jorge: design"], ["record", "You: record"], ["edit", "Editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => k !== "record" || needsRec(n) || n.status === "record");
+  const moveSec = n.stage === "drafts" && !isSched(n) && n.status !== "approved" ? `<section class="sec" id="movesec"><h3>Move to</h3><div class="mvrow">${MV.map(([k, l]) => `<button class="tg${k === "rejected" ? " tgdanger" : ""}" aria-pressed="${n.status === k}" ${n.status === k ? "disabled" : ""} data-act="setst" data-st="${k}" data-id="${id}">${l}</button>`).join("")}</div><p class="hint" style="margin:8px 0 0">The dark one is where it is now. Tap another to move it by hand. «Your review» needs its design; to approve it, use «Approve to post» in your review. «Reject» keeps it so it isn't repeated.</p></section>` : "";
+  const code = laneOf(n.lane)?.code || "", cur = chanList(n), chs = [...new Set([...(LANE_CH[code] || LANE_CH.AI), ...cur])], fk = fmtShort(n);
   const fmtSec = n.stage === "posted" ? "" : `<section class="sec" id="fmtsec"><h3>Format and channel</h3>
-    <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(n.channel || (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
+    <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(cur.length ? cur.join(" + ") : (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
     <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
-    <div class="row2" style="margin-top:0"><select id="d-fmt" class="tsel" style="flex:1 1 140px" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select><select id="d-ch" class="tsel" style="flex:2 1 200px" aria-label="Channel"><option value="">Channel…</option>${chs.map((x) => `<option ${n.channel === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button class="b" data-act="savefmt" data-id="${id}">Change</button></div></section>`;
+    <div class="flabel">Format</div><select id="d-fmt" class="tsel" style="width:100%" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <div class="flabel">Channels <span>(one or several)</span></div><div class="mvrow" id="d-chs">${chs.map((x) => `<button class="tg" type="button" aria-pressed="${cur.includes(x)}" data-act="chtog" data-ch="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <div class="row2"><button class="b" data-act="savefmt" data-id="${id}">Save format and channels</button></div></section>`;
   const lc = laneOf(n.lane)?.code || "AI", P = planOf(n), counts = Object.fromEntries(P.map((x) => [x.f, x.n])), PF = [...new Set([...(PLAN_FMTS[lc] || PLAN_FMTS.AI), ...P.map((x) => x.f)])];
   const made = madeFrom(n), hk = stripMd(String(n.fm.hook || "")).trim(), an = stripMd(String(n.fm.idea_angle || "")).trim(), anB = an ? "" : bodyAngle(n);
   const hookSec = n.stage !== "ideas" ? "" : `<section class="sec" id="hooksec"><h3>Hook and angle</h3>
@@ -2309,11 +2349,11 @@ function pieceSheet(n, fb) {
   const sibSec = sib.length > 1 || idea ? `<section class="sec"><h3>Same idea${sib.length > 1 ? ` · ${sib.length} pieces` : ""}</h3>${idea ? `<p class="hint" style="margin:0 0 8px">Source: <a href="#" data-open="${esc(idea.fileId)}">${esc(idea.title)}</a></p>` : `<p class="hint" style="margin:0 0 8px">Source: ${esc(srcName(n))}</p>`}${sib.length > 1 ? `<div class="ilist">${sib.filter((x) => x.fileId !== n.fileId).map((x) => irow(x)).join("")}</div>` : ""}</section>` : "";
   const apprLine = s === "queued" ? `<p class="hint" style="margin:8px 0 0">You approved this idea ${esc(fmtStamp(approvedAt(n)))}${n.fm.idea_approved ? "" : " (time taken from the note's last change)"}.</p>` : "";
   return `
-    <div class="hero"><div class="pmeta">${bdot(n.lane)}<span>${esc(bname(n.lane))}</span>${n.ch ? `<span>· ${esc(CH[n.ch] || n.ch)}</span>` : ""}${n.id ? `<span class="mono">· ${esc(n.id)}</span>` : ""}</div>
+    <div class="hero"><div class="pmeta">${bdot(n.lane)}<span>${esc(bname(n.lane))}</span>${chanList(n).length ? `<span>· ${esc(chanList(n).map(CH_SHORT).join(" + "))}</span>` : n.ch ? `<span>· ${esc(CH[n.ch] || n.ch)}</span>` : ""}${n.id ? `<span class="mono">· ${esc(n.id)}</span>` : ""}</div>
       <h2 class="ptitle">${esc(n.title)}</h2>
       <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
       <p class="pwhy">${esc(whyText(n))}</p>${apprLine}</div>
-    ${s === "review" ? design + actions + sibSec + fbBox : n.stage === "ideas" ? hookSec + planSec + actions + fbBox : post + actions + design + sibSec + fmtSec + fbBox}
+    ${s === "review" ? design + actions + sibSec + fbBox + moveSec : n.stage === "ideas" ? hookSec + planSec + actions + fbBox : post + actions + moveSec + design + sibSec + fmtSec + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
     ${step}
     ${recordCard(n)}
@@ -2546,12 +2586,20 @@ document.addEventListener("click", (e) => {
       S.busy = true; toast(`Approving ${L.length} pieces…`);
       return guarded(async () => { let ok = 0; try { for (const x of L) { const cur = S.notes.find((y) => y.fileId === x.fileId); if (cur && stageOf(cur) === "review") { await patchNote(cur, APPROVE(), "Approved to post"); ok++; } } } finally { S.busy = false; toast(`${ok} piece${ok === 1 ? "" : "s"} approved to post · saved in Drive`); } });
     }
+    case "chtog": { t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); return; }
     case "savefmt": {
-      const f = document.getElementById("d-fmt")?.value || "", c = document.getElementById("d-ch")?.value || "";
-      if (!f && !c) { toast("Choose a format or a channel first."); return; }
-      const ch = {}; if (f && f !== fmtShort(note)) ch.format = f; if (c && c !== note.channel) ch.channel = c;
+      const f = document.getElementById("d-fmt")?.value || "", sel = [...document.querySelectorAll("#d-chs [aria-pressed='true']")].map((b) => b.dataset.ch), c = sel.join(" + ");
+      const ch = {}; if (f && f !== fmtShort(note)) ch.format = f; if (c !== chanList(note).join(" + ")) ch.channel = c || null;
       if (!Object.keys(ch).length) { toast("Nothing changed."); return; }
-      ch.format_status = "confirmed"; return write(note, ch, `Format and channel: ${[f, c].filter(Boolean).join(" · ")}`);
+      ch.format_status = "confirmed"; let extra = "";
+      if (f && note.status === "record" && !needsRec(note, f)) { ch.status = note.design ? "review" : "visual"; extra = note.design ? " · it doesn't need a recording, so it moved to your review" : " · it doesn't need a recording, so it went back to Jorge to build"; }
+      return write(note, ch, `Saved: ${[f || fmtShort(note), c || "no channel"].join(" · ")}${extra}`);
+    }
+    case "setst": {
+      if (!note) return; const st = t.dataset.st;
+      if (st === "review" && !note.design) { toast("It has no design yet, so it can't go to your review. Send it to «Jorge: design»."); return; }
+      const lab = { copy: "Back to Jorge to write", visual: "Back to Jorge to design", record: "Moved to your recordings", edit: "Moved to editing", review: "Moved to your review", parked: "Parked", rejected: "Piece rejected" }[st] || st;
+      return write(note, { status: st }, lab);
     }
     case "savestep": { const v = document.getElementById("d-step")?.value; return write(note, v ? { awareness: v, awareness_status: "confirmed" } : { awareness: null, awareness_status: null }, v ? `Step: ${STEP[v].name}` : "Step removed"); }
     case "confirmstep": return note && note.awareness ? write(note, { awareness_status: "confirmed" }, `Step confirmed: ${STEP[note.awareness].name}`) : undefined;
