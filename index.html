@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.2 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.3 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -789,6 +789,39 @@ body.is-dragging #toast-root *{pointer-events:none!important}
 .fmtnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font-size:15px}
 .fmtnow b{font-size:17px}
 .fmtnow span:last-child{color:var(--ink-2)}
+
+/* ===== v5.3 (5 Dec 2026): titles that stay put, idea packages, stuck work ===== */
+/* board: columns scroll inside, their titles stay fixed */
+.kb{align-items:stretch;padding-bottom:6px}
+.kcol{min-height:0;overflow:hidden;padding-bottom:4px}
+.kcol>h3,.kcol>.khint{flex:0 0 auto}
+.kbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;margin:0 -4px;padding:2px 4px 10px;scrollbar-width:thin}
+.kbody .kempty{margin-top:2px}
+.kfoot{margin-top:6px}
+/* list titles stick under the bar */
+.lsec>h3{position:sticky;top:var(--tbh,0px);z-index:6;background:var(--bg);padding:8px 4px 6px;margin:0 0 4px}
+/* idea packages */
+.ksrc{font-size:11.5px;color:var(--accent-text);font-weight:600}
+.revlist{display:flex;flex-direction:column;gap:12px}
+.rgrp{display:flex;flex-direction:column;gap:6px}
+.ghead{display:flex;align-items:center;gap:10px;padding:2px 4px}
+.ghead .im{min-width:0;display:flex;flex-direction:column;flex:1}
+.ghead b{font-size:15px}
+.eyebrow2{font-size:11.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.plan{display:flex;flex-direction:column;background:var(--surface);border-radius:12px;box-shadow:var(--sh-card);overflow:hidden}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.prow+.prow{border-top:.5px solid var(--line)}
+.prow .im{flex:1;min-width:0;display:flex;flex-direction:column}
+.prow .im span{font-size:12.5px;color:var(--muted)}
+.cnt{display:flex;align-items:center;gap:6px}
+.cnt output{min-width:22px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}
+.ct.warn{background:#ff9500;color:#fff;border-radius:999px;padding:0 7px}
+@media (max-width:760px){
+  [data-page="pipeline"] .topbar{position:relative}
+  .spick{position:sticky;top:0;z-index:25;background:var(--bg);margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 10px;box-shadow:0 .5px 0 var(--line)}
+  .bizhead{position:sticky;top:var(--sph,0px);z-index:20;background:var(--bg);margin:0 -16px 6px;padding:10px 22px 6px}
+  .ghead{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -859,10 +892,10 @@ const STEP_FMT = {
 };
 const FMT_CH = { "Long video":"YouTube", Short:"YouTube Shorts", Video:"TikTok", Reel:"Instagram", Episode:"Podcast", Carousel:"Instagram", Email:"Newsletter", Thread:"X / Threads", Ad:"Meta Ads", "Live workshop":"Skool", Page:"Web", Resource:"Skool" };
 const LANE_SKIP = { AI:["Long video", "Short", "Thread"], PB:["Video", "Ad", "Live workshop", "Resource", "Email"] };
-const IDEA_ST = ["new", "refining", "approved", "drafted", "icebox", "dead"]; // "drafted" = Jorge already turned it into a piece
+const IDEA_ST = ["new", "refining", "approved", "drafted", "merged", "icebox", "dead"]; // "drafted" = already turned into pieces; "merged" = same idea as another note
 const DRAFT_ST = ["copy", "visual", "record", "edit", "review", "approved", "rejected", "parked"]; // "review" needs a design: line (4 Dec 2026) // "approved" = Eduardo's go to post: the daily content task picks it up
-const ST_NAME = { new:"New", refining:"Refining", approved:"Approved", drafted:"Became a piece", rejected:"Rejected", icebox:"Icebox", dead:"Rejected", copy:"Copy", visual:"Visual", record:"Record", edit:"Edit", review:"Review", parked:"Parked", ready:"Ready to post", posted:"Posted", other:"Other" };
-const ST_GROUP = { new:"idea", refining:"idea", approved:"pack", drafted:"shelf", rejected:"shelf", icebox:"shelf", dead:"shelf", copy:"script", visual:"script", record:"prod", edit:"prod", review:"prod", parked:"shelf", ready:"pub", posted:"pub", other:"shelf" };
+const ST_NAME = { new:"New", refining:"Refining", approved:"Approved", drafted:"Became a piece", merged:"Merged", rejected:"Rejected", icebox:"Icebox", dead:"Rejected", copy:"Copy", visual:"Visual", record:"Record", edit:"Edit", review:"Review", parked:"Parked", ready:"Ready to post", posted:"Posted", other:"Other" };
+const ST_GROUP = { new:"idea", refining:"idea", approved:"pack", drafted:"shelf", merged:"shelf", rejected:"shelf", icebox:"shelf", dead:"shelf", copy:"script", visual:"script", record:"prod", edit:"prod", review:"prod", parked:"shelf", ready:"pub", posted:"pub", other:"shelf" };
 const CH = { IG:"Instagram", FB:"Facebook", TT:"TikTok", SK:"Skool", YT:"YouTube", YS:"YouTube Shorts", LI:"LinkedIn", X:"X / Threads", NL:"Newsletter", EM:"Email", PC:"Podcast", WEB:"Web", AD:"Ads" };
 const STAGE_OF = { "01 IDEAS":"ideas", "02 DRAFTS":"drafts", "03 READY TO POST":"ready", "04 POSTED":"posted" };
 const METRICS = [
@@ -1293,7 +1326,7 @@ async function createIdea(f) {
   const taken = new Set(S.notes.filter((n) => n.file.folderId === parent).map((n) => n.name));
   let name = `${today} — ${clean}.md`; for (let i = 2; taken.has(name); i++) name = `${today} — ${clean} (${i}).md`;
   const longDate = new Date().toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
-  const fm = ["---", "type: idea", `lane: ${lane ? yamlScalar(lane.folder) : '"none (Eduardo did not name one)"'}`, "source type: Atalaya (typed by Eduardo)", `date: ${today}`, `status: ${f.approve ? "approved" : "new"}`];
+  const fm = ["---", "type: idea", `lane: ${lane ? yamlScalar(lane.folder) : '"none (Eduardo did not name one)"'}`, "source type: Atalaya (typed by Eduardo)", `date: ${today}`, `status: ${f.approve ? "approved" : "new"}`, ...(f.approve ? [`idea_approved: "${stamp()} (Eduardo, Atalaya)"`] : [])];
   if (f.step) fm.push(`awareness: ${f.step}`, "awareness_status: confirmed");
   if (f.channel) fm.push(`channel: ${yamlScalar(f.channel)}`);
   if (f.format) fm.push(`format: ${yamlScalar(f.format)}`);
@@ -1660,6 +1693,37 @@ function fmtKind(v) { // the free text of a format: line → one of FORMATS
   return "Other";
 }
 const fmtShort = (n) => n.format ? (fmtKind(n.format) || n.format) : "";
+/* one idea, several pieces from the same source (Eduardo, 4 Dec 2026) */
+const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Reel", "Carousel", "Post", "Thread", "Short", "Long video"], CR: ["Reel", "Carousel", "Post", "Article", "Podcast episode"] };
+const PLAN_CH = {
+  AI: { Reel: "Instagram + Facebook @escuder.ia", Carousel: "Instagram + Facebook @escuder.ia", Post: "Instagram + Facebook @escuder.ia", "Skool post": "Skool EscuderIA", Short: "YouTube" },
+  PB: { Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
+  CR: { Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)", Article: "Blog crint.mx (en evaluación)", "Podcast episode": "Podcast (en evaluación)" },
+};
+function planOf(n) {
+  const raw = String(n.fm.outputs || "").trim();
+  if (raw) { const L = raw.split("+").map((x) => { const m = x.trim().match(/^(\d+)\s*(?:×|x)?\s*(.+)$/i); return m ? { f: fmtKind(m[2]) || m[2].trim(), n: Number(m[1]) } : x.trim() ? { f: fmtKind(x) || x.trim(), n: 1 } : null; }).filter((x) => x && x.n > 0); if (L.length) return L; }
+  const f = fmtShort(n); return f ? [{ f, n: 1 }] : [];
+}
+const plural = (f, k) => k === 1 ? f : /s$/.test(f) ? f : `${f}s`;
+const planTxt = (P) => P.map((x) => `${x.n} ${plural(x.f, x.n)}`).join(" · ");
+const planCount = (P) => P.reduce((a, x) => a + x.n, 0);
+const srcName = (n) => String(n.fm["source idea"] || "").replace(/^\[\[|\]\]$/g, "").split("|")[0].trim();
+const pkey = (n) => srcName(n) ? `src:${srcName(n)}` : `one:${n.fileId}`;
+const siblings = (n) => { const k = srcName(n); return k ? S.notes.filter((x) => x.stage !== "ideas" && srcName(x) === k) : []; };
+const ideaNote = (n) => { const k = srcName(n); return k ? S.notes.find((x) => x.stage === "ideas" && x.name.replace(/\.md$/i, "") === k) : null; };
+/* what isn't moving, and why (Eduardo, 4 Dec 2026: «y si no pregunto cómo me entero???») */
+function stuckOf(n) {
+  if (n.stage === "posted") return "";
+  if (n.fm.blocked) return `Blocked: ${stripMd(String(n.fm.blocked))}`;
+  const s = stageOf(n);
+  if (s === "ready" && !n.scheduledAt) {
+    const a = String(n.fm.approved || "").match(/\d{4}-\d{2}-\d{2}/), d = a ? Math.max(0, daysAgo(a[0])) : ageDays(n);
+    if (d >= 2) return `Approved ${d} days ago and still not scheduled`;
+  }
+  if (s === "making" && n.status !== "record" && ageDays(n) >= 3) return `No change in ${ageDays(n)} days`;
+  return "";
+}
 function whereBits(n) {
   const ch = n.ch && CH[n.ch] ? CH[n.ch] : n.channel ? n.channel.replace(/\s*@.*$/, "").replace(/\s*\(.*\)$/, "") : "";
   return [fmtShort(n), ch].filter(Boolean);
@@ -1695,7 +1759,7 @@ function sourceMap() { // idea name → the pieces made from it (each piece's `s
 const madeFrom = (n) => n.stage === "ideas" ? sourceMap().get(n.name.replace(/\.md$/i, "")) || [] : [];
 const madeTxt = (L) => L.map((x) => `${x.id || x.title}${x.postedAt ? ` (posted ${fmtDate(x.postedAt)})` : x.stage === "posted" ? " (posted)" : ""}`).join(", ");
 const isSched = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt >= isoToday());
-const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
+const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead" || n.status === "merged")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
 function stageOf(n) {
   if (n.stage === "posted") return "posted";
   if (isShelf(n)) return "shelf";
@@ -1725,18 +1789,23 @@ const ageTxt = (n) => { const d = ageDays(n); return d === 0 ? "today" : `${d} d
 function nextRunDate() { const now = new Date(), t = new Date(now); t.setHours(6, 52, 0, 0); if (now > t) t.setDate(t.getDate() + 1); return t; }
 const dayShort = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 function laneQ(key) {
-  const q = { review: 0, record: 0, jorge: 0, ready: 0 };
-  for (const n of S.notes) { if (n.lane !== key) continue; const s = stageOf(n); if (s === "review") q.review++; else if (s === "ready") q.ready++; else if (s === "making") { if (n.status === "record") q.record++; else q.jorge++; } }
+  const q = { review: 0, reviewPieces: 0, record: 0, jorge: 0, jorgePieces: 0, ready: 0 }, rv = new Set(), jg = new Map();
+  for (const n of S.notes) { if (n.lane !== key) continue; const s = stageOf(n); if (s === "review") { q.reviewPieces++; rv.add(pkey(n)); } else if (s === "ready") q.ready++; else if (s === "making") { if (n.status === "record") q.record++; else { q.jorgePieces++; jg.set(pkey(n), (jg.get(pkey(n)) || 0) + 1); } } }
+  q.review = rv.size; q.jorge = jg.size; q.jorgeSets = [...jg.values()];
   q.full = q.review >= REVIEW_CAP;
   q.queued = S.notes.filter((n) => n.lane === key && stageOf(n) === "queued").sort(byApproval); // first approved, first made (Eduardo, 4 Dec 2026)
   return q;
 }
-function etaOf(n) { // when Jorge should deliver an approved idea as a finished piece
+function etaOf(n) { // when Jorge should deliver an approved idea's full set
   if (n.lane === "none") return { none: true };
   const q = laneQ(n.lane); if (q.full) return { full: true, q };
-  const before = q.jorge + q.queued.findIndex((x) => x.fileId === n.fileId); // Jorge finishes his own pieces first, then approved ideas, oldest first
-  if (before >= REVIEW_CAP - q.review) return { later: true, q };
-  const d = nextRunDate(); d.setDate(d.getDate() + Math.floor(before / PER_RUN)); return { date: d, q };
+  const pos = q.queued.findIndex((x) => x.fileId === n.fileId);
+  if (q.jorge + pos >= REVIEW_CAP - q.review) return { later: true, q };
+  // each run: one idea's full set, or up to PER_RUN single pieces; Jorge's unfinished sets first, then approved ideas in the order you approved them
+  const sizes = [...q.jorgeSets, ...q.queued.slice(0, pos + 1).map((x) => planCount(planOf(x)) || 1)];
+  let day = 0, used = 0;
+  for (let i = 0; i < sizes.length; i++) { const k = sizes[i]; if (used && (k > 1 || used + k > PER_RUN)) { day++; used = 0; } used += k > 1 ? PER_RUN : k; }
+  const d = nextRunDate(); d.setDate(d.getDate() + day); return { date: d, q };
 }
 function waitOf(n) {
   const s = stageOf(n);
@@ -1745,26 +1814,29 @@ function waitOf(n) {
   if (s === "making") {
     if (n.status === "record") return { who: "you", label: "Record", cls: "you" };
     if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
-    const stuck = ageDays(n) > 2; return { who: "jorge", label: `${stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
+    const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
   if (s === "review") return { who: "you", label: "Review", cls: "you" };
+  if (s === "ready" && stuckOf(n)) return { who: "jorge", label: "Stuck · not scheduled", cls: "warn" };
   if (s === "ready") return isSched(n) ? { who: "", label: `Live ${fmtDate(n.scheduledAt)}`, cls: "ok" } : n.stage === "ready" ? { who: "jorge", label: "Ready to post", cls: "ok" } : { who: "jorge", label: "To schedule", cls: "ok" };
   if (s === "posted") return { who: "", label: n.postedAt ? `Posted ${fmtDate(n.postedAt)}` : "Posted", cls: "" };
   if (s === "drafted") return { who: "", label: "Became a piece", cls: "ok" };
-  return { who: "", label: n.status === "parked" ? "Parked" : n.status === "rejected" ? "Rejected" : n.status === "dead" ? "Rejected" : ST_NAME[n.status] || "Shelf", cls: "" };
+  return { who: "", label: n.status === "merged" ? "Merged" : n.status === "parked" ? "Parked" : n.status === "rejected" ? "Rejected" : n.status === "dead" ? "Rejected" : ST_NAME[n.status] || "Shelf", cls: "" };
 }
 const wtag = (n) => { const w = waitOf(n); return `<span class="wt ${w.cls}">${w.who === "you" ? "You · " : w.who === "jorge" ? "Jorge · " : ""}${esc(w.label)}</span>`; };
-function whyText(n) {
+function whyText(n) { const st = stuckOf(n), w = whyText0(n); return st ? `${st}. ${w}` : w; }
+function whyText0(n) {
   const s = stageOf(n), nm = bname(n.lane);
   if (s === "ideas") return "Your call on the idea only: approving it tells Jorge to make it. You'll approve the finished post separately, with its design in front of you.";
   if (s === "queued") {
     const e = etaOf(n), again = madeFrom(n);
     if (again.length || n.fm["used in"]) return `Made once already: ${again.length ? madeTxt(again) : stripMd(String(n.fm["used in"]))}. You approved it again, so Jorge makes a new version; reject it here if that was not the plan.`;
     if (e.none) return "It has no business yet. Jorge assigns one first.";
-    if (e.full) return `${nm} already has ${e.q.review} finished pieces waiting for your review (the most is ${REVIEW_CAP}). Jorge makes nothing new there until you approve or reject some.`;
+    if (e.full) return `${nm} already has ${e.q.review} ideas (${e.q.reviewPieces} pieces) waiting for your review (the most is ${REVIEW_CAP} ideas). Jorge makes nothing new there until you approve or reject some.`;
     if (e.later) { const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1; return `Number ${pos} of ${e.q.queued.length} approved ideas in ${nm}, in the order you approved them. Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish first and your review has ${REVIEW_CAP - e.q.review} free place${REVIEW_CAP - e.q.review === 1 ? "" : "s"}, so this one waits until you review some.`; }
     const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1;
-    return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. Jorge makes up to ${PER_RUN} finished pieces per business each morning (his ${e.q.jorge} in production first). Expected in your review: ${dayShort(e.date)} (an estimate).`;
+    const P = planOf(n);
+    return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. ${P.length ? `Jorge makes its ${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} (${planTxt(P)}) from this same source, together.` : ""} Each morning he finishes one idea's full set per business (his ${e.q.jorge} unfinished first). Expected in your review: ${dayShort(e.date)} (an estimate).`;
   }
   if (s === "making") {
     if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it and sends it to your review.";
@@ -1775,6 +1847,7 @@ function whyText(n) {
   if (s === "ready") return isSched(n) ? `Scheduled to go live ${fmtDay(n.scheduledAt)}.` : n.stage === "ready" ? "Ready to post." : "You approved it. Jorge schedules it on the next run.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
   if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
+  if (n.status === "merged") return `Same idea as ${stripMd(String(n.fm.merged_into || "another note"))}: merged there so it shows only once.`;
   return n.status === "parked" ? `Parked in the bank${n.fm["park note"] ? `: ${stripMd(String(n.fm["park note"]))}` : ""}. Jorge brings it back if it's still worth posting.` : n.status === "rejected" || n.status === "dead" ? "Rejected. Kept so it isn't repeated." : "On ice. Bring it back any time.";
 }
 const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && n.status === "record"); };
@@ -1917,7 +1990,7 @@ const closeLB = () => { LB = null; renderLB(); };
 
 /* ---- filters ---- */
 const matchQ = (n) => { const qq = S.q.trim().toLowerCase(); return !qq || `${n.title} ${n.id} ${n.name}`.toLowerCase().includes(qq); };
-const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep) && (!S.ffmt || fmtShort(n) === S.ffmt));
+const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep) && (!S.ffmt || (n.stage === "ideas" ? planOf(n).some((x) => x.f === S.ffmt) : fmtShort(n) === S.ffmt)));
 const byOld = (a, b) => ageDays(b) - ageDays(a) || (a.date || "").localeCompare(b.date || "");
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "");
 const SORT = { ideas: byNew, queued: byApproval, making: byOld, review: byOld, ready: (a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9") || byOld(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
@@ -1959,16 +2032,17 @@ function tabbar() {
 }
 
 /* ---- rows and cards ---- */
-function irow(n, acts = "", showBiz = S.lane === "all") {
-  const where = [showBiz ? bname(n.lane) : "", ...whereBits(n), n.stage === "ideas" && !n.format ? "format not set" : ""].filter(Boolean).join(" · ");
+function irow(n, acts = "", showBiz = S.lane === "all", tag = "") {
+  const where = [showBiz ? bname(n.lane) : "", ...(n.stage === "ideas" ? [planOf(n).length ? planTxt(planOf(n)) : "plan not set"] : whereBits(n))].filter(Boolean).join(" · ");
   const lead = hasDesign(n) ? thumbEl(n, "rthumb") : `<span class="lead">${bdot(n.lane)}</span>`;
-  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
+  return `<div class="irow click${acts ? " has-acts" : ""}" data-open="${esc(n.fileId)}" tabindex="0" role="button" aria-label="${esc(n.title)}">${lead}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${where ? `<span class="trunc">${esc(where)}</span>` : ""}${tag || wtag(n)}${stepTagS(n)}<span class="age">${ageTxt(n)}</span></div></div>${acts ? `<div class="ia">${acts}</div>` : ICON.chev}</div>`;
 }
 function kcard(n) {
   const a = quick(n), s = stageOf(n);
   return `<div class="kcard" data-open="${esc(n.fileId)}"${canDrag(n) ? ` data-drag="${esc(n.fileId)}"` : ""} tabindex="0" role="button" aria-label="${esc(n.title)}">
     ${hasDesign(n) && s !== "ideas" && s !== "queued" ? thumbEl(n, "kthumb") : ""}
-    <div class="km"><span class="trunc">${esc(whereBits(n).join(" · ") || (n.stage === "ideas" ? "Idea · format not set" : "Piece"))}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
+    <div class="km"><span class="trunc">${esc(n.stage === "ideas" ? (planOf(n).length ? planTxt(planOf(n)) : "Idea · plan not set") : whereBits(n).join(" · ") || "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
+    ${n.stage !== "ideas" && siblings(n).length > 1 ? `<div class="ksrc" title="${esc(srcName(n))}">${siblings(n).length} pieces from one idea</div>` : ""}
     <div class="kt">${esc(n.title)}</div>
     ${n.feedback && s === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
     <div class="kf">${wtag(n)}${stepTagS(n)}<span class="age" title="Last change in the note">${ageTxt(n)}</span></div>
@@ -1978,11 +2052,11 @@ function kcard(n) {
 
 /* ---- For You ---- */
 function bizHealth(key) {
-  const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate()), make = Math.min(PER_RUN, REVIEW_CAP - q.review);
-  const note = q.full ? `<b>Your review is full.</b> Jorge makes nothing new here until you approve or reject some.` : `<b>Next run ${next}, 6:52:</b> up to ${make} finished piece${make === 1 ? "" : "s"}${q.jorge ? `, starting with Jorge's ${q.jorge} in production` : ""}${q.queued.length ? `${q.jorge ? ", then" : ", from"} ${q.queued.length} approved idea${q.queued.length > 1 ? "s" : ""}` : ""}.`;
-  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q${q.full ? " over" : ""}">${q.review}<small> / ${REVIEW_CAP} in your review</small></span></div>
+  const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate()), nx = q.queued[0];
+  const note = q.full ? `<b>Your review is full.</b> Jorge makes nothing new here until you approve or reject some.` : `<b>Next run ${next}, 6:52:</b> ${q.jorge ? `Jorge finishes his ${q.jorge} unfinished idea${q.jorge === 1 ? "" : "s"} first` : nx ? `the full set of «${esc(nx.title.slice(0, 48))}» (${planTxt(planOf(nx)) || "1 piece"})` : "nothing approved is waiting"}${q.queued.length > 1 ? `; ${q.queued.length - 1} more approved idea${q.queued.length > 2 ? "s" : ""} in line` : ""}.`;
+  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q${q.full ? " over" : ""}">${q.review}<small> / ${REVIEW_CAP} ideas in your review</small></span></div>
     <div class="meter" role="img" aria-label="${q.review} of ${REVIEW_CAP} in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
-    <div class="legend"><span><i style="background:var(--you)"></i>${q.review} to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorge} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
+    <div class="legend"><span><i style="background:var(--you)"></i>${q.reviewPieces} pieces to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorgePieces} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
     <div class="note">${note}</div></button>`;
 }
 function connAlert() {
@@ -1995,17 +2069,23 @@ function pForYou() {
   const rev = N.filter((n) => stageOf(n) === "review").sort(byOld), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record").sort(byOld);
   const ideas = N.filter((n) => stageOf(n) === "ideas"), ready = N.filter((n) => stageOf(n) === "ready").sort(SORT.ready);
   const posted = N.filter((n) => n.stage === "posted" && n.postedAt).sort(SORT.posted).slice(0, 5);
+  const stuck = N.filter((n) => stuckOf(n)).sort(byOld);
   const youN = rev.length + rec.length, h = new Date().getHours(), hello = h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
   const sub = `${hello}, Eduardo · ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} · ${youN ? `${youN} thing${youN > 1 ? "s" : ""} need${youN > 1 ? "" : "s"} you` : "nothing needs you right now"}`;
   const tile = (k, label, n, you) => `<button class="tile${you ? " you" : ""}${n ? "" : " zero"}" data-act="stagego" data-k="${k}"><span class="tl">${label}</span><b>${n}</b></button>`;
   const cap = (L, k, c) => L.length > c ? `<div class="row2"><button class="b sm ghost" data-act="stagego" data-k="${k}">See all ${L.length}</button></div>` : "";
+  const groups = []; { const by = new Map(); for (const n of rev) { const k = pkey(n); if (!by.has(k)) { by.set(k, []); groups.push(by.get(k)); } by.get(k).push(n); } }
+  let shown = 0; const revHtml = groups.map((G, gi) => { if (gi >= 10) return ""; shown += G.length; // ten ideas (each with all its pieces)
+    if (G.length === 1) return `<div class="ilist">${irow(G[0], quick(G[0]))}</div>`;
+    const idea = ideaNote(G[0]); return `<div class="rgrp"><div class="ghead"><div class="im"><span class="eyebrow2">From one idea · ${G.length} pieces</span><b class="trunc">${esc(idea ? idea.title : srcName(G[0]))}</b></div><button class="b sm pri" data-act="approveall" data-k="${esc(pkey(G[0]))}">Approve all ${G.length}</button></div><div class="ilist">${G.map((n) => irow(n, quick(n))).join("")}</div></div>`; }).join("");
   const left = `
-    <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Open one to see every image, or approve from here.</p>
-      ${rev.length ? `<div class="ilist">${rev.slice(0, 8).map((n) => irow(n, quick(n))).join("")}</div>${cap(rev, "review", 8)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
+    ${stuck.length ? `<section class="grp"><h2>Stuck <span class="ct warn">${stuck.length}</span></h2><p class="gsub">Pieces that aren't moving, and why. Jorge also lists them in his morning notice, so you don't have to ask.</p><div class="ilist">${stuck.slice(0, 8).map((n) => irow(n, "", S.lane === "all", `<span class="wt warn">${esc(stuckOf(n))}</span>`)).join("")}</div>${stuck.length > 8 ? `<p class="gsub" style="margin-top:6px">And ${stuck.length - 8} more in the Pipeline.</p>` : ""}</section>` : ""}
+    <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Pieces made from the same idea come together. Open one to see every image, or approve from here.</p>
+      ${rev.length ? `<div class="revlist">${revHtml}</div>${cap(rev, "review", shown)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
     ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}`;
   const lanes = S.lane === "all" ? S.lanes.map((l) => l.key) : S.lane !== "none" ? [S.lane] : [];
   const right = `
-    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Each business can have up to ${REVIEW_CAP} finished pieces waiting for you; Jorge makes up to ${PER_RUN} per business every morning.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
+    ${lanes.length ? `<section class="grp"><h2>Businesses</h2><p class="gsub">Each business can have up to ${REVIEW_CAP} ideas (with all their pieces) waiting for your review; every morning Jorge finishes one idea's full set per business.</p>${lanes.map(bizHealth).join("")}</section>` : ""}
     <section class="grp"><h2>Ready to post <span class="ct">${ready.length}</span></h2>${ready.length ? `<div class="ilist">${ready.slice(0, 5).map((n) => irow(n)).join("")}</div>${cap(ready, "ready", 5)}` : `<div class="caught">Nothing approved yet.</div>`}</section>
     <section class="grp"><h2>Recently posted</h2>${posted.length ? `<div class="ilist">${posted.map((n) => irow(n)).join("")}</div>` : `<div class="caught">Nothing posted yet.</div>`}</section>`;
   return pageHead("For You", sub) + connAlert() + `
@@ -2035,7 +2115,7 @@ function pPipeline() {
   const sub = `From idea to posted${S.lane === "all" ? ", grouped by business" : ""}. Drag a card to move it, or use its buttons.`;
   if (matchMedia("(max-width:760px)").matches) return pageHead("Pipeline", "", tools, true, true) + pStageList(N, counts);
   if (S.pview === "list") return pageHead("Pipeline", sub, tools, true, true) + pList(N);
-  const board = `<div class="kb" id="kb" style="--cols:${cols.length}">${cols.map((k) => { const s = STG[k], L = stageItems(k, N); return `<section class="kcol" data-col="${k}" aria-label="${esc(s.name)}"><h3><span class="trunc">${esc(s.name)}</span> <span class="ct">${L.length}</span></h3><div class="khint">${s.who === "you" ? `<span class="whotag you">You</span> ` : s.who === "jorge" ? `<span class="whotag">Jorge</span> ` : ""}${esc(s.hint)}</div>${colBody(k, L)}</section>`; }).join("")}</div>
+  const board = `<div class="kb" id="kb" style="--cols:${cols.length}">${cols.map((k) => { const s = STG[k], L = stageItems(k, N); return `<section class="kcol" data-col="${k}" aria-label="${esc(s.name)}"><h3><span class="trunc">${esc(s.name)}</span> <span class="ct">${L.length}</span></h3><div class="khint">${s.who === "you" ? `<span class="whotag you">You</span> ` : s.who === "jorge" ? `<span class="whotag">Jorge</span> ` : ""}${esc(s.hint)}</div><div class="kbody">${colBody(k, L)}</div></section>`; }).join("")}</div>
     <p class="kfoot">${counts.posted} posted in the last 30 days: <button class="kmore" data-act="tab" data-k="calendar">Calendar</button> · <button class="kmore" data-act="tab" data-k="results">Results</button></p>`;
   return pageHead("Pipeline", sub, tools, true, true) + board + `<div class="dock" id="dock"></div>`;
 }
@@ -2137,10 +2217,18 @@ function render() {
   const banners = MOCK_API ? `<div class="banner test"><span>Test mode: fake Drive at ${esc(API)}. Your real notes are not touched.</span></div>` : "";
   const page = S.notes.length ? (PAGES[S.tab] || pForYou)() : loadingPage();
   const kb = document.getElementById("kb"), keep = kb ? kb.scrollLeft : 0, sp0 = document.querySelector(".spick"), keepSp = sp0 ? sp0.scrollLeft : 0;
-  app.innerHTML = `${banners}<div class="shell">${sidebar()}<main class="content" id="content">${page}</main></div>${tabbar()}`;
+  const colTop = {}; document.querySelectorAll(".kcol[data-col] .kbody").forEach((b) => { colTop[b.parentElement.dataset.col] = b.scrollTop; });
+  app.innerHTML = `${banners}<div class="shell">${sidebar()}<main class="content" id="content" data-page="${esc(S.tab)}">${page}</main></div>${tabbar()}`;
   const kb2 = document.getElementById("kb"); if (kb2 && keep) kb2.scrollLeft = keep;
   const sp = document.querySelector(".spick"); if (sp) { sp.scrollLeft = keepSp; const on = sp.querySelector('[aria-pressed="true"]'); if (on && (on.offsetLeft < sp.scrollLeft || on.offsetLeft + on.offsetWidth > sp.scrollLeft + sp.clientWidth)) sp.scrollLeft = Math.max(0, on.offsetLeft - 16); }
-  renderSheet(); observeThumbs();
+  document.querySelectorAll(".kcol[data-col] .kbody").forEach((b) => { const v = colTop[b.parentElement.dataset.col]; if (v) b.scrollTop = v; });
+  layoutSticky(); renderSheet(); observeThumbs();
+}
+function layoutSticky() { // titles that stay put: board columns scroll inside; list titles and phone chips stick under the bar
+  const root = document.documentElement, tb = document.querySelector(".topbar"), kb = document.getElementById("kb"), sp = document.querySelector(".spick");
+  root.style.setProperty("--tbh", `${tb && getComputedStyle(tb).position === "sticky" ? tb.offsetHeight : 0}px`);
+  root.style.setProperty("--sph", `${sp ? sp.offsetHeight : 0}px`);
+  if (kb) { const top = kb.getBoundingClientRect().top + window.scrollY; kb.style.height = `${Math.max(380, innerHeight - top - 46)}px`; }
 }
 function renderStatus() {
   const el = document.getElementById("sync"); if (el) el.innerHTML = syncLine();
@@ -2178,13 +2266,22 @@ function pieceSheet(n, fb) {
     <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(n.channel || (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
     <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
     <div class="row2" style="margin-top:0"><select id="d-fmt" class="tsel" style="flex:1 1 140px" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select><select id="d-ch" class="tsel" style="flex:2 1 200px" aria-label="Channel"><option value="">Channel…</option>${chs.map((x) => `<option ${n.channel === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button class="b" data-act="savefmt" data-id="${id}">Change</button></div></section>`;
+  const lc = laneOf(n.lane)?.code || "AI", P = planOf(n), counts = Object.fromEntries(P.map((x) => [x.f, x.n])), PF = [...new Set([...(PLAN_FMTS[lc] || PLAN_FMTS.AI), ...P.map((x) => x.f)])];
+  const made = madeFrom(n);
+  const planSec = `<section class="sec" id="plansec"><h3>Pieces from this idea</h3>
+    <p class="hint" style="margin:0 0 10px">One source, several pieces: each tells it differently (another story, another text, another voice). ${P.length ? (String(n.fm.outputs_status || "") === "confirmed" ? "You set this plan." : `Proposed by Jorge${n.fm.outputs_why ? `: ${esc(stripMd(String(n.fm.outputs_why)))}` : "."}`) : "Jorge proposes the plan on his next run."}</p>
+    <div class="plan">${PF.map((f) => `<div class="prow"><div class="im"><b>${esc(f)}</b><span>${esc((PLAN_CH[lc] || {})[f] || "")}</span></div><div class="cnt"><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="-1" aria-label="One less ${esc(f)}">−</button><output data-pl="${esc(f)}">${counts[f] || 0}</output><button class="b icon sm" data-act="pl" data-f="${esc(f)}" data-k="1" aria-label="One more ${esc(f)}">+</button></div></div>`).join("")}</div>
+    <div class="row2"><button class="b pri" data-act="saveplan" data-id="${id}">Save plan</button><span class="hint" style="margin:0" id="pltotal">${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} in total</span></div>
+    ${made.length ? `<p class="hint">Made from it so far: ${esc(madeTxt(made))}.</p>` : ""}</section>`;
+  const sib = n.stage !== "ideas" ? siblings(n) : [], idea = n.stage !== "ideas" ? ideaNote(n) : null;
+  const sibSec = sib.length > 1 || idea ? `<section class="sec"><h3>Same idea${sib.length > 1 ? ` · ${sib.length} pieces` : ""}</h3>${idea ? `<p class="hint" style="margin:0 0 8px">Source: <a href="#" data-open="${esc(idea.fileId)}">${esc(idea.title)}</a></p>` : `<p class="hint" style="margin:0 0 8px">Source: ${esc(srcName(n))}</p>`}${sib.length > 1 ? `<div class="ilist">${sib.filter((x) => x.fileId !== n.fileId).map((x) => irow(x)).join("")}</div>` : ""}</section>` : "";
   const apprLine = s === "queued" ? `<p class="hint" style="margin:8px 0 0">You approved this idea ${esc(fmtStamp(approvedAt(n)))}${n.fm.idea_approved ? "" : " (time taken from the note's last change)"}.</p>` : "";
   return `
     <div class="hero"><div class="pmeta">${bdot(n.lane)}<span>${esc(bname(n.lane))}</span>${n.ch ? `<span>· ${esc(CH[n.ch] || n.ch)}</span>` : ""}${n.id ? `<span class="mono">· ${esc(n.id)}</span>` : ""}</div>
       <h2 class="ptitle">${esc(n.title)}</h2>
       <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
       <p class="pwhy">${esc(whyText(n))}</p>${apprLine}</div>
-    ${s === "review" ? design + actions + fbBox : n.stage === "ideas" ? fmtSec + actions + fbBox : post + actions + design + fmtSec + fbBox}
+    ${s === "review" ? design + actions + sibSec + fbBox : n.stage === "ideas" ? planSec + actions + fbBox : post + actions + design + sibSec + fmtSec + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
     ${step}
     ${recordCard(n)}
@@ -2296,6 +2393,7 @@ function moveDrag(e) {
   D.over = ok ? t.el : null; D.to = ok ? t.to : null; if (D.over) D.over.classList.add("over");
   const kb = document.getElementById("kb");
   if (kb) { const r = kb.getBoundingClientRect(); if (e.clientX > r.right - 70) kb.scrollLeft += 14; else if (e.clientX < r.left + 70) kb.scrollLeft -= 14; }
+  const body = t?.el?.querySelector?.(".kbody"); if (body) { const r = body.getBoundingClientRect(); if (e.clientY > r.bottom - 50) body.scrollTop += 12; else if (e.clientY < r.top + 50) body.scrollTop -= 12; }
 }
 function endDrag(d) {
   document.body.classList.remove("is-dragging");
@@ -2378,6 +2476,24 @@ document.addEventListener("click", (e) => {
       const clear = () => { const x = document.getElementById("d-fb"); if (x) x.value = ""; };
       return (a === "sendback" ? write(note, { feedback: fbv, status: "copy", approved: null }, "Sent back to Jorge with your feedback") : write(note, { feedback: fbv }, "Feedback saved"))?.then(clear);
     }
+    case "pl": {
+      const o = document.querySelector(`output[data-pl="${CSS.escape(t.dataset.f)}"]`); if (!o) return;
+      o.value = o.textContent = String(Math.max(0, Math.min(9, Number(o.textContent) + Number(k))));
+      const tot = [...document.querySelectorAll("output[data-pl]")].reduce((a, x) => a + Number(x.textContent), 0), el = document.getElementById("pltotal"); if (el) el.textContent = `${tot} piece${tot === 1 ? "" : "s"} in total`; return;
+    }
+    case "saveplan": {
+      const parts = [...document.querySelectorAll("output[data-pl]")].map((x) => [x.dataset.pl, Number(x.textContent)]).filter(([, c]) => c > 0);
+      if (!parts.length) { toast("Add at least one piece."); return; }
+      const str = parts.map(([f, c]) => `${c} ${f}`).join(" + ");
+      if (str === String(note.fm.outputs || "")) { toast("Nothing changed."); return; }
+      return write(note, { outputs: str, outputs_status: "confirmed", format: parts[0][0] }, `Plan: ${str}`);
+    }
+    case "approveall": {
+      const L = S.notes.filter((x) => pkey(x) === k && stageOf(x) === "review");
+      if (!L.length || S.busy) return;
+      S.busy = true; toast(`Approving ${L.length} pieces…`);
+      return guarded(async () => { let ok = 0; try { for (const x of L) { const cur = S.notes.find((y) => y.fileId === x.fileId); if (cur && stageOf(cur) === "review") { await patchNote(cur, APPROVE(), "Approved to post"); ok++; } } } finally { S.busy = false; toast(`${ok} piece${ok === 1 ? "" : "s"} approved to post · saved in Drive`); } });
+    }
     case "savefmt": {
       const f = document.getElementById("d-fmt")?.value || "", c = document.getElementById("d-ch")?.value || "";
       if (!f && !c) { toast("Choose a format or a channel first."); return; }
@@ -2437,7 +2553,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && S.auth === "in" && !S.expired && !S.busy && S.loadedAt && Date.now() - new Date(S.loadedAt) > 5 * 60e3) guarded(loadAll);
 });
 let wasPhone = matchMedia("(max-width:760px)").matches;
-addEventListener("resize", () => { const p = matchMedia("(max-width:760px)").matches; if (p !== wasPhone) { wasPhone = p; if (S.auth === "in" && !D) render(); } });
+addEventListener("resize", () => { layoutSticky(); const p = matchMedia("(max-width:760px)").matches; if (p !== wasPhone) { wasPhone = p; if (S.auth === "in" && !D) render(); } });
 
 /* ================= start ================= */
 (async function boot() {
