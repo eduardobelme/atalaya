@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.7 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.8 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1756,6 +1756,7 @@ const angleOf = (n) => stripMd(String(n.fm.idea_angle || "")).trim() || bodyAngl
 const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a = angleOf(n); return h ? `“${h}”` : a ? `Angle: ${a}` : ""; };
 /* one idea, several pieces from the same source (Eduardo, 4 Dec 2026) */
 /* the usual formats per lane, shown first; never a closed list: any other format can be added (Eduardo, 4 Dec 2026: «we dont need a fixed set») */
+const ALSO_FMTS = (code) => [...new Set([...(PLAN_FMTS[code] || PLAN_FMTS.AI), "Faceless reel", "Reel", "Carousel", "Long post", "Short"])];
 const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"] };
 const PLAN_CH = {
   AI: { Reel: "Instagram @escuder.ia + Facebook EscuderIA", Carousel: "Instagram @escuder.ia + Facebook EscuderIA", Post: "Instagram @escuder.ia + Facebook EscuderIA", "Skool post": "Skool EscuderIA", Short: "YouTube" },
@@ -2100,7 +2101,7 @@ function kcard(n) {
   return `<div class="kcard" data-open="${esc(n.fileId)}"${canDrag(n) ? ` data-drag="${esc(n.fileId)}"` : ""} tabindex="0" role="button" aria-label="${esc(n.title)}">
     ${hasDesign(n) && s !== "ideas" && s !== "queued" ? thumbEl(n, "kthumb") : ""}
     <div class="km"><span class="trunc">${esc(n.stage === "ideas" ? (planOf(n).length ? planTxt(planOf(n)) : "Idea · plan not set") : whereBits(n).join(" · ") || "Piece")}</span>${n.id ? `<span class="kid">${esc(n.id)}</span>` : ""}</div>
-    ${n.stage !== "ideas" && siblings(n).length > 1 ? `<div class="ksrc" title="${esc(srcName(n))}">${siblings(n).length} pieces from one idea</div>` : ""}
+    ${n.stage !== "ideas" && siblings(n).length > 1 ? `<div class="ksrc" title="${esc(srcName(n))}">${siblings(n).length} pieces from one idea</div>` : ""}${n.fm.also_make ? `<div class="ksrc">Also asked: ${esc(String(n.fm.also_make))}</div>` : ""}
     <div class="kt">${esc(n.title)}</div>
     ${n.stage === "ideas" && ideaHook(n) ? `<div class="khook">${esc(ideaHook(n))}</div>` : ""}
     ${n.feedback && s === "making" ? `<div class="kfb">Your feedback: ${esc(n.feedback.slice(0, 120))}</div>` : ""}
@@ -2344,15 +2345,20 @@ function pieceSheet(n, fb) {
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
   const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
-  const MV = [["copy", "Jorge: write"], ["visual", "Jorge: design"], ["record", "You: record"], ["edit", "Editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => k !== "record" || needsRec(n) || n.status === "record");
+  const isVid = ["Reel", "Faceless reel", "Short", "Long video", "Live", "Podcast episode", "Audio"].includes(fmtShort(n));
+  const MV = [["copy", "Jorge: write"], ["visual", "Jorge: design"], ["record", "You: record"], ["edit", "Video editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => (k !== "record" || needsRec(n) || n.status === "record") && (k !== "edit" || isVid || n.status === "edit"));
   const moveSec = n.stage === "drafts" && !isSched(n) && n.status !== "approved" ? `<section class="sec" id="movesec"><h3>Move to</h3><div class="mvrow">${MV.map(([k, l]) => `<button class="tg${k === "rejected" ? " tgdanger" : ""}" aria-pressed="${n.status === k}" ${n.status === k ? "disabled" : ""} data-act="setst" data-st="${k}" data-id="${id}">${l}</button>`).join("")}</div><p class="hint" style="margin:8px 0 0">The dark one is where it is now. Tap another to move it by hand. «Your review» needs its design; to approve it, use «Approve to post» in your review. «Reject» keeps it so it isn't repeated.</p></section>` : "";
   const code = laneOf(n.lane)?.code || "", cur = chanList(n), chs = [...new Set([...(LANE_CH[code] || LANE_CH.AI), ...cur])], fk = fmtShort(n);
-  const fmtSec = n.stage === "posted" ? "" : `<section class="sec" id="fmtsec"><h3>Format and channel</h3>
+  const lc0 = laneOf(n.lane)?.code || "AI", alsoAsk = String(n.fm.also_make || "").split(/\s*\+\s*/).map(fmtName).filter(Boolean), alsoMade = stripMd(String(n.fm.also_made || ""));
+  const fmtSec = n.stage === "posted" || n.stage === "ideas" ? "" : `<section class="sec" id="fmtsec"><h3>Format and channel</h3>
     <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(cur.length ? cur.join(" + ") : (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
     <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
     <div class="flabel">Format</div><select id="d-fmt" class="tsel" style="width:100%" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select>
     <div class="flabel">Channels <span>(one or several)</span></div><div class="mvrow" id="d-chs">${chs.map((x) => `<button class="tg" type="button" aria-pressed="${cur.includes(x)}" data-act="chtog" data-ch="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-    <div class="row2"><button class="b" data-act="savefmt" data-id="${id}">Save format and channels</button></div></section>`;
+    <div class="flabel">Also make from the same source <span>(new pieces; this one stays a ${esc((fk || "piece").toLowerCase())})</span></div>
+    ${alsoAsk.length ? `<p class="hint" style="margin:0 0 8px">Asked: <b>${esc(alsoAsk.join(" + "))}</b>. Jorge makes ${alsoAsk.length === 1 ? "it" : "them"} in his next run (06:52) and they come to your review next to this one.</p>` : ""}${alsoMade ? `<p class="hint" style="margin:0 0 8px">Already made: ${esc(alsoMade)}</p>` : ""}
+    <div class="mvrow" id="d-also">${ALSO_FMTS(lc0).filter((x) => x !== fk).map((x) => `<button class="tg" type="button" aria-pressed="${alsoAsk.includes(x)}" data-act="chtog" data-ch="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <div class="row2"><button class="b" data-act="savefmt" data-id="${id}">Save</button></div></section>`;
   const lc = laneOf(n.lane)?.code || "AI", P = planOf(n), counts = Object.fromEntries(P.map((x) => [x.f, x.n])), PF = [...new Set([...(PLAN_FMTS[lc] || PLAN_FMTS.AI), ...P.map((x) => x.f)])];
   const made = madeFrom(n), hk = stripMd(String(n.fm.hook || "")).trim(), an = stripMd(String(n.fm.idea_angle || "")).trim(), anB = an ? "" : bodyAngle(n);
   const hookSec = n.stage !== "ideas" ? "" : `<section class="sec" id="hooksec"><h3>Hook and angle</h3>
@@ -2376,7 +2382,7 @@ function pieceSheet(n, fb) {
       <h2 class="ptitle">${esc(n.title)}</h2>
       <div class="pstate">${wtag(n)}${stepTagS(n)}<span class="age">Last change ${ageTxt(n) === "today" ? "today" : `${ageTxt(n)} ago`}</span></div>
       <p class="pwhy">${esc(whyText(n))}</p>${apprLine}</div>
-    ${s === "review" ? design + actions + sibSec + fbBox + moveSec : n.stage === "ideas" ? hookSec + planSec + actions + fbBox : post + actions + moveSec + design + sibSec + fmtSec + fbBox}
+    ${s === "review" ? design + actions + sibSec + fmtSec + fbBox + moveSec : n.stage === "ideas" ? hookSec + planSec + actions + fbBox : post + actions + moveSec + design + sibSec + fmtSec + fbBox}
     <section class="sec mdbody"><h3>Content</h3>${md(body) || `<p class="hint">This note has no text yet.</p>`}</section>
     ${step}
     ${recordCard(n)}
@@ -2612,9 +2618,11 @@ document.addEventListener("click", (e) => {
     case "chtog": { t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")); return; }
     case "savefmt": {
       const f = document.getElementById("d-fmt")?.value || "", sel = [...document.querySelectorAll("#d-chs [aria-pressed='true']")].map((b) => b.dataset.ch), c = sel.join(" + ");
+      const also = [...document.querySelectorAll("#d-also [aria-pressed='true']")].map((b) => b.dataset.ch).join(" + "), alsoNow = String(note.fm.also_make || "").split(/\s*\+\s*/).map(fmtName).filter(Boolean).join(" + ");
       const ch = {}; if (f && f !== fmtShort(note)) ch.format = f; if (c !== chanList(note).join(" + ")) ch.channel = c || null;
+      if (also !== alsoNow) { ch.also_make = also || null; ch.also_make_at = also ? stamp() : null; }
       if (!Object.keys(ch).length) { toast("Nothing changed."); return; }
-      ch.format_status = "confirmed"; let extra = "";
+      if (ch.format || "channel" in ch) ch.format_status = "confirmed"; let extra = ch.also_make ? ` · Jorge also makes: ${ch.also_make}` : "";
       if (f && note.status === "record" && !needsRec(note, f)) { ch.status = note.design ? "review" : "visual"; extra = note.design ? " · it doesn't need a recording, so it moved to your review" : " · it doesn't need a recording, so it went back to Jorge to build"; }
       return write(note, ch, `Saved: ${[f || fmtShort(note), c || "no channel"].join(" · ")}${extra}`);
     }
