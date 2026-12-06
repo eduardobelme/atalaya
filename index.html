@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.9 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.10 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1869,6 +1869,7 @@ function waitOf(n) {
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
   if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.hold ? { who: "jorge", label: "Business on hold", cls: "warn" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
   if (s === "making") {
+    if (n.status === "edit" && voicePending(n)) return { who: "you", label: "Record voice", cls: "you" };
     if (n.status === "record") return needsRec(n) ? { who: "you", label: "Record", cls: "you" } : { who: "you", label: "Move it", cls: "you" };
     if (n.status === "review") return { who: "jorge", label: "Design missing", cls: "warn" };
     const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
@@ -1898,6 +1899,7 @@ function whyText0(n) {
   }
   if (s === "making") {
     if (n.status === "record" && !needsRec(n)) return `The note says «record», but a ${fmtShort(n).toLowerCase()} needs no recording from you. ${n.design ? "Its design is ready: send it to your review" : "Send it back to Jorge to build"}, or use «Move to» below.`;
+    if (n.status === "edit" && voicePending(n)) { const vf = voiceFile(n); return `A reel without your face. It is built when your voice arrives: record the script below, save it as «${vf.name}» in ${vf.dir} and tap «I recorded the voice». The editing queue (10:00 and 15:00) adds subtitles that follow your voice and sends it to your review.`; }
     if (n.status === "record") return "It needs your face or voice. Record it, put the file in the business's RAW/Contenido folder, then tap “I recorded it”. Jorge edits it and sends it to your review.";
     if (n.status === "review") return "Jorge marked it for review but its design isn't attached, so it isn't in your review yet. He builds the design first.";
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
@@ -1909,7 +1911,7 @@ function whyText0(n) {
   if (n.status === "merged") return `Same idea as ${stripMd(String(n.fm.merged_into || "another note"))}: merged there so it shows only once.`;
   return n.status === "parked" ? `Parked in the bank${n.fm["park note"] ? `: ${stripMd(String(n.fm["park note"]))}` : ""}. Jorge brings it back if it's still worth posting.` : n.status === "rejected" || n.status === "dead" ? "Rejected. Kept so it isn't repeated." : "On ice. Bring it back any time.";
 }
-const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && n.status === "record"); };
+const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && (n.status === "record" || (n.status === "edit" && voicePending(n)))); };
 
 /* ---- moves (buttons and drag use the same table) ---- */
 const APPROVE = () => ({ status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` });
@@ -1939,6 +1941,7 @@ function quick(n, size = "sm") {
   const s = stageOf(n), id = esc(n.fileId);
   if (s === "ideas") return `<button class="b ${size} pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button><button class="b ${size}" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
   if (s === "review") return `<button class="b ${size} pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button><button class="b ${size} danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`;
+  if (s === "making" && n.status === "edit" && voicePending(n)) return `<button class="b ${size} you" data-act="voicedone" data-id="${id}">I recorded the voice</button>`;
   if (s === "making" && n.status === "record") return needsRec(n) ? `<button class="b ${size} you" data-act="recorded" data-id="${id}">I recorded it</button>` : n.design ? `<button class="b ${size} pri" data-act="setst" data-st="review" data-id="${id}">Send to my review</button>` : `<button class="b ${size}" data-act="setst" data-st="visual" data-id="${id}">Send to Jorge to build</button>`;
   return "";
 }
@@ -2125,7 +2128,7 @@ function connAlert() {
   return "";
 }
 /* a faceless reel whose voice Eduardo can record (voice: "pendiente: …"); the script is its «## Guion de voz» section */
-const voicePending = (n) => /^pendiente/i.test(String(n.fm.voice || "")) && n.stage === "drafts";
+const voicePending = (n) => /^pendiente/i.test(String(n.fm.voice || "")) && n.stage === "drafts" && !["rejected", "parked", "approved"].includes(n.status);
 const voiceScript = (n) => { const m = String(n.body || "").match(/^##\s*Guion de voz[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m); return m ? m[1].trim() : ""; };
 const voiceFile = (n) => { const id = String(n.fm.id || "").trim(); const dir = /CRINT/i.test(n.lane) ? "04_Blindaje Inteligente/CRINT/01 RAW/Contenido/" : /Personal/i.test(n.lane) ? "01_Personal Brand/01 RAW/Contenido/" : "03_AI Business/02_EscuderIA/99_RAW/Contenido/"; return { name: `${id} voz`, dir }; };
 /* when Jorge made or edited a piece: made (Daily content), edited (editing queue), unparked (out of the bank); since 5 Dec 2026 */
@@ -2159,7 +2162,7 @@ function pForYou() {
   const left = `
     ${stuck.length ? `<section class="grp"><h2>Stuck <span class="ct warn">${stuck.length}</span></h2><p class="gsub">Pieces that aren't moving, and why. Jorge also lists them in his morning notice, so you don't have to ask.</p><div class="ilist">${stuck.slice(0, 8).map((n) => irow(n, "", S.lane === "all", `<span class="wt warn">${esc(stuckOf(n))}</span>`)).join("")}</div>${stuck.length > 8 ? `<p class="gsub" style="margin-top:6px">And ${stuck.length - 8} more in the Pipeline.</p>` : ""}</section>` : ""}
     ${madeSec()}
-    ${(() => { const V = N.filter(voicePending).sort(byOld); return V.length ? `<section class="grp"><h2>Your voice, if you want <span class="ct">${V.length}</span></h2><p class="gsub">Reels without your face. They go out with text only and never wait for you; if you record a script, the next editing run (10:00 or 15:00) puts your voice on it. Open one to read its script and see the file name.</p><div class="ilist">${V.slice(0, 6).map((n) => irow(n, "")).join("")}</div>${V.length > 6 ? `<p class="hint" style="margin:6px 0 0">${V.length - 6} more: open any reel without your face in the Pipeline.</p>` : ""}</section>` : ""; })()}
+    ${(() => { const V = N.filter(voicePending).sort(byOld); return V.length ? `<section class="grp"><h2>To record: your voice <span class="ct">${V.length}</span></h2><p class="gsub">Reels without your face. Each one is built when your voice arrives, with subtitles that follow it (you, 5 Dec: «necesita voz»). Open one to read its script and the file name, record it, then tap «I recorded the voice».</p><div class="ilist">${V.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${V.length > 6 ? `<p class="hint" style="margin:6px 0 0">${V.length - 6} more: open any reel without your face in the Pipeline.</p>` : ""}</section>` : ""; })()}
     <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Pieces made from the same idea come together. Open one to see every image, or approve from here.</p>
       ${rev.length ? `<div class="revlist">${revHtml}</div>${cap(rev, "review", shown)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
     ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}
@@ -2332,7 +2335,7 @@ function pieceSheet(n, fb) {
   if (s === "ideas") A.push(`<button class="b lg pri" data-act="mv" data-to="queued" data-id="${id}">Approve idea</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "queued") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Undo: back to ideas</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "review") A.push(`<button class="b lg pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
-  if (s === "making" && n.status === "record") A.push(quick(n, "lg"));
+  if (s === "making" && (n.status === "record" || (n.status === "edit" && voicePending(n)))) A.push(quick(n, "lg"));
   if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo approval</button>`);
   if (s === "shelf" && n.stage === "ideas") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Back to ideas</button>`);
   if (s === "shelf" && n.status === "rejected") A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo: back to my review</button>`);
@@ -2351,7 +2354,7 @@ function pieceSheet(n, fb) {
   const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
   const vs = voicePending(n) ? voiceScript(n) : "", vf = voiceFile(n);
-  const voiceSec = vs ? `<section class="sec mdbody" id="voicesec"><h3>Your voice (optional)</h3><p class="hint" style="margin:0 0 8px">Record it on your phone, then save the audio as <b>${esc(vf.name)}</b> in <code>${esc(vf.dir)}</code>. The reel doesn't wait: without your voice it goes out with text only.</p>${md(vs)}</section>` : "";
+  const voiceSec = vs ? `<section class="sec mdbody" id="voicesec"><h3>Your voice</h3><p class="hint" style="margin:0 0 8px">Record it on your phone, save the audio as <b>${esc(vf.name)}</b> in <code>${esc(vf.dir)}</code> and tap «I recorded the voice». The reel is built with your voice and subtitles that follow it.</p>${md(vs)}</section>` : "";
   const isVid = ["Reel", "Faceless reel", "Short", "Long video", "Live", "Podcast episode", "Audio"].includes(fmtShort(n));
   const MV = [["copy", "Jorge: write"], ["visual", "Jorge: design"], ["record", "You: record"], ["edit", "Video editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => (k !== "record" || needsRec(n) || n.status === "record") && (k !== "edit" || isVid || n.status === "edit"));
   const moveSec = n.stage === "drafts" && !isSched(n) && n.status !== "approved" ? `<section class="sec" id="movesec"><h3>Move to</h3><div class="mvrow">${MV.map(([k, l]) => `<button class="tg${k === "rejected" ? " tgdanger" : ""}" aria-pressed="${n.status === k}" ${n.status === k ? "disabled" : ""} data-act="setst" data-st="${k}" data-id="${id}">${l}</button>`).join("")}</div><p class="hint" style="margin:8px 0 0">The dark one is where it is now. Tap another to move it by hand. «Your review» needs its design; to approve it, use «Approve to post» in your review. «Reject» keeps it so it isn't repeated.</p></section>` : "";
@@ -2632,6 +2635,10 @@ document.addEventListener("click", (e) => {
       if (ch.format || "channel" in ch) ch.format_status = "confirmed"; let extra = ch.also_make ? ` · Jorge also makes: ${ch.also_make}` : "";
       if (f && note.status === "record" && !needsRec(note, f)) { ch.status = note.design ? "review" : "visual"; extra = note.design ? " · it doesn't need a recording, so it moved to your review" : " · it doesn't need a recording, so it went back to Jorge to build"; }
       return write(note, ch, `Saved: ${[f || fmtShort(note), c || "no channel"].join(" · ")}${extra}`);
+    }
+    case "voicedone": {
+      if (!note) return;
+      return write(note, { voice: `grabada: ${stamp()} (Eduardo, Atalaya)` }, "Thanks. The editing queue builds it with your voice at 10:00 or 15:00, or now if you run it");
     }
     case "setst": {
       if (!note) return; const st = t.dataset.st;
