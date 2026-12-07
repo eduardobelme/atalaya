@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.10 (5 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.11 (7 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1914,7 +1914,7 @@ function whyText0(n) {
 const needsYou = (n) => { const s = stageOf(n); return s === "review" || s === "ideas" || (s === "making" && (n.status === "record" || (n.status === "edit" && voicePending(n)))); };
 
 /* ---- moves (buttons and drag use the same table) ---- */
-const APPROVE = () => ({ status: "approved", approved: `${isoToday()} (Eduardo, Atalaya)` });
+const APPROVE = () => ({ status: "approved", approved: `${stamp().slice(0, 16)} (Eduardo, Atalaya)` });
 function moveFor(n, to) {
   const s = stageOf(n);
   if (s === "ideas" && to === "queued") return { changes: { status: "approved", idea_approved: `${stamp()} (Eduardo, Atalaya)` }, label: "Idea approved: Jorge will make it, in the order you approve" };
@@ -2055,7 +2055,18 @@ const matchQ = (n) => { const qq = S.q.trim().toLowerCase(); return !qq || `${n.
 const inView = () => scope().filter((n) => matchQ(n) && (!S.needs || needsYou(n)) && (!S.fstep || n.awareness === S.fstep) && (!S.ffmt || (n.stage === "ideas" ? planOf(n).some((x) => x.f === S.ffmt) : fmtShort(n) === S.ffmt)));
 const byOld = (a, b) => ageDays(b) - ageDays(a) || (a.date || "").localeCompare(b.date || "");
 const byNew = (a, b) => (b.date || "").localeCompare(a.date || "");
-const SORT = { ideas: byNew, queued: byApproval, making: byOld, review: byOld, ready: (a, b) => (a.scheduledAt || "9").localeCompare(b.scheduledAt || "9") || byOld(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
+// when a piece reached the column it is in: the latest of its stage stamps (approved, edited, made, unparked, idea approved), else the file's last change
+function enteredAt(n) {
+  let best = "";
+  for (const k of ["approved", "edited", "made", "unparked", "idea_approved"]) {
+    const m = String(n.fm[k] || "").match(/(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
+    if (m) { const s = `${m[1]} ${m[2] || "00:00"}`; if (s > best) best = s; }
+  }
+  return best || (n.file?.modifiedTime ? stamp(new Date(n.file.modifiedTime)).slice(0, 16) : `${n.date || "0000-00-00"} 00:00`);
+}
+const byFresh = (a, b) => enteredAt(b).localeCompare(enteredAt(a)) || byNew(a, b);
+// newest on top in every column (Eduardo, 7 Dec 2026); Jorge still makes approved ideas in approval order
+const SORT = { ideas: byNew, queued: (a, b) => approvedAt(b).localeCompare(approvedAt(a)), making: byFresh, review: byFresh, ready: byFresh, posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
 function stageItems(k, N = inView()) {
   let L = N.filter((n) => stageOf(n) === k || (k === "shelf" && stageOf(n) === "drafted"));
   if (k === "posted") L = L.filter((n) => !n.postedAt || daysAgo(n.postedAt) <= 30);
@@ -2147,7 +2158,7 @@ function madeSec() {
 }
 function pForYou() {
   const N = scope();
-  const rev = N.filter((n) => stageOf(n) === "review").sort(byOld), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record" && needsRec(n)).sort(byOld), fix = N.filter((n) => stageOf(n) === "making" && n.status === "record" && !needsRec(n)).sort(byOld);
+  const rev = N.filter((n) => stageOf(n) === "review").sort(byFresh), rec = N.filter((n) => stageOf(n) === "making" && n.status === "record" && needsRec(n)).sort(byFresh), fix = N.filter((n) => stageOf(n) === "making" && n.status === "record" && !needsRec(n)).sort(byOld);
   const ideas = N.filter((n) => stageOf(n) === "ideas"), ready = N.filter((n) => stageOf(n) === "ready").sort(SORT.ready);
   const posted = N.filter((n) => n.stage === "posted" && n.postedAt).sort(SORT.posted).slice(0, 5);
   const stuck = N.filter((n) => stuckOf(n)).sort(byOld);
@@ -2162,7 +2173,7 @@ function pForYou() {
   const left = `
     ${stuck.length ? `<section class="grp"><h2>Stuck <span class="ct warn">${stuck.length}</span></h2><p class="gsub">Pieces that aren't moving, and why. Jorge also lists them in his morning notice, so you don't have to ask.</p><div class="ilist">${stuck.slice(0, 8).map((n) => irow(n, "", S.lane === "all", `<span class="wt warn">${esc(stuckOf(n))}</span>`)).join("")}</div>${stuck.length > 8 ? `<p class="gsub" style="margin-top:6px">And ${stuck.length - 8} more in the Pipeline.</p>` : ""}</section>` : ""}
     ${madeSec()}
-    ${(() => { const V = N.filter(voicePending).sort(byOld); return V.length ? `<section class="grp"><h2>To record: your voice <span class="ct">${V.length}</span></h2><p class="gsub">Reels without your face. Each one is built when your voice arrives, with subtitles that follow it (you, 5 Dec: «necesita voz»). Open one to read its script and the file name, record it, then tap «I recorded the voice».</p><div class="ilist">${V.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${V.length > 6 ? `<p class="hint" style="margin:6px 0 0">${V.length - 6} more: open any reel without your face in the Pipeline.</p>` : ""}</section>` : ""; })()}
+    ${(() => { const V = N.filter(voicePending).sort(byFresh); return V.length ? `<section class="grp"><h2>To record: your voice <span class="ct">${V.length}</span></h2><p class="gsub">Reels without your face. Each one is built when your voice arrives, with subtitles that follow it (you, 5 Dec: «necesita voz»). Open one to read its script and the file name, record it, then tap «I recorded the voice».</p><div class="ilist">${V.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${V.length > 6 ? `<p class="hint" style="margin:6px 0 0">${V.length - 6} more: open any reel without your face in the Pipeline.</p>` : ""}</section>` : ""; })()}
     <section class="grp"><h2>Your review <span class="ct">${rev.length}</span></h2><p class="gsub">Only finished pieces, with their design. Pieces made from the same idea come together. Open one to see every image, or approve from here.</p>
       ${rev.length ? `<div class="revlist">${revHtml}</div>${cap(rev, "review", shown)}` : `<div class="caught"><b>Nothing to review</b>Finished pieces land here with their design.</div>`}</section>
     ${rec.length ? `<section class="grp"><h2>To record <span class="ct">${rec.length}</span></h2><p class="gsub">Videos that need you. Put the file in the business's RAW/Contenido folder, then tap “I recorded it”.</p><div class="ilist">${rec.slice(0, 6).map((n) => irow(n, quick(n))).join("")}</div>${cap(rec, "making", 6)}</section>` : ""}
