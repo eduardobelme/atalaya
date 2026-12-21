@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.12 (21 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.13 (21 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1780,6 +1780,7 @@ function stuckOf(n) {
   if (n.stage === "posted") return "";
   if (n.fm.blocked) return `Blocked: ${stripMd(String(n.fm.blocked))}`;
   const s = stageOf(n);
+  if (s === "ready" && isOverdue(n)) return `Its date was ${fmtDate(n.scheduledAt)} and it is not marked posted`;
   if (s === "ready" && !n.scheduledAt) {
     const a = String(n.fm.approved || "").match(/\d{4}-\d{2}-\d{2}/), d = a ? Math.max(0, daysAgo(a[0])) : ageDays(n);
     if (d >= 2) return `Approved ${d} days ago and still not scheduled`;
@@ -1822,11 +1823,13 @@ function sourceMap() { // idea name → the pieces made from it (each piece's `s
 const madeFrom = (n) => n.stage === "ideas" ? sourceMap().get(n.name.replace(/\.md$/i, "")) || [] : [];
 const madeTxt = (L) => L.map((x) => `${x.id || x.title}${x.postedAt ? ` (posted ${fmtDate(x.postedAt)})` : x.stage === "posted" ? " (posted)" : ""}`).join(", ");
 const isSched = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt >= isoToday());
+/* v5.13 (21 Dec 2026): a date that passed without «posted» is overdue, never «Ready to post» */
+const isOverdue = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt < isoToday());
 const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead" || n.status === "merged")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
 function stageOf(n) {
   if (n.stage === "posted") return "posted";
   if (isShelf(n)) return "shelf";
-  if (n.stage === "ready" || isSched(n)) return "ready";
+  if (n.stage === "ready" || isSched(n) || isOverdue(n)) return "ready";
   if (n.stage === "ideas") {
     if (n.status === "drafted") return "drafted";
     // already made into a piece: done, unless Eduardo approved it again on purpose (idea_approved, since 5 Dec 2026)
@@ -1842,7 +1845,7 @@ const STAGES = [
   { k: "queued", name: "Approved ideas", who: "jorge", hint: "You said yes to the idea. Jorge turns it into a finished piece: text and design." },
   { k: "making", name: "In production", who: "jorge", hint: "Jorge writes and designs. Only the ones marked You need you (videos to record)." },
   { k: "review", name: "Your review", who: "you", hint: "Finished pieces with their design. Approve to post, send back with feedback, or reject." },
-  { k: "ready", name: "Ready to post", who: "jorge", hint: "You approved them. Jorge schedules them." },
+  { k: "ready", name: "Ready to post", who: "jorge", hint: "You approved them. Jorge dates and publishes them; you don't confirm again." },
   { k: "posted", name: "Posted", who: "done", hint: "Live. Jorge reads their numbers at 1, 3, 7, 30 and 90 days." },
   { k: "shelf", name: "Parked, icebox & rejected", who: "done", hint: "Nothing is deleted. Parked drafts can come back; rejected ones don't. Ideas that already became pieces are here too." },
 ];
@@ -1876,8 +1879,10 @@ function waitOf(n) {
     const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
   if (s === "review") return { who: "you", label: "Review", cls: "you" };
+  if (s === "ready" && isOverdue(n)) return { who: "jorge", label: `Overdue · was ${fmtDate(n.scheduledAt)}`, cls: "warn" };
+  if (s === "ready" && n.fm.blocked) return { who: "jorge", label: "Paused", cls: "warn" };
   if (s === "ready" && stuckOf(n)) return { who: "jorge", label: "Stuck · not scheduled", cls: "warn" };
-  if (s === "ready") return isSched(n) ? { who: "", label: `Live ${fmtDate(n.scheduledAt)}`, cls: "ok" } : n.stage === "ready" ? { who: "jorge", label: "Ready to post", cls: "ok" } : { who: "jorge", label: "To schedule", cls: "ok" };
+  if (s === "ready") return isSched(n) ? { who: "", label: `Goes out ${fmtDate(n.scheduledAt)}`, cls: "ok" } : n.stage === "ready" ? { who: "jorge", label: "Ready to post", cls: "ok" } : { who: "jorge", label: "To schedule", cls: "ok" };
   if (s === "posted") return { who: "", label: n.postedAt ? `Posted ${fmtDate(n.postedAt)}` : "Posted", cls: "" };
   if (s === "drafted") return { who: "", label: "Became a piece", cls: "ok" };
   return { who: "", label: n.status === "merged" ? "Merged" : n.status === "parked" ? "Parked" : n.status === "rejected" ? "Rejected" : n.status === "dead" ? "Rejected" : ST_NAME[n.status] || "Shelf", cls: "" };
@@ -1907,7 +1912,7 @@ function whyText0(n) {
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
   }
   if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
-  if (s === "ready") return isSched(n) ? `Scheduled to go live ${fmtDay(n.scheduledAt)}.` : n.stage === "ready" ? "Ready to post." : "You approved it. Jorge schedules it on the next run.";
+  if (s === "ready") return isOverdue(n) ? `Its date was ${fmtDay(n.scheduledAt)} and it is not marked posted. The next morning run checks Meta Business Suite and either marks it posted or publishes it.` : isSched(n) ? `Goes out ${fmtDay(n.scheduledAt)}: the morning run publishes it that day (your approval is enough, since 21 Dec 2026).` : n.fm.blocked ? "Paused: it does not go out until Jorge redoes it to the new standard." : "You approved it. Jorge gives it a date in the next run and publishes it that day.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
   if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
   if (n.status === "merged") return `Same idea as ${stripMd(String(n.fm.merged_into || "another note"))}: merged there so it shows only once.`;
