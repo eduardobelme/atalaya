@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.15 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.16 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1766,7 +1766,7 @@ const PLAN_CH = {
   AI: { Reel: "Instagram @escuder.ia + Facebook EscuderIA", Carousel: "Instagram @escuder.ia + Facebook EscuderIA", Post: "Instagram @escuder.ia + Facebook EscuderIA", "Skool post": "Skool EscuderIA", Short: "YouTube" },
   PB: { "Quote post": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Hero picture": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
   CR: { Article: "LinkedIn (tu perfil, en español)", "Long post": "LinkedIn (tu perfil, en español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
-  LG: { Carousel: "Instagram @linguonary", "Faceless reel": "Instagram @linguonary", Reel: "Instagram @linguonary", Post: "Instagram @linguonary", Short: "YouTube @linguonary" },
+  LG: { Carousel: "Instagram @linguonary + Facebook Linguonary", "Faceless reel": "Instagram @linguonary + Facebook Linguonary", Reel: "Instagram @linguonary + Facebook Linguonary", Post: "Instagram @linguonary + Facebook Linguonary", Short: "YouTube @linguonary", "Long video": "YouTube @linguonary" },
 };
 function planOf(n) {
   const raw = String(n.fm.outputs || "").trim();
@@ -1851,7 +1851,7 @@ function stageOf(n) {
   if (n.status === "approved") return "ready";
   return "making";
 }
-const LG_HINT = { queued: "You said yes to the idea. Claude turns it into a finished piece.", making: "Claude makes these in the Linguonary chat: a caption or a voice is missing.", ready: "You approved them. Claude puts them in Meta, on @linguonary only.", posted: "Live on @linguonary." };
+const LG_HINT = { queued: "You said yes to the idea. Claude turns it into a finished piece.", making: "Claude makes these in the Linguonary chat. Each one says what is missing.", ready: "You approved them. The ones with a date come first; the rest are in reserve. Claude puts them in Meta, on Instagram and Facebook.", posted: "Live on Linguonary's Instagram and Facebook. They stay here as history." };
 const hintOf = (s) => (S.lane !== "all" && byChat(S.lane) && LG_HINT[s.k]) || s.hint; // v5.15
 const STAGES = [
   { k: "ideas", name: "Ideas", who: "you", hint: "Decide: approve the idea, put it on ice, or reject it." },
@@ -1929,7 +1929,7 @@ function whyText0(n) {
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
   }
   if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
-  if (s === "ready" && byChat(n.lane)) return !isPlanned(n) ? "You approved it. Jorge does not post Linguonary: it goes out on @linguonary when you say so." : n.plannedAt < isoToday() ? `It was due on ${fmtDay(n.plannedAt)} and the note is not marked posted. Check @linguonary, then ask Claude in the Linguonary chat.` : n.inMeta ? `You approved it and it is scheduled in Meta for ${fmtDay(n.plannedAt)}, on @linguonary only. To change or stop it, tell Claude in the Linguonary chat: changing it here does not change Meta.` : `You approved it. Planned for ${fmtDay(n.plannedAt)}; Claude puts it in Meta when that day is less than 29 days away. Jorge does not post it.`;
+  if (s === "ready" && byChat(n.lane)) return !isPlanned(n) ? "You approved it. Jorge does not post Linguonary: it is in reserve, and Claude gives it a date with you." : n.plannedAt < isoToday() ? `It was due on ${fmtDay(n.plannedAt)} and the note is not marked posted. Check Linguonary's Instagram and Facebook, then ask Claude in the Linguonary chat.` : n.inMeta ? `You approved it and it is scheduled in Meta for ${fmtDay(n.plannedAt)}, on ${/facebook/i.test(String(n.fm.meta_scheduled)) ? "Instagram and Facebook" : "Instagram"}. To change or stop it, tell Claude in the Linguonary chat: changing it here does not change Meta.` : `You approved it. Planned for ${fmtDay(n.plannedAt)}; Claude puts it in Meta when that day is less than 29 days away. Jorge does not post it.`;
   if (s === "ready") return isOverdue(n) ? `Its date was ${fmtDay(n.scheduledAt)} and it is not marked posted. The next morning run checks Meta Business Suite and either marks it posted or publishes it.` : isSched(n) ? `Goes out ${fmtDay(n.scheduledAt)}: the morning run publishes it that day (your approval is enough, since 21 Dec 2026).` : n.fm.blocked ? "Paused: it does not go out until Jorge redoes it to the new standard." : "You approved it. Jorge gives it a date in the next run and publishes it that day.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
   if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
@@ -2091,10 +2091,10 @@ function enteredAt(n) {
 }
 const byFresh = (a, b) => enteredAt(b).localeCompare(enteredAt(a)) || byNew(a, b);
 // newest on top in every column (Eduardo, 7 Dec 2026); Jorge still makes approved ideas in approval order
-const SORT = { ideas: byNew, queued: (a, b) => approvedAt(b).localeCompare(approvedAt(a)), making: byFresh, review: byFresh, ready: byFresh, posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
+const SORT = { ideas: byNew, queued: (a, b) => approvedAt(b).localeCompare(approvedAt(a)), making: byFresh, review: byFresh, ready: (a, b) => (byChat(a.lane) && byChat(b.lane) ? (a.plannedAt || "9").localeCompare(b.plannedAt || "9") || planTime(a).localeCompare(planTime(b)) : 0) || byFresh(a, b), posted: (a, b) => (b.postedAt || "").localeCompare(a.postedAt || ""), shelf: byNew };
 function stageItems(k, N = inView()) {
   let L = N.filter((n) => stageOf(n) === k || (k === "shelf" && stageOf(n) === "drafted"));
-  if (k === "posted") L = L.filter((n) => !n.postedAt || daysAgo(n.postedAt) <= 30);
+  if (k === "posted") L = L.filter((n) => !n.postedAt || byChat(n.lane) || daysAgo(n.postedAt) <= 30); // Linguonary keeps its whole history on the board
   return L.sort(SORT[k]);
 }
 const stepTagS = (n) => n.awareness ? `<span class="step s${STEP[n.awareness].n}" title="Awareness step${n.awStatus === "confirmed" ? " (you set it)" : " (set by Jorge)"}">${esc(STEP[n.awareness].name)}</span>` : "";
