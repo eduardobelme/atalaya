@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.13 (21 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.14 (24 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -309,7 +309,7 @@ table.md{font-size:12.5px}
   --accent:#0f6b5a; --accent-hover:#0b5547; --on-accent:#ffffff; --accent-soft:#e2f1ec; --accent-text:#0b5e4f;
   --you:#f5c400; --you-ink:#1b1600; --you-soft:#fff4c2; --you-text:#6a5200;
   --warn:#a85800; --warn-soft:#ffefd9; --bad:#c9302c; --bad-soft:#fdeceb; --good:#1b7f47; --good-soft:#e3f4ea;
-  --b-ai:#e5372c; --b-pb:#c79a1e; --b-cr:#ea8a0b; --b-none:#a1a1a6;
+  --b-ai:#e5372c; --b-pb:#c79a1e; --b-cr:#ea8a0b; --b-lg:#396ed6; --b-none:#a1a1a6;
   --sh-card:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06);
   --sh-hover:0 0 0 .5px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.09);
   --sh-lift:0 22px 48px rgba(0,0,0,.20),0 6px 14px rgba(0,0,0,.10);
@@ -327,7 +327,7 @@ table.md{font-size:12.5px}
     --accent:#2fc095; --accent-hover:#4fd2aa; --on-accent:#00140e; --accent-soft:rgba(47,192,149,.16); --accent-text:#5ddab3;
     --you:#ffd60a; --you-ink:#1b1600; --you-soft:rgba(255,214,10,.15); --you-text:#ffd60a;
     --warn:#ff9f0a; --warn-soft:rgba(255,159,10,.15); --bad:#ff453a; --bad-soft:rgba(255,69,58,.15); --good:#30d158; --good-soft:rgba(48,209,88,.15);
-    --b-ai:#ff453a; --b-pb:#e3b53c; --b-cr:#ff9f0a; --b-none:#8e8e93;
+    --b-ai:#ff453a; --b-pb:#e3b53c; --b-cr:#ff9f0a; --b-lg:#97bffe; --b-none:#8e8e93;
     --sh-card:0 0 0 .5px rgba(255,255,255,.07); --sh-hover:0 0 0 .5px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5);
     --sh-lift:0 22px 48px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.1); --sh-panel:0 0 0 .5px rgba(255,255,255,.1),0 30px 90px rgba(0,0,0,.75);
     --mat:rgba(18,18,20,.78); --mat-side:rgba(28,28,30,.88); --mat-solid:#121214; --scrim:rgba(0,0,0,.5);
@@ -393,8 +393,8 @@ body{padding:0;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiase
 .ct.you{background:var(--you);color:var(--you-ink);border-radius:999px;padding:1px 8px;font-weight:700}
 .sbhead{font-size:12px;font-weight:600;color:var(--muted);padding:0 10px;margin:14px 0 2px}
 .bdot{width:10px;height:10px;border-radius:50%;background:var(--b-none);flex:0 0 auto;display:inline-block}
-.bdot.ai{background:var(--b-ai)} .bdot.pb{background:var(--b-pb)} .bdot.cr{background:var(--b-cr)}
-.bdot.all{background:conic-gradient(var(--b-ai) 0 33.3%,var(--b-pb) 0 66.6%,var(--b-cr) 0)}
+.bdot.ai{background:var(--b-ai)} .bdot.pb{background:var(--b-pb)} .bdot.cr{background:var(--b-cr)} .bdot.lg{background:var(--b-lg)}
+.bdot.all{background:conic-gradient(var(--b-ai) 0 25%,var(--b-pb) 0 50%,var(--b-cr) 0 75%,var(--b-lg) 0)}
 .sbfoot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px 10px 2px;font-size:12.5px;color:var(--muted);border-top:.5px solid var(--line);min-height:44px}
 .sbfoot .b{margin-left:auto}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--faint);flex:0 0 auto}
@@ -1670,7 +1670,9 @@ const REVIEW_CAP = 10; // ideas waiting for Eduardo's review, per business: a mi
 const PER_RUN = 3;     // finished pieces Jorge makes per business per daily run (4 Dec 2026; replaced on 5 Dec by PACE)
 /* 5 Dec 2026, Eduardo: «lets focus on AI business for now. I want to pump a LOT OF CONTENT for THIS NOW. personal branding can wait. CRINT also has enough drafts»
    all = every run makes everything approved, then more until your review has at least REVIEW_CAP ideas; hold = only your feedback is applied */
-const PACE = { AI: "all", PB: "hold", CR: "hold" };
+const PACE = { AI: "all", PB: "hold", CR: "hold", LG: "hold" };
+/* v5.14 (24 Dec 2026): Linguonary has its own accounts; its pieces are made with Claude in chat, and Jorge neither makes, dates nor posts them */
+const byChat = (key) => laneOf(key)?.code === "LG";
 const paceOf = (key) => PACE[laneOf(key)?.code] || "all";
 const SVG = (d, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -1697,12 +1699,13 @@ Object.assign(S, { tab: "foryou", sub: { results: "posts", system: "overview" },
 
 /* ---- formats and channels (Blueprint 3.4: every idea and piece carries format and channel) ---- */
 const FORMATS = ["Reel", "Faceless reel", "Carousel", "Post", "Quote post", "Hero picture", "Long post", "X quote", "Skool post", "Short", "Long video", "Thread", "News package", "Podcast episode", "Audio", "Article", "Email", "Ad", "Live", "Page"];
-const LANE_CH = { AI: ["Instagram @escuder.ia", "Facebook EscuderIA", "TikTok @escuder.ia", "Skool EscuderIA", "Meta Ads"], PB: ["Instagram @eduardobelme", "Facebook Eduardo Beltran", "LinkedIn", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (tu perfil, en español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"] };
+const LANE_CH = { AI: ["Instagram @escuder.ia", "Facebook EscuderIA", "TikTok @escuder.ia", "Skool EscuderIA", "Meta Ads"], PB: ["Instagram @eduardobelme", "Facebook Eduardo Beltran", "LinkedIn", "X / Threads", "YouTube @eduardobelme"], CR: ["LinkedIn (tu perfil, en español)", "Instagram (cuenta por abrir)", "Podcast (en evaluación)", "Blog crint.mx (en evaluación)"], LG: ["Instagram @linguonary", "Facebook Linguonary", "TikTok @linguonary", "YouTube @linguonary", "Threads @linguonary", "Pinterest @linguonary"] };
 /* a channel line holds places only, joined with « + »; old lines that mixed in formats («Instagram carrusel», «(Reel)», «also works on…») are read as places */
 const CH_MAP = {
   AI: { ig: "Instagram @escuder.ia", fb: "Facebook EscuderIA", tt: "TikTok @escuder.ia", sk: "Skool EscuderIA", ads: "Meta Ads", li: "LinkedIn", x: "X / Threads", yt: "YouTube", pod: "Podcast", blog: "Blog" },
   PB: { ig: "Instagram @eduardobelme", fb: "Facebook Eduardo Beltran", tt: "TikTok", sk: "Skool EscuderIA", ads: "Meta Ads", li: "LinkedIn", x: "X / Threads", yt: "YouTube @eduardobelme", pod: "Podcast", blog: "Blog" },
   CR: { ig: "Instagram (cuenta por abrir)", fb: "Facebook", tt: "TikTok", sk: "Skool", ads: "Meta Ads", li: "LinkedIn (tu perfil, en español)", x: "X / Threads", yt: "YouTube", pod: "Podcast (en evaluación)", blog: "Blog crint.mx (en evaluación)" },
+  LG: { ig: "Instagram @linguonary", fb: "Facebook Linguonary", tt: "TikTok @linguonary", sk: "Skool", ads: "Meta Ads", li: "LinkedIn", x: "Threads @linguonary", yt: "YouTube @linguonary", pod: "Podcast", blog: "Blog" },
 };
 const CH_RULES = [[/instagram|\big\b/i, "ig"], [/facebook|\bfb\b/i, "fb"], [/tiktok/i, "tt"], [/skool/i, "sk"], [/meta ads|\bads?\b|anuncio/i, "ads"], [/linkedin/i, "li"], [/\bx\b|twitter|threads/i, "x"], [/youtube|\bshorts?\b/i, "yt"], [/podcast/i, "pod"], [/\bblog\b|crint\.mx/i, "blog"]];
 function chanList(n, raw) {
@@ -1716,10 +1719,11 @@ function chanList(n, raw) {
     const r = CH_RULES.find(([re]) => re.test(part));
     if (r) add(M[r[1]]); else if (/@escuder\.ia/i.test(part)) add(CH_MAP.AI.ig); else if (/@eduardobelme/i.test(part)) add(CH_MAP.PB.ig); else { const pr = CH_RULES.find(([re]) => re.test(parens)); if (pr) add(M[pr[1]]); else if (/[a-z]{3}/i.test(part)) add(part); }
   }
+  if (code === "LG" && /pinterest/i.test(src)) add("Pinterest @linguonary");
   if (!out.length) { const r = CH_RULES.find(([re]) => re.test(parens)); if (r) add(M[r[1]]); }
   return out;
 }
-const CH_SHORT = (c) => /^instagram/i.test(c) ? "IG" : /^facebook/i.test(c) ? "FB" : /^tiktok/i.test(c) ? "TikTok" : /^skool/i.test(c) ? "Skool" : /^meta ads/i.test(c) ? "Ads" : /^linkedin/i.test(c) ? "LinkedIn" : /^x \//i.test(c) ? "X" : /^youtube/i.test(c) ? "YouTube" : /^podcast/i.test(c) ? "Podcast" : /^blog/i.test(c) ? "Blog" : c;
+const CH_SHORT = (c) => /^instagram/i.test(c) ? "IG" : /^threads/i.test(c) ? "Threads" : /^pinterest/i.test(c) ? "Pinterest" : /^facebook/i.test(c) ? "FB" : /^tiktok/i.test(c) ? "TikTok" : /^skool/i.test(c) ? "Skool" : /^meta ads/i.test(c) ? "Ads" : /^linkedin/i.test(c) ? "LinkedIn" : /^x \//i.test(c) ? "X" : /^youtube/i.test(c) ? "YouTube" : /^podcast/i.test(c) ? "Podcast" : /^blog/i.test(c) ? "Blog" : c;
 /* formats that need Eduardo to record something (face or voice); everything else is built by Jorge */
 const REC_KINDS = ["Reel", "Short", "Long video", "Live", "Podcast episode", "Audio", "Other"]; // a faceless reel is Jorge's: no recording (5 Dec 2026)
 const needsRec = (n, f) => { const k = f != null ? fmtName(f) : fmtShort(n); return !k || REC_KINDS.includes(k) || !FORMATS.includes(k); };
@@ -1757,11 +1761,12 @@ const ideaHook = (n) => { const h = stripMd(String(n.fm.hook || "")).trim(), a =
 /* one idea, several pieces from the same source (Eduardo, 4 Dec 2026) */
 /* the usual formats per lane, shown first; never a closed list: any other format can be added (Eduardo, 4 Dec 2026: «we dont need a fixed set») */
 const ALSO_FMTS = (code) => [...new Set([...(PLAN_FMTS[code] || PLAN_FMTS.AI), "Faceless reel", "Reel", "Carousel", "Long post", "Short"])];
-const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"] };
+const PLAN_FMTS = { AI: ["Reel", "Carousel", "Skool post", "Post", "Short"], PB: ["Quote post", "Hero picture", "Long post", "X quote", "Reel", "Carousel"], CR: ["Article", "Long post", "Faceless reel", "Podcast episode", "Audio"], LG: ["Carousel", "Faceless reel", "Post", "Short"] };
 const PLAN_CH = {
   AI: { Reel: "Instagram @escuder.ia + Facebook EscuderIA", Carousel: "Instagram @escuder.ia + Facebook EscuderIA", Post: "Instagram @escuder.ia + Facebook EscuderIA", "Skool post": "Skool EscuderIA", Short: "YouTube" },
   PB: { "Quote post": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Hero picture": "Instagram @eduardobelme + Facebook Eduardo Beltran", "Long post": "LinkedIn", "X quote": "X / Threads", Reel: "Instagram @eduardobelme", Carousel: "Instagram @eduardobelme", Post: "LinkedIn", Thread: "X / Threads", Short: "YouTube @eduardobelme", "Long video": "YouTube @eduardobelme" },
   CR: { Article: "LinkedIn (tu perfil, en español)", "Long post": "LinkedIn (tu perfil, en español)", "Faceless reel": "Instagram (cuenta por abrir)", "Podcast episode": "Podcast (en evaluación)", Audio: "Podcast (en evaluación)", Reel: "Instagram (cuenta por abrir)", Carousel: "Instagram (cuenta por abrir)", Post: "Instagram (cuenta por abrir)" },
+  LG: { Carousel: "Instagram @linguonary", "Faceless reel": "Instagram @linguonary", Reel: "Instagram @linguonary", Post: "Instagram @linguonary", Short: "YouTube @linguonary" },
 };
 function planOf(n) {
   const raw = String(n.fm.outputs || "").trim();
@@ -1780,6 +1785,7 @@ function stuckOf(n) {
   if (n.stage === "posted") return "";
   if (n.fm.blocked) return `Blocked: ${stripMd(String(n.fm.blocked))}`;
   const s = stageOf(n);
+  if (s === "ready" && byChat(n.lane)) return ""; // no run posts Linguonary, so it is never late for one
   if (s === "ready" && isOverdue(n)) return `Its date was ${fmtDate(n.scheduledAt)} and it is not marked posted`;
   if (s === "ready" && !n.scheduledAt) {
     const a = String(n.fm.approved || "").match(/\d{4}-\d{2}-\d{2}/), d = a ? Math.max(0, daysAgo(a[0])) : ageDays(n);
@@ -1803,7 +1809,7 @@ const byApproval = (a, b) => approvedAt(a).localeCompare(approvedAt(b));
 const fmtStamp = (v) => { const d = new Date(v.replace(" ", "T")); return isNaN(d) ? v : d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 
 /* ---- businesses ---- */
-const bcode = (key) => key === "all" ? "all" : ({ AI: "ai", PB: "pb", CR: "cr" }[laneOf(key)?.code] || "none");
+const bcode = (key) => key === "all" ? "all" : ({ AI: "ai", PB: "pb", CR: "cr", LG: "lg" }[laneOf(key)?.code] || "none");
 const bdot = (key) => `<span class="bdot ${bcode(key)}"></span>`;
 const bname = (key) => key === "all" ? "All businesses" : key === "none" ? "No business" : (laneOf(key)?.name || "—");
 const bizKeys = () => [...S.lanes.map((l) => l.key), ...(S.notes.some((n) => n.lane === "none") ? ["none"] : [])];
@@ -1879,6 +1885,7 @@ function waitOf(n) {
     const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
   if (s === "review") return { who: "you", label: "Review", cls: "you" };
+  if (s === "ready" && byChat(n.lane)) return { who: "", label: n.scheduledAt ? `Date ${fmtDate(n.scheduledAt)}` : "Approved · no date yet", cls: "ok" };
   if (s === "ready" && isOverdue(n)) return { who: "jorge", label: `Overdue · was ${fmtDate(n.scheduledAt)}`, cls: "warn" };
   if (s === "ready" && n.fm.blocked) return { who: "jorge", label: "Paused", cls: "warn" };
   if (s === "ready" && stuckOf(n)) return { who: "jorge", label: "Stuck · not scheduled", cls: "warn" };
@@ -1896,6 +1903,7 @@ function whyText0(n) {
     const e = etaOf(n), again = madeFrom(n);
     if (again.length || n.fm["used in"]) return `Made once already: ${again.length ? madeTxt(again) : stripMd(String(n.fm["used in"]))}. You approved it again, so Jorge makes a new version; reject it here if that was not the plan.`;
     if (e.none) return "It has no business yet. Jorge assigns one first.";
+    if (e.hold && byChat(n.lane)) return "Linguonary pieces are made with Claude in chat, not in Jorge's runs.";
     if (e.hold) return `${nm} is on hold since 5 Dec 2026 (you: «personal branding can wait. CRINT also has enough drafts»). Jorge only applies your feedback there and makes no new pieces until you restart it.`;
     if (e.full) return `${nm} already has ${e.q.review} ideas (${e.q.reviewPieces} pieces) waiting for your review (the most is ${REVIEW_CAP} ideas). Jorge makes nothing new there until you approve or reject some.`;
     if (e.later) { const pos = e.q.queued.findIndex((x) => x.fileId === n.fileId) + 1; return `Number ${pos} of ${e.q.queued.length} approved ideas in ${nm}, in the order you approved them. Jorge has ${e.q.jorge} piece${e.q.jorge === 1 ? "" : "s"} to finish first and your review has ${REVIEW_CAP - e.q.review} free place${REVIEW_CAP - e.q.review === 1 ? "" : "s"}, so this one waits until you review some.`; }
@@ -1912,6 +1920,7 @@ function whyText0(n) {
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
   }
   if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
+  if (s === "ready" && byChat(n.lane)) return "You approved it. Jorge does not post Linguonary: it goes out on @linguonary when you say so.";
   if (s === "ready") return isOverdue(n) ? `Its date was ${fmtDay(n.scheduledAt)} and it is not marked posted. The next morning run checks Meta Business Suite and either marks it posted or publishes it.` : isSched(n) ? `Goes out ${fmtDay(n.scheduledAt)}: the morning run publishes it that day (your approval is enough, since 21 Dec 2026).` : n.fm.blocked ? "Paused: it does not go out until Jorge redoes it to the new standard." : "You approved it. Jorge gives it a date in the next run and publishes it that day.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
   if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
@@ -2134,8 +2143,8 @@ function kcard(n) {
 /* ---- For You ---- */
 function bizHealth(key) {
   const q = laneQ(key), w = (x) => `${Math.min(100, (x / REVIEW_CAP) * 100)}%`, next = dayShort(nextRunDate());
-  const note = q.hold ? `<b>On hold since 5 Dec.</b> Jorge only applies your feedback here; nothing new until you restart it.` : `<b>Next run ${next}, 6:52:</b> ${q.queued.length ? `all ${q.queued.length} approved idea${q.queued.length === 1 ? "" : "s"}, oldest approval first` : "nothing approved is waiting"}${q.review < REVIEW_CAP ? `, then more until your review has ${REVIEW_CAP} ideas` : ""}.`;
-  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q">${q.review}<small> ideas in your review${q.hold ? " · on hold" : ` · at least ${REVIEW_CAP}`}</small></span></div>
+  const note = byChat(key) ? "Made with Claude in chat. Jorge does not make or post these." : q.hold ? `<b>On hold since 5 Dec.</b> Jorge only applies your feedback here; nothing new until you restart it.` : `<b>Next run ${next}, 6:52:</b> ${q.queued.length ? `all ${q.queued.length} approved idea${q.queued.length === 1 ? "" : "s"}, oldest approval first` : "nothing approved is waiting"}${q.review < REVIEW_CAP ? `, then more until your review has ${REVIEW_CAP} ideas` : ""}.`;
+  return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q">${q.review}<small> ideas in your review${byChat(key) ? "" : q.hold ? " · on hold" : ` · at least ${REVIEW_CAP}`}</small></span></div>
     <div class="meter" role="img" aria-label="${q.review} ideas in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
     <div class="legend"><span><i style="background:var(--you)"></i>${q.reviewPieces} pieces to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorgePieces} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
     <div class="note">${note}</div></button>`;
