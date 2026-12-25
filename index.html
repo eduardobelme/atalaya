@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.14 (24 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.15 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -1033,7 +1033,7 @@ function parseNote(file, text) {
     id, title: stripMd(title) || file.name, status, statusRaw: Array.isArray(p.status) ? p.status.join(", ") : String(p.status || ""),
     ch: id ? id.split("-")[1] : chFromText(p.channel), channel: String(p.channel || ""), format: String(p.format || ""),
     hook: String(p.hook || ""), url: /^https?:\/\//.test(p.url || "") ? p.url : "",
-    postedAt: dateOf(p.posted_at), scheduledAt: dateOf(p.scheduled_at), date: dateOf(p.date) || dateOf(file.name),
+    postedAt: dateOf(p.posted_at), scheduledAt: dateOf(p.scheduled_at), plannedAt: dateOf(p.planned_at), inMeta: !!p.meta_scheduled, date: dateOf(p.date) || dateOf(file.name),
     approved: String(p.approved || ""), awareness: STEP[aw] ? aw : "", awStatus: String(p.awareness_status || ""),
     score: (p.score !== undefined && p.score !== "" && isFinite(+p.score)) ? +p.score : null, scoreDetail: String(p.score_detail || ""), sendTest: String(p.send_test || ""),
     design: String(p.design || "").replace(/^["']|["']$/g, ""), awWhy: String(p.awareness_why || ""),
@@ -1783,6 +1783,7 @@ const ideaNote = (n) => { const k = srcName(n); return k ? S.notes.find((x) => x
 /* what isn't moving, and why (Eduardo, 4 Dec 2026: «y si no pregunto cómo me entero???») */
 function stuckOf(n) {
   if (n.stage === "posted") return "";
+  if (byChat(n.lane) && stageOf(n) === "making") return ""; // made with Claude in chat: whyText0 says what is missing
   if (n.fm.blocked) return `Blocked: ${stripMd(String(n.fm.blocked))}`;
   const s = stageOf(n);
   if (s === "ready" && byChat(n.lane)) return ""; // no run posts Linguonary, so it is never late for one
@@ -1831,6 +1832,10 @@ const madeTxt = (L) => L.map((x) => `${x.id || x.title}${x.postedAt ? ` (posted 
 const isSched = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt >= isoToday());
 /* v5.13 (21 Dec 2026): a date that passed without «posted» is overdue, never «Ready to post» */
 const isOverdue = (n) => !!(n.scheduledAt && n.stage !== "posted" && n.scheduledAt < isoToday());
+/* v5.15 (25 Dec 2026): `planned_at` is a date to look at. No run reads it, so nothing is posted because of it (Linguonary) */
+const isPlanned = (n) => !!(n.plannedAt && n.stage !== "posted" && !n.scheduledAt && !isShelf(n));
+const planTime = (n) => (/\d{4}-\d{2}-\d{2}[ T](\d{2}:\d{2})/.exec(String(n.fm.posted_at || n.fm.scheduled_at || n.fm.planned_at || "")) || [])[1] || "";
+const planLabel = (n) => n.plannedAt < isoToday() ? `Was due ${fmtDate(n.plannedAt)} · check it` : `${n.inMeta ? "In Meta" : "Planned"} · ${fmtDate(n.plannedAt)}${planTime(n) ? ` ${planTime(n)}` : ""}`;
 const isShelf = (n) => (n.stage === "ideas" && (n.status === "icebox" || n.status === "dead" || n.status === "merged")) || (n.stage === "drafts" && (n.status === "parked" || n.status === "rejected"));
 function stageOf(n) {
   if (n.stage === "posted") return "posted";
@@ -1846,6 +1851,8 @@ function stageOf(n) {
   if (n.status === "approved") return "ready";
   return "making";
 }
+const LG_HINT = { queued: "You said yes to the idea. Claude turns it into a finished piece.", making: "Claude makes these in the Linguonary chat: a caption or a voice is missing.", ready: "You approved them. Claude puts them in Meta, on @linguonary only.", posted: "Live on @linguonary." };
+const hintOf = (s) => (S.lane !== "all" && byChat(S.lane) && LG_HINT[s.k]) || s.hint; // v5.15
 const STAGES = [
   { k: "ideas", name: "Ideas", who: "you", hint: "Decide: approve the idea, put it on ice, or reject it." },
   { k: "queued", name: "Approved ideas", who: "jorge", hint: "You said yes to the idea. Jorge turns it into a finished piece: text and design." },
@@ -1877,6 +1884,7 @@ function waitOf(n) {
   const s = stageOf(n);
   if (s === "ideas") return { who: "you", label: "Decide", cls: "you" };
   if (s === "queued") { const e = etaOf(n); if ((madeFrom(n).length || n.fm["used in"]) && e.date) return { who: "jorge", label: `Again · draft due ${dayShort(e.date)}`, cls: "warn" }; return e.date ? { who: "jorge", label: `Draft due ${dayShort(e.date)}`, cls: "" } : e.hold ? { who: "jorge", label: "Business on hold", cls: "warn" } : e.full ? { who: "jorge", label: "Paused: your review is full", cls: "warn" } : e.none ? { who: "jorge", label: "Needs a business", cls: "warn" } : { who: "jorge", label: "After your next reviews", cls: "warn" }; }
+  if (s === "making" && byChat(n.lane) && n.status !== "record") return { who: "", label: `${n.fm.blocked ? "Not made yet" : "With Claude"}${isPlanned(n) ? (n.plannedAt < isoToday() ? ` · ${planLabel(n)}` : ` · for ${fmtDate(n.plannedAt).replace(/ \d{4}$/, "")}`) : ""}`, cls: n.plannedAt && n.plannedAt < isoToday() ? "warn" : "" };
   if (s === "making") {
     if (n.status === "edit" && voicePending(n)) return { who: "you", label: "Record voice", cls: "you" };
     if (n.status === "edit" && voiceByJorge(n)) return { who: "jorge", label: "Voice next run", cls: "" };
@@ -1885,7 +1893,7 @@ function waitOf(n) {
     const stuck = ageDays(n) >= 3 || !!n.fm.blocked; return { who: "jorge", label: `${n.fm.blocked ? "Blocked · " : stuck ? "Stuck · " : ""}${n.status === "other" ? "In progress" : ST_NAME[n.status]}`, cls: stuck ? "warn" : "" };
   }
   if (s === "review") return { who: "you", label: "Review", cls: "you" };
-  if (s === "ready" && byChat(n.lane)) return { who: "", label: n.scheduledAt ? `Date ${fmtDate(n.scheduledAt)}` : "Approved · no date yet", cls: "ok" };
+  if (s === "ready" && byChat(n.lane)) return { who: "", label: n.scheduledAt ? `Date ${fmtDate(n.scheduledAt)}` : isPlanned(n) ? planLabel(n) : "Approved · no date yet", cls: isPlanned(n) && n.plannedAt < isoToday() ? "warn" : "ok" };
   if (s === "ready" && isOverdue(n)) return { who: "jorge", label: `Overdue · was ${fmtDate(n.scheduledAt)}`, cls: "warn" };
   if (s === "ready" && n.fm.blocked) return { who: "jorge", label: "Paused", cls: "warn" };
   if (s === "ready" && stuckOf(n)) return { who: "jorge", label: "Stuck · not scheduled", cls: "warn" };
@@ -1911,6 +1919,7 @@ function whyText0(n) {
     const P = planOf(n);
     return `You approved it ${fmtStamp(approvedAt(n))}: number ${pos} of ${e.q.queued.length} in ${nm}'s line, in the order you approved them. ${P.length ? `Jorge makes its ${planCount(P)} piece${planCount(P) === 1 ? "" : "s"} (${planTxt(P)}) from this same source, together, ` : "Jorge makes it "}in the next run (${dayShort(e.date)}, 6:52), with every other approved idea: each run makes all it can. Faceless reels go to editing (10:00 and 15:00) and then to your review; a reel with your face waits for you without holding the rest.`;
   }
+  if (s === "making" && byChat(n.lane) && n.status !== "record") return `${n.fm.blocked ? `Not made yet: ${stripMd(String(n.fm.blocked))}` : "Its caption is still to be written"}. Claude makes it in the Linguonary chat and it comes to your review.${isPlanned(n) ? ` Planned for ${fmtDay(n.plannedAt)}.` : ""}`;
   if (s === "making") {
     if (n.status === "record" && !needsRec(n)) return `The note says «record», but a ${fmtShort(n).toLowerCase()} needs no recording from you. ${n.design ? "Its design is ready: send it to your review" : "Send it back to Jorge to build"}, or use «Move to» below.`;
     if (n.status === "edit" && voicePending(n)) { const vf = voiceFile(n); return `A reel without your face. It is built when your voice arrives: record the script below, save it as «${vf.name}» in ${vf.dir} and tap «I recorded the voice». The editing queue (10:00 and 15:00) adds subtitles that follow your voice and sends it to your review.`; }
@@ -1920,7 +1929,7 @@ function whyText0(n) {
     return ageDays(n) > 2 ? `No change in ${ageDays(n)} days. The morning run finishes Jorge's oldest pieces first.` : "Jorge is writing or designing it. It reaches your review when the text and the design are done.";
   }
   if (s === "review") return "Finished: text and design. Approve it to post, send it back with what to change, or reject it.";
-  if (s === "ready" && byChat(n.lane)) return "You approved it. Jorge does not post Linguonary: it goes out on @linguonary when you say so.";
+  if (s === "ready" && byChat(n.lane)) return !isPlanned(n) ? "You approved it. Jorge does not post Linguonary: it goes out on @linguonary when you say so." : n.plannedAt < isoToday() ? `It was due on ${fmtDay(n.plannedAt)} and the note is not marked posted. Check @linguonary, then ask Claude in the Linguonary chat.` : n.inMeta ? `You approved it and it is scheduled in Meta for ${fmtDay(n.plannedAt)}, on @linguonary only. To change or stop it, tell Claude in the Linguonary chat: changing it here does not change Meta.` : `You approved it. Planned for ${fmtDay(n.plannedAt)}; Claude puts it in Meta when that day is less than 29 days away. Jorge does not post it.`;
   if (s === "ready") return isOverdue(n) ? `Its date was ${fmtDay(n.scheduledAt)} and it is not marked posted. The next morning run checks Meta Business Suite and either marks it posted or publishes it.` : isSched(n) ? `Goes out ${fmtDay(n.scheduledAt)}: the morning run publishes it that day (your approval is enough, since 21 Dec 2026).` : n.fm.blocked ? "Paused: it does not go out until Jorge redoes it to the new standard." : "You approved it. Jorge gives it a date in the next run and publishes it that day.";
   if (s === "posted") return n.postedAt ? `Posted ${fmtDay(n.postedAt)}.` : "Posted.";
   if (s === "drafted") { const L = madeFrom(n); return `Jorge already turned this idea into a piece: ${L.length ? madeTxt(L) : n.fm.piece ? stripMd(String(n.fm.piece)) : n.fm["used in"] ? stripMd(String(n.fm["used in"])) : "see its note"}.`; }
@@ -1941,11 +1950,11 @@ function moveFor(n, to) {
   if (s === "review" && to === "ready") return { changes: APPROVE(), label: "Approved to post" };
   if (s === "review" && to === "reject") return { changes: { status: "rejected" }, label: "Piece rejected" };
   if (s === "review" && to === "making") return { feedback: true };
-  if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt && to === "review") return { changes: { status: "review", approved: null }, label: "Approval undone" };
+  if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt && !n.inMeta && to === "review") return { changes: { status: "review", approved: null }, label: "Approval undone" };
   if (s === "shelf" && n.stage === "drafts" && n.status === "rejected" && to === "review") return { changes: { status: "review" }, label: "Back in your review" };
   return null;
 }
-const canDrag = (n) => ["ideas", "queued", "review"].includes(stageOf(n)) || (stageOf(n) === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) || (isShelf(n) && n.stage === "ideas");
+const canDrag = (n) => ["ideas", "queued", "review"].includes(stageOf(n)) || (stageOf(n) === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt && !n.inMeta) || (isShelf(n) && n.stage === "ideas");
 function blockedMsg(n) {
   const s = stageOf(n);
   if (s === "making") return n.status === "record" ? (needsRec(n) ? "Record it first, then tap “I recorded it”." : "Open it and use «Move to».") : "Pieces in production move on their own: Jorge sends them to your review when text and design are done. To move one by hand, open it and use «Move to».";
@@ -2146,7 +2155,7 @@ function bizHealth(key) {
   const note = byChat(key) ? "Made with Claude in chat. Jorge does not make or post these." : q.hold ? `<b>On hold since 5 Dec.</b> Jorge only applies your feedback here; nothing new until you restart it.` : `<b>Next run ${next}, 6:52:</b> ${q.queued.length ? `all ${q.queued.length} approved idea${q.queued.length === 1 ? "" : "s"}, oldest approval first` : "nothing approved is waiting"}${q.review < REVIEW_CAP ? `, then more until your review has ${REVIEW_CAP} ideas` : ""}.`;
   return `<button class="bh" data-act="bizgo" data-k="${esc(key)}"><div class="top">${bdot(key)}<span>${esc(bname(key))}</span><span class="q">${q.review}<small> ideas in your review${byChat(key) ? "" : q.hold ? " · on hold" : ` · at least ${REVIEW_CAP}`}</small></span></div>
     <div class="meter" role="img" aria-label="${q.review} ideas in your review"><i class="rv" style="width:${w(q.review)}"></i></div>
-    <div class="legend"><span><i style="background:var(--you)"></i>${q.reviewPieces} pieces to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorgePieces} with Jorge</span><span><i style="background:var(--accent)"></i>${q.ready} to schedule</span></div>
+    <div class="legend"><span><i style="background:var(--you)"></i>${q.reviewPieces} pieces to review</span><span><i style="background:#ff9500"></i>${q.record} to record</span><span><i style="background:var(--faint)"></i>${q.jorgePieces} with ${byChat(key) ? "Claude" : "Jorge"}</span><span><i style="background:var(--accent)"></i>${q.ready} ${byChat(key) ? "approved" : "to schedule"}</span></div>
     <div class="note">${note}</div></button>`;
 }
 function connAlert() {
@@ -2229,7 +2238,7 @@ function pPipeline() {
   const sub = `From idea to posted${S.lane === "all" ? ", grouped by business" : ""}. Drag a card to move it, or use its buttons.`;
   if (matchMedia("(max-width:760px)").matches) return pageHead("Pipeline", "", tools, true, true) + pStageList(N, counts);
   if (S.pview === "list") return pageHead("Pipeline", sub, tools, true, true) + pList(N);
-  const board = `<div class="kb" id="kb" style="--cols:${cols.length}">${cols.map((k) => { const s = STG[k], L = stageItems(k, N); return `<section class="kcol" data-col="${k}" aria-label="${esc(s.name)}"><h3><span class="trunc">${esc(s.name)}</span> <span class="ct">${L.length}</span></h3><div class="khint">${s.who === "you" ? `<span class="whotag you">You</span> ` : s.who === "jorge" ? `<span class="whotag">Jorge</span> ` : ""}${esc(s.hint)}</div><div class="kbody">${colBody(k, L)}</div></section>`; }).join("")}</div>
+  const board = `<div class="kb" id="kb" style="--cols:${cols.length}">${cols.map((k) => { const s = STG[k], L = stageItems(k, N); return `<section class="kcol" data-col="${k}" aria-label="${esc(s.name)}"><h3><span class="trunc">${esc(s.name)}</span> <span class="ct">${L.length}</span></h3><div class="khint">${s.who === "you" ? `<span class="whotag you">You</span> ` : s.who === "jorge" ? `<span class="whotag">${S.lane !== "all" && byChat(S.lane) ? "Claude" : "Jorge"}</span> ` : ""}${esc(hintOf(s))}</div><div class="kbody">${colBody(k, L)}</div></section>`; }).join("")}</div>
     <p class="kfoot">${counts.posted} posted in the last 30 days: <button class="kmore" data-act="tab" data-k="calendar">Calendar</button> · <button class="kmore" data-act="tab" data-k="results">Results</button></p>`;
   return pageHead("Pipeline", sub, tools, true, true) + board + `<div class="dock" id="dock"></div>`;
 }
@@ -2245,7 +2254,7 @@ function pStageList(N, counts) {
   const order = ["review", "making", "ideas", "queued", "ready", "posted", ...(S.shelf ? ["shelf"] : [])];
   if (!S.pstage || !order.includes(S.pstage)) S.pstage = counts.review ? "review" : counts.making ? "making" : "ideas";
   const k = S.pstage, s = STG[k], L = stageItems(k, N);
-  const pills = `<div class="spick" role="tablist">${order.map((x) => `<button data-act="pstage" data-k="${x}" aria-pressed="${x === k}" class="${STG[x].who === "you" && counts[x] ? "you" : ""}">${esc(STG[x].name)} <span class="n">${counts[x]}</span></button>`).join("")}</div><p class="stagehint">${esc(s.hint)}</p>`;
+  const pills = `<div class="spick" role="tablist">${order.map((x) => `<button data-act="pstage" data-k="${x}" aria-pressed="${x === k}" class="${STG[x].who === "you" && counts[x] ? "you" : ""}">${esc(STG[x].name)} <span class="n">${counts[x]}</span></button>`).join("")}</div><p class="stagehint">${esc(hintOf(s))}</p>`;
   if (!L.length) return pills + `<div class="caught">Nothing here.</div>`;
   const key = `phone|${k}`, cap = S.showAll[key] ? 999 : 25;
   const body = S.lane === "all" ? bizKeys().map((b) => { const G = L.filter((n) => n.lane === b); return G.length ? `<div class="bizhead">${bdot(b)}${esc(bname(b))} · ${G.length}</div><div class="ilist">${G.slice(0, cap).map((n) => irow(n, quick(n), false)).join("")}</div>` : ""; }).join("") : `<div class="ilist">${L.slice(0, cap).map((n) => irow(n, quick(n))).join("")}</div>`;
@@ -2262,7 +2271,8 @@ function pCalendar() {
   const N = scope(), [y, m] = S.month.split("-").map(Number), first = new Date(y, m - 1, 1);
   const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
   const ev = {}; const add = (d, n, sched) => (ev[d] ||= []).push({ n, sched });
-  for (const n of N) { if (n.postedAt) add(n.postedAt, n, false); if (n.scheduledAt && n.stage !== "posted") add(n.scheduledAt, n, true); }
+  for (const n of N) { if (n.postedAt) add(n.postedAt, n, false); if (n.scheduledAt && n.stage !== "posted") add(n.scheduledAt, n, true); if (isPlanned(n)) add(n.plannedAt, n, true); }
+  for (const k in ev) ev[k].sort((a, b) => (planTime(a.n) || "99").localeCompare(planTime(b.n) || "99"));
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const lead = (first.getDay() + 6) % 7, total = Math.ceil((lead + new Date(y, m, 0).getDate()) / 7) * 7;
   const cells = []; const d = new Date(start);
@@ -2270,11 +2280,11 @@ function pCalendar() {
   const label = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   const evBtn = (e) => `<button class="cev${e.sched ? " sched" : ""}" data-open="${esc(e.n.fileId)}" title="${esc(e.n.title)}">${hasDesign(e.n) ? thumbEl(e.n, "cth") : bdot(e.n.lane)}<span>${esc(e.n.title)}</span>${e.n.url ? `<i class="lnk" title="Has a link to the live post">↗</i>` : ""}</button>`;
   const grid = `<div class="cal">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => `<div class="dow">${x}</div>`).join("")}${cells.map((c) => { const k = iso(c), E = ev[k] || []; return `<div class="dc${c.getMonth() !== m - 1 ? " out" : ""}${k === isoToday() ? " today" : ""}"><span class="dn">${c.getDate()}</span>${E.slice(0, 3).map(evBtn).join("")}${E.length > 3 ? `<span class="cmore">+${E.length - 3} more</span>` : ""}</div>`; }).join("")}</div>
-    <div class="callegend calhint"><span><i></i>Posted</span><span><i class="s"></i>Scheduled</span><span>↗ link to the live post · click any piece for its design and numbers</span></div>`;
+    <div class="callegend calhint"><span><i></i>Posted</span><span><i class="s"></i>Scheduled or planned</span><span>↗ link to the live post · click any piece for its design and numbers</span></div>`;
   const days = Object.keys(ev).filter((k) => k.startsWith(S.month)).sort();
-  const agenda = `<div class="agenda2">${days.length ? days.map((k) => `<section class="lsec"><h3>${fmtDay(k)}${k === isoToday() ? ` <span class="whotag you">Today</span>` : ""}</h3><div class="ilist">${ev[k].map((e) => irow(e.n)).join("")}</div></section>`).join("") : `<div class="caught" style="margin-top:12px">Nothing posted or scheduled this month.</div>`}</div>`;
+  const agenda = `<div class="agenda2">${days.length ? days.map((k) => `<section class="lsec"><h3>${fmtDay(k)}${k === isoToday() ? ` <span class="whotag you">Today</span>` : ""}</h3><div class="ilist">${ev[k].map((e) => irow(e.n)).join("")}</div></section>`).join("") : `<div class="caught" style="margin-top:12px">Nothing posted, scheduled or planned this month.</div>`}</div>`;
   const tools = `<div class="calhead"><button class="b icon" data-act="month" data-k="-1" aria-label="Previous month">${ICON.left}</button><b>${label}</b><button class="b icon" data-act="month" data-k="1" aria-label="Next month">${ICON.right}</button><button class="b sm" data-act="month" data-k="0">Today</button></div>`;
-  return pageHead("Calendar", "What was posted and what's scheduled, from your notes.", tools) + grid + agenda;
+  return pageHead("Calendar", "What was posted, what's scheduled and what's planned, from your notes.", tools) + grid + agenda;
 }
 
 /* ---- Results, System, More ---- */
@@ -2366,33 +2376,33 @@ function pieceSheet(n, fb) {
   if (s === "queued") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Undo: back to ideas</button>`, `<button class="b lg" data-act="mv" data-to="icebox" data-id="${id}">Icebox</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "review") A.push(`<button class="b lg pri" data-act="mv" data-to="ready" data-id="${id}">Approve to post</button>`, `<button class="b lg danger" data-act="mv" data-to="reject" data-id="${id}">Reject</button>`);
   if (s === "making" && (n.status === "record" || (n.status === "edit" && voicePending(n)))) A.push(quick(n, "lg"));
-  if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt) A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo approval</button>`);
+  if (s === "ready" && n.stage === "drafts" && n.status === "approved" && !n.scheduledAt && !n.inMeta) A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo approval</button>`);
   if (s === "shelf" && n.stage === "ideas") A.push(`<button class="b lg" data-act="mv" data-to="ideas" data-id="${id}">Back to ideas</button>`);
   if (s === "shelf" && n.status === "rejected") A.push(`<button class="b lg" data-act="mv" data-to="review" data-id="${id}">Undo: back to my review</button>`);
   const l = n.perf?.latest;
   const post = s === "posted" || n.url ? `<section class="sec"><h3>The post</h3><div class="row2" style="margin-top:0">${n.url ? `<a class="b pri" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">View the live post ${ICON.ext}</a>` : `<span class="hint" style="margin:0">The note has no link to the live post yet.</span>`}<button class="b" data-act="tab" data-k="results">All results</button></div>
     ${l ? `<div class="metrics" style="margin-top:12px">${METRICS.filter(([k]) => l[k] != null).map(([k, , label]) => `<div><b>${fmtNum(l[k])}</b><span>${label}</span></div>`).join("")}</div><p class="hint">Latest reading${l.label ? `: ${esc(l.label)}` : ""}${l.date ? `, ${fmtDate(l.date)}` : ""} · ${n.perf.rows} reading${n.perf.rows === 1 ? "" : "s"} in the note (the full table is under Content).</p>` : `<p class="hint">No readings in the note yet.</p>`}</section>` : "";
   const design = n.stage !== "ideas" ? `<section class="sec"><h3>Design</h3><div id="gal" data-id="${id}">${galleryInner(n)}</div></section>` : "";
-  const fbBox = n.stage !== "posted" ? `<section class="sec" id="fbsec"><h3>Feedback for Jorge</h3>
-      ${n.feedback ? `<div class="fbwait">Waiting for Jorge: ${esc(n.feedback)}</div>` : ""}
-      <textarea id="d-fb" class="fbtext" placeholder="${s === "review" ? "What should change before it's posted? Example: shorter hook; use my photo on the cover." : "Anything Jorge should know about this one."}"></textarea>
+  const fbBox = n.stage !== "posted" ? `<section class="sec" id="fbsec"><h3>Feedback for ${byChat(n.lane) ? "Claude" : "Jorge"}</h3>
+      ${n.feedback ? `<div class="fbwait">Waiting for ${byChat(n.lane) ? "Claude" : "Jorge"}: ${esc(n.feedback)}</div>` : ""}
+      <textarea id="d-fb" class="fbtext" placeholder="${s === "review" ? "What should change before it's posted? Example: shorter hook; use my photo on the cover." : `Anything ${byChat(n.lane) ? "Claude" : "Jorge"} should know about this one.`}"></textarea>
       <div class="row2">${canSend ? `<button class="b pri" data-act="sendback" data-id="${id}">Send back with this feedback</button>` : ""}<button class="b" data-act="savefb" data-id="${id}">Save feedback</button></div>
-      <p class="hint">Saved in the note. Jorge applies it on his next run and keeps it as a lesson.</p></section>` : "";
+      <p class="hint">Saved in the note. ${byChat(n.lane) ? "Claude applies it in the Linguonary chat: tell Claude there when you leave one." : "Jorge applies it on his next run and keeps it as a lesson."}</p></section>` : "";
   const body = n.body.replace(/^\s*#\s+.+\r?\n?/, "");
   const obs = `obsidian://open?vault=${encodeURIComponent(CONFIG.obsidianVault)}&file=${encodeURIComponent(n.path.replace(/\.md$/i, ""))}`;
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
-  const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by Jorge${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
+  const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by ${byChat(n.lane) ? "Claude" : "Jorge"}${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
   const vs = voiceWaiting(n) ? voiceScript(n) : "", vf = voiceFile(n);
   const voiceSec = vs && voiceByJorge(n) ? `<section class="sec mdbody" id="voicesec"><h3>Voice script</h3><p class="hint" style="margin:0 0 8px">Jorge generates this voice with ElevenLabs (voice Nacho) and saves it as <b>${esc(vf.name)}.mp3</b> in <code>${esc(vf.dir)}</code>. Nothing to record.</p>${md(vs)}</section>` : vs ? `<section class="sec mdbody" id="voicesec"><h3>Your voice</h3><p class="hint" style="margin:0 0 8px">Record it on your phone, save the audio as <b>${esc(vf.name)}</b> in <code>${esc(vf.dir)}</code> and tap «I recorded the voice». The reel is built with your voice and subtitles that follow it.</p>${md(vs)}</section>` : "";
   const isVid = ["Reel", "Faceless reel", "Short", "Long video", "Live", "Podcast episode", "Audio"].includes(fmtShort(n));
-  const MV = [["copy", "Jorge: write"], ["visual", "Jorge: design"], ["record", "You: record"], ["edit", "Video editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => (k !== "record" || needsRec(n) || n.status === "record") && (k !== "edit" || isVid || n.status === "edit"));
+  const MV = [["copy", byChat(n.lane) ? "Claude: write" : "Jorge: write"], ["visual", byChat(n.lane) ? "Claude: design" : "Jorge: design"], ["record", "You: record"], ["edit", "Video editing"], ["review", "Your review"], ["parked", "Park"], ["rejected", "Reject"]].filter(([k]) => (k !== "record" || needsRec(n) || n.status === "record") && (k !== "edit" || (isVid && !byChat(n.lane)) || n.status === "edit")); // Linguonary never enters the editing queue
   const moveSec = n.stage === "drafts" && !isSched(n) && n.status !== "approved" ? `<section class="sec" id="movesec"><h3>Move to</h3><div class="mvrow">${MV.map(([k, l]) => `<button class="tg${k === "rejected" ? " tgdanger" : ""}" aria-pressed="${n.status === k}" ${n.status === k ? "disabled" : ""} data-act="setst" data-st="${k}" data-id="${id}">${l}</button>`).join("")}</div><p class="hint" style="margin:8px 0 0">The dark one is where it is now. Tap another to move it by hand. «Your review» needs its design; to approve it, use «Approve to post» in your review. «Reject» keeps it so it isn't repeated.</p></section>` : "";
   const code = laneOf(n.lane)?.code || "", cur = chanList(n), chs = [...new Set([...(LANE_CH[code] || LANE_CH.AI), ...cur])], fk = fmtShort(n);
   const lc0 = laneOf(n.lane)?.code || "AI", alsoAsk = String(n.fm.also_make || "").split(/\s*\+\s*/).map(fmtName).filter(Boolean), alsoMade = stripMd(String(n.fm.also_made || ""));
   const fmtSec = n.stage === "posted" || n.stage === "ideas" ? "" : `<section class="sec" id="fmtsec"><h3>Format and channel</h3>
     <div class="fmtnow"><b>${esc(fk || "No format yet")}</b>${n.format && fk !== n.format ? `<span class="hint" style="margin:0">${esc(n.format)}</span>` : ""}<span>${esc(cur.length ? cur.join(" + ") : (n.ch && CH[n.ch]) || "No channel yet")}</span></div>
-    <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by Jorge${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : "Jorge proposes it on his next run (06:52), with the reason."} Jorge makes the piece in this format.</p>
+    <p class="hint" style="margin:6px 0 10px">${n.format ? (String(n.fm.format_status || "") === "confirmed" ? "You set this." : `Proposed by ${byChat(n.lane) ? "Claude" : "Jorge"}${n.fm.format_why ? `: ${esc(stripMd(String(n.fm.format_why)))}` : "."}`) : byChat(n.lane) ? "Not set yet." : "Jorge proposes it on his next run (06:52), with the reason."} ${byChat(n.lane) ? "Claude" : "Jorge"} makes the piece in this format.</p>
     <div class="flabel">Format</div><select id="d-fmt" class="tsel" style="width:100%" aria-label="Format"><option value="">Format…</option>${FORMATS.map((x) => `<option ${fk === x ? "selected" : ""}>${x}</option>`).join("")}</select>
     <div class="flabel">Channels <span>(one or several)</span></div><div class="mvrow" id="d-chs">${chs.map((x) => `<button class="tg" type="button" aria-pressed="${cur.includes(x)}" data-act="chtog" data-ch="${esc(x)}">${esc(x)}</button>`).join("")}</div>
     <div class="flabel">Also make from the same source <span>(new pieces; this one stays a ${esc((fk || "piece").toLowerCase())})</span></div>
