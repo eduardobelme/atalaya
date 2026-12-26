@@ -3102,7 +3102,7 @@ function closeEditor(quiet) {
 }
 /* ---- saving: a second after the last change; never over a newer file ---- */
 /* what Jorge is doing with the comments, from the note's editor_comments line */
-function edJob(n) { const c = String(n?.fm.editor_comments || ""), at = (/ (\d\d:\d\d)/.exec(c) || [])[1] || "", r = c.split("|").slice(1).join("|").trim(); return /^sent/.test(c) ? `Sent to Jorge ${at}` : /^working/.test(c) ? "Jorge is working on your comments…" : /^done/.test(c) ? `Jorge finished at ${at}: ${r.replace(" de ", " of ")}` : /^partial/.test(c) ? `Jorge did ${r.replace(" de ", " of ")}; the rest goes in his next run` : /^retry/.test(c) ? "Something got in the way; Jorge tries again in 20 minutes" : /^failed/.test(c) ? "Jorge couldn't do it automatically; he takes it in his next run" : ""; }
+function edJob(n) { const c = String(n?.fm.editor_comments || ""), at = (/ (\d\d:\d\d)/.exec(c) || [])[1] || "", r = c.split("|").slice(1).join("|").trim(); return /^sent/.test(c) ? `Sent to Jorge ${at}` : /^working/.test(c) ? "Jorge is working on your comments…" : /^done/.test(c) ? `Jorge finished at ${at}: ${r.replace(" de ", " of ")}` : /^partial/.test(c) ? `Jorge did ${r.replace(" de ", " of ")}; the rest goes in his next run` : /^retry/.test(c) ? "Something got in the way; Jorge tries again on his next check" : /^failed/.test(c) ? "Jorge couldn't do it automatically; he takes it in his next run" : ""; }
 function edTouch() { ED.dirty = true; ED.P.rev = (ED.P.rev || 0) + 1; edKeep(); edStatus(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edSave, 1000); }
 async function edSave(force) {
   const me = ED; if (!me || me.mode !== "edit" || !me.dirty || me.saving) return; me.saving = true; edStatus(); const rev = me.P.rev, text = JSON.stringify(me.P, null, 1);
@@ -3303,7 +3303,7 @@ async function edSend() {
     const at = stamp(); L.forEach((x) => { x.sent = at; delete x.wait; delete x.reopened; }); if (me.mode === "edit") { edTouch(); clearTimeout(me.saveT); } else { me.dirty = true; edKeep(); clearTimeout(me.saveT); }
     for (let i = 0; i < 40 && me.saving; i++) await new Promise((r) => setTimeout(r, 250));
     if (me.dirty) await (me.mode === "edit" ? edSave() : edNotesSave()); if (me.dirty || me.err || me.conflict) { L.forEach((x) => { delete x.sent; }); if (me.mode === "edit" && !me.conflict) edTouch(); else edKeep(); throw new Error(me.err || "the reel wasn't saved yet. Try again"); }
-    const open = edList().filter((x) => x.sent && !x.done).length; await patchNote(S.notes.find((x) => x.fileId === me.id), { editor_comments: `sent ${at.slice(0, 16)} | ${open}` }, "x"); toast(`Sent. Jorge takes it from here: ${L.length} comment${L.length > 1 ? "s" : ""}.`);
+    const open = edList().filter((x) => x.sent && !x.done).length; await patchNote(S.notes.find((x) => x.fileId === me.id), { editor_comments: `sent ${at.slice(0, 16)} | ${open}` }, "x"); toast(`Sent. Jorge takes it from here: ${L.length} comment${L.length > 1 ? "s" : ""}, on his next hourly check.`);
   } catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; } toast(`Not sent: ${e.message}`); } finally { S.busy = false; if (ED === me) { edPanel(); edPins(); edStatus(); } }
 }
 async function edNoteProp(ch, label) { const n = S.notes.find((x) => x.fileId === ED.id); document.querySelector(".ed-dlg")?.remove(); await write(n, ch, label); }
