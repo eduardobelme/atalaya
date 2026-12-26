@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.16 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.17 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -459,6 +459,10 @@ body.is-dragging .dock .dz{pointer-events:auto}
 .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .bh .note{font-size:12.5px;color:var(--muted);line-height:1.4}
 .bh .note b{color:var(--ink);font-weight:600}
+.syncbar{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:12px;box-shadow:var(--sh-card);padding:9px 12px;margin-top:8px;font-size:13px}
+.syncbar .im{flex:1;min-width:0} .syncbar b{display:block} .syncbar .im span{color:var(--muted)} .syncbar .spin,.syncbar .dot{flex:none}
+.syncslot[data-sync="all"]{margin-bottom:12px}
+@media (min-width:761px){.syncslot[data-sync="bar"] .syncbar.load{display:none}}
 .alert{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;box-shadow:var(--sh-card);padding:12px 14px;margin-top:10px}
 .alert .im{flex:1;min-width:0;font-size:14px} .alert b{display:block}
 
@@ -933,7 +937,7 @@ const METRICS = [
 /* ================= state ================= */
 const S = {
   auth: "out", expired: false, authMsg: "", email: ls.get("whs.email") || "",
-  lanes: [], noLaneId: null, notes: [], loadedAt: null, fromCache: false, loading: false, progress: "",
+  lanes: [], noLaneId: null, notes: [], loadedAt: null, fromCache: false, loading: false, progress: "", loadErr: "", failed: [],
   lane: ls.get("whs.lane") || "all", view: "today", open: null, busy: false, undo: null,
   f: { it: "open", who: "", q: "", ch: "", step: "" }, brief: { step: "", fam: "", text: "" }, month: isoToday().slice(0, 7), jcell: null, sort: { key: "postedAt", dir: -1 },
 };
@@ -1285,19 +1289,35 @@ async function showCache() {
   if (idx.sys) applySys(idx.sys, Object.fromEntries([idx.sys.bp, ...Object.values(idx.sys.learn || {})].filter((f) => f && texts.has(f.id)).map((f) => [f.id, texts.get(f.id)])));
   laneCodes(); render();
 }
+/* v5.17 (25 Dec 2026): a note Drive fails to give is tried 3 times, then skipped (its saved copy stays if there is one). Before, one failed note cancelled the whole update */
+const MAX_FAILED = 20; // more than this is not a bad note: Drive or the connection is down, so the update stops
+async function readText(id) {
+  for (let t = 0; ; t++) {
+    try { return await getText(id); }
+    catch (e) { if (e instanceof AuthError || t >= 2) throw e; await new Promise((ok) => setTimeout(ok, 500 * 2 ** t)); }
+  }
+}
 async function loadAll() {
   if (S.loading) return;
-  S.loading = true; S.progress = "Finding your folders…"; renderStatus();
+  S.loading = true; S.loadErr = ""; S.progress = "Finding your folders…"; renderStatus();
   try {
     const d = await discover();
     const files = await listFiles(d.targets);
     const cached = new Map((await idb.getAll()).map((c) => [c.id, c]));
-    const notes = []; let done = 0;
+    const notes = [], failed = []; let done = 0;
     await pool(files, 8, async (f) => {
       const c = cached.get(f.id); let text;
       if (c && ((f.md5Checksum && c.md5 === f.md5Checksum) || (!f.md5Checksum && c.modifiedTime === f.modifiedTime))) text = c.text;
-      else { text = await getText(f.id); idb.put({ id: f.id, md5: f.md5Checksum, modifiedTime: f.modifiedTime, text }); }
-      notes.push(parseNote(f, text)); done++;
+      else {
+        try { text = await readText(f.id); idb.put({ id: f.id, md5: f.md5Checksum, modifiedTime: f.modifiedTime, text }); }
+        catch (e) {
+          if (e instanceof AuthError) throw e;
+          failed.push(f.name.replace(/\.md$/i, "")); console.warn("Atalaya: could not read", f.path, e);
+          if (failed.length > MAX_FAILED) throw e;
+          text = c ? c.text : null;
+        }
+      }
+      if (text !== null) notes.push(parseNote(f, text)); done++;
       if (done % 12 === 0 || done === files.length) { S.progress = `Reading notes ${done} of ${files.length}…`; renderStatus(); }
     });
     const sysFiles = [d.sys.bp, ...Object.values(d.sys.learn)].filter(Boolean), sysText = {};
@@ -1310,11 +1330,12 @@ async function loadAll() {
       });
     } catch (e) { console.warn("Atalaya: could not read the system notes", e); }
     const live = new Set([...files.map((f) => f.id), ...sysFiles.map((f) => f.id)]); for (const id of cached.keys()) if (!live.has(id)) idb.del(id);
-    S.lanes = d.lanes; S.noLaneId = d.noLaneId; S.notes = notes; S.loadedAt = new Date().toISOString(); S.fromCache = false; laneCodes();
+    S.lanes = d.lanes; S.noLaneId = d.noLaneId; S.notes = notes; S.loadedAt = new Date().toISOString(); S.fromCache = false; S.failed = failed; laneCodes();
     applySys(d.sys, sysText);
     idb.setMeta("index", { lanes: d.lanes, noLaneId: d.noLaneId, sys: d.sys, files, at: S.loadedAt });
     if (S.lane !== "all" && !laneOf(S.lane)) S.lane = "all";
-  } finally { S.loading = false; S.progress = ""; }
+  } catch (e) { if (!(e instanceof AuthError)) S.loadErr = e.message || String(e); throw e; }
+  finally { S.loading = false; S.progress = ""; if (S.loadErr) render(); }
   render();
 }
 
@@ -2102,7 +2123,7 @@ const stepTagS = (n) => n.awareness ? `<span class="step s${STEP[n.awareness].n}
 /* ---- page frame ---- */
 function bizBtn() { return `<button class="bizbtn" data-act="bizpick">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>`; }
 function pageHead(title, sub, tools = "", biz = true, stack = false) {
-  return `<header class="topbar${stack ? " stack" : ""}"><div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}</header>`;
+  return `<header class="topbar${stack ? " stack" : ""}"><div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}<div class="syncslot" data-sync="bar">${syncBar()}</div></header>`;
 }
 const head = (title, sub, extra = "") => `<div class="lhead">${sub ? `<p>${sub}</p>` : "<span></span>"}${extra ? `<div class="tools">${extra}</div>` : ""}</div>`;
 const youCount = (N) => N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
@@ -2118,10 +2139,26 @@ function sidebar() {
     <div class="sbbottom">${item("system", "Settings & system")}<div class="sbfoot" id="sync">${syncLine()}</div></div>
   </aside>`;
 }
+/* v5.17: the one place that says how fresh the notes are; the sidebar, the phone's bar, the business list and More all use it */
+function syncState() {
+  const when = S.loadedAt ? ago(S.loadedAt) : "";
+  if (S.auth !== "in") return { st: "bad", t: "Signed out", d: "" };
+  if (S.loading) return { st: "load", t: S.progress || "Reading Drive…", d: S.loadedAt && S.fromCache ? `Until it finishes you see the saved copy from ${when}. New notes and businesses may be missing.` : "" };
+  if (S.expired) return { st: "bad", t: "Signed out", d: when ? `You see the copy from ${when}.` : "", act: "signin", b: "Sign in" };
+  if (S.loadErr) return { st: "bad", t: "Couldn't update", d: `${S.loadErr.replace(/[.\s]+$/, "")}.${when ? ` You see the copy from ${when}.` : ""}`, act: "refresh", b: "Try again" };
+  if (!S.loadedAt) return { st: "warn", t: "Not read yet", d: "" };
+  if (S.fromCache) return { st: "warn", t: `Saved copy · ${when}`, d: "New notes and businesses may be missing.", act: "refresh", b: "Update" };
+  if (S.failed.length) return { st: "warn", t: `${S.failed.length} note${S.failed.length > 1 ? "s" : ""} couldn't be read`, d: `Everything else is up to date · ${when}. ${S.failed.slice(0, 2).join(" · ")}${S.failed.length > 2 ? ` and ${S.failed.length - 2} more` : ""}`, act: "refresh", b: "Try again" };
+  return { st: "ok", t: `Up to date · ${when}`, d: "" };
+}
+function syncBar(always = false) { // empty when all is well; on a computer only problems show, the sidebar covers the rest
+  const x = syncState(); if (x.st === "ok" && !always) return "";
+  return `<div class="syncbar ${x.st}"><span class="${x.st === "load" ? "spin" : `dot ${x.st}`}"></span><div class="im"><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ""}</div>${x.act ? `<button class="b sm" data-act="${x.act}">${x.b}</button>` : ""}</div>`;
+}
 function syncLine() {
-  if (S.loading) return `<span class="spin"></span><span class="trunc">${esc(S.progress || "Reading Drive…")}</span>`;
-  const ok = S.auth === "in" && !S.expired;
-  return `<span class="dot ${ok ? (S.fromCache ? "warn" : "ok") : "bad"}"></span><span class="trunc">${ok ? (S.loadedAt ? `Up to date · ${ago(S.loadedAt)}` : "Connecting…") : "Signed out"}</span><button class="b icon sm" data-act="refresh" title="Read Drive again" aria-label="Read Drive again">${ICON.refresh}</button>`;
+  const x = syncState();
+  if (x.st === "load") return `<span class="spin"></span><span class="trunc">${esc(x.t)}</span>`;
+  return `<span class="dot ${x.st}"></span><span class="trunc">${esc(x.t)}</span><button class="b icon sm" data-act="refresh" title="Read Drive again" aria-label="Read Drive again">${ICON.refresh}</button>`;
 }
 function tabbar() {
   const you = youCount(scope());
@@ -2159,7 +2196,6 @@ function bizHealth(key) {
     <div class="note">${note}</div></button>`;
 }
 function connAlert() {
-  if (S.expired) return `<div class="alert"><span class="dot bad"></span><div class="im"><b>Your Google session ended</b>What you see is from ${S.loadedAt ? ago(S.loadedAt) : "earlier"}. Changes need a new sign-in.</div><button class="b pri sm" data-act="signin">Sign in</button></div>`;
   if (S.sys?.playbook && S.sys.playbook !== "blueprint") return `<div class="alert"><span class="dot warn"></span><div class="im"><b>The Blueprint wasn't read</b>The Playbook is showing the copy inside the page.</div><button class="b sm" data-act="refresh">Try again</button></div>`;
   return "";
 }
@@ -2318,7 +2354,7 @@ function pMore() {
   return pageHead("More", "", "", false) + `
     <section class="grp" style="margin-top:6px"><div class="ilist">${r("tab", "journey", "Journey", ICON.journey, "The matrix: awareness steps × channels")}${RESULTS.map(([k, l]) => r("subgo", `results|${k}`, `Results · ${l}`, ICON.results)).join("")}</div></section>
     <section class="grp"><h2>Settings & system</h2><div class="ilist">${SYSTEM.map(([k, l]) => r("subgo", `system|${k}`, l, ICON.system)).join("")}</div></section>
-    <section class="grp"><h2>This device</h2><div class="ilist"><div class="irow"><span class="lead"><span class="dot ${S.auth === "in" && !S.expired ? "ok" : "bad"}"></span></span><div class="im"><div class="tt">${S.loadedAt ? `Up to date · ${ago(S.loadedAt)}` : "Not read yet"}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="refresh">Refresh</button></div></div></section>`;
+    <section class="grp"><h2>This device</h2><div class="ilist"><div class="irow"><span class="lead"><span class="dot ${syncState().st}"></span></span><div class="im"><div class="tt">${esc(syncState().t)}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="refresh">Refresh</button></div></div></section>`;
 }
 const PAGES = { foryou: pForYou, pipeline: pPipeline, journey: pJourney, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
 
@@ -2364,6 +2400,7 @@ function layoutSticky() { // titles that stay put: board columns scroll inside; 
 }
 function renderStatus() {
   const el = document.getElementById("sync"); if (el) el.innerHTML = syncLine();
+  document.querySelectorAll("[data-sync]").forEach((x) => { x.innerHTML = syncBar(x.dataset.sync === "all"); }); layoutSticky();
   const lm = document.getElementById("loadmsg"); if (lm) lm.innerHTML = `<div><span class="spin"></span><p>${esc(S.progress || "Reading your notes in Drive…")}</p></div>`;
   if (!el && !lm && S.auth === "in") render();
 }
@@ -2458,7 +2495,7 @@ function newSheet(p) {
   </form>`;
 }
 function bizSheet() {
-  return `<div class="ilist bizlist">${["all", ...bizKeys()].map((k) => `<div class="irow click" data-act="biz" data-k="${esc(k)}" role="button" tabindex="0"><span class="lead">${bdot(k)}</span><div class="im"><div class="tt">${esc(bname(k))}</div><div class="mm">${bcount(k)} notes</div></div>${S.lane === k ? `<span style="color:var(--accent)">${ICON.check}</span>` : ""}</div>`).join("")}</div>`;
+  return `<div class="syncslot" data-sync="all">${syncBar(true)}</div><div class="ilist bizlist">${["all", ...bizKeys()].map((k) => `<div class="irow click" data-act="biz" data-k="${esc(k)}" role="button" tabindex="0"><span class="lead">${bdot(k)}</span><div class="im"><div class="tt">${esc(bname(k))}</div><div class="mm">${bcount(k)} notes</div></div>${S.lane === k ? `<span style="color:var(--accent)">${ICON.check}</span>` : ""}</div>`).join("")}</div>`;
 }
 function renderSheet() {
   const root = document.getElementById("drawer-root");
