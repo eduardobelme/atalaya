@@ -881,6 +881,11 @@ html.lockpage,html.lockpage body{overflow:hidden;overscroll-behavior:none}
 .ed-scr{position:absolute;transform-origin:0 0;border-radius:26px;overflow:hidden;box-shadow:0 0 0 2px var(--el)}
 .ed-scr video{display:block;width:1080px;height:1920px;object-fit:contain;background:#000}
 .ed-box{position:absolute;border:2px solid var(--ea);border-radius:4px;pointer-events:none}.ed-box.un{border-style:dashed}
+.ed-pins{position:absolute;inset:0;pointer-events:none;z-index:3}.ed .ed-pin{position:absolute;width:30px;min-height:30px;height:30px;padding:0;margin:-30px 0 0 -2px;border-radius:15px 15px 15px 2px;background:var(--hot);color:#1b1600;font-weight:700;box-shadow:0 0 0 2px #000,0 4px 14px rgba(0,0,0,.5);pointer-events:auto}.ed .ed-pin:hover{background:#ffe14d}.ed .ed-pin.new{background:var(--ea);color:#00140e;pointer-events:none}.ed-area{position:absolute;border:2px solid var(--hot);border-radius:6px;background:rgba(255,214,10,.12);box-shadow:0 0 0 1px #000}
+.ed-stage.pinning{cursor:crosshair}.ed-stage.pinning .ed-pin{pointer-events:none}.ed-tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--e1);border:1px solid var(--el);border-radius:12px;padding:6px 6px 6px 14px;z-index:6;width:max-content;max-width:calc(100% - 16px);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ed-cmp{position:absolute;width:304px;box-sizing:border-box;background:var(--e1);border:1px solid var(--el);border-radius:12px;padding:12px;z-index:7;box-shadow:0 12px 32px rgba(0,0,0,.6);user-select:text;-webkit-user-select:text;touch-action:auto}.ed-cmp label{display:block;font-size:12.5px;color:var(--em);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-safe{position:absolute;border:1.5px dashed rgba(255,214,10,.8);pointer-events:none;box-sizing:border-box;z-index:2}.ed-gl{position:absolute;background:#ff5ad1;z-index:4;pointer-events:none}.ed-gl.v{top:0;bottom:0;width:1px}.ed-gl.h{left:0;right:0;height:1px}.ed-no{display:inline-grid;place-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--hot);color:#1b1600;font-size:11.5px;margin-right:2px}
+.ed [hidden]{display:none!important}
 .ed-tr{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;flex-wrap:wrap}.ed-tc{font-variant-numeric:tabular-nums;font-size:13px;color:var(--em);min-width:104px;text-align:center}
 .ed-p{border-left:1px solid var(--el);background:var(--e1);display:flex;flex-direction:column;min-height:0}
 .ed-tabs{display:flex;gap:4px;padding:8px}.ed-tabs button{flex:1}
@@ -904,10 +909,11 @@ html.lockpage,html.lockpage body{overflow:hidden;overscroll-behavior:none}
 .ed-dlg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-content:center;z-index:20;padding:16px}.ed-dlg>div{background:var(--e1);border:1px solid var(--el);border-radius:14px;padding:18px;max-width:420px}.ed-dlg h3{margin:0 0 6px;font-size:17px}.ed-dlg p{color:var(--em);margin:0 0 12px}
 .ed-mt{display:none}
 @media (max-width:900px){
+ .ed-cmp{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 60px);width:auto}
  .ed{grid-template-rows:auto minmax(0,1fr)}.ed-m{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,40%) auto minmax(0,1fr)}
  .ed-tr{padding:4px 6px;gap:4px}.ed-mt{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--el);background:var(--e1)}.ed-mt button{flex:1;padding:0 6px}
  .ed-m .ed-p{border:0;grid-row:3}.ed .ed-t{height:auto;border:0;grid-row:3}.ed-tabs{display:none}.ed:not([data-pane="time"]) .ed-t{display:none}.ed[data-pane="time"] .ed-p{display:none}
- .ed input[type=text],.ed input[type=number],.ed textarea,.ed select{font-size:16px}.ed-h .wide{display:none}.ed-c{height:30px;line-height:30px}.ed-f{grid-template-columns:72px minmax(0,1fr) 72px}
+ .ed input[type=text],.ed input[type=number],.ed textarea,.ed select{font-size:16px}.ed .wide{display:none}.ed-tc{min-width:0}.ed-c{height:30px;line-height:30px}.ed-f{grid-template-columns:72px minmax(0,1fr) 72px}
 }
 .edth{width:40px!important;height:64px!important;flex:none}
 </style>
@@ -962,7 +968,7 @@ const ReelPlayer = (() => {
 .rp-world,.rp-screen,.rp-top{position:absolute;left:0;top:0;width:10px;height:10px}.c{position:absolute;width:max-content;transform-origin:0 0}
 .rp-img{position:absolute;overflow:hidden;border-radius:18px;border:3px solid #2E2E35;box-shadow:0 30px 90px rgba(0,0,0,.7);background:#fff}
 .rp-img.bare{border:0;background:none;box-shadow:none}.rp-img img,.rp-img video{position:absolute;display:block;max-width:none}
-.rp-mk{position:absolute;background:rgba(255,45,61,.30);border-bottom:5px solid #FF2D3D;border-radius:4px;transform-origin:0 50%;mix-blend-mode:multiply}
+.rp-mk{position:absolute;box-sizing:border-box;background:rgba(255,45,61,.30);border-bottom:5px solid #FF2D3D;border-radius:4px;transform-origin:0 50%;mix-blend-mode:multiply}
 .rp-lab{position:absolute;left:0;top:-50px;white-space:nowrap;font:500 24px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#C3C8CF}
 .rp-title{position:absolute;font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;color:#F2EEE6;text-shadow:0 6px 30px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.8)}
 .rp-title span{display:inline-block;margin-right:.18em}.rp-title .a{color:#FF2D3D;font-style:italic}`;
@@ -1000,7 +1006,7 @@ const ReelPlayer = (() => {
         const box = el.lastElementChild, m = document.createElement(isVideo(A.file) ? "video" : "img");
         if (m.tagName === "VIDEO") { m.muted = true; m.playsInline = true; m.preload = "auto"; n.video = m; }
         m.style.cssText = `width:${w - 2 * pad}px;height:${h}px;left:${pad}px;top:${pad}px`; m.src = url(c.asset) || ""; box.appendChild(m);
-        n.marks = (c.marks || []).map((q) => { const d = document.createElement("div"); d.className = "rp-mk"; d.style.cssText = `left:${pad + q.x * sc - 3}px;top:${pad + q.y * sc + 2}px;width:${q.w * sc + 6}px;height:${q.h * sc - 2}px`; box.appendChild(d); return { d, q }; });
+        n.marks = (c.marks || []).map((q) => { const d = document.createElement("div"); d.className = "rp-mk"; d.style.cssText = `left:${pad + q.x * sc - 3}px;top:${pad + q.y * sc + 2}px;width:${q.w * sc + 6}px;height:${q.h * sc - 3}px`; box.appendChild(d); return { d, q }; });
       }
       (c.space === "top" || c.k === "title" ? top : c.space === "screen" ? screen : world).appendChild(el); N.set(c.id, n);
     }
@@ -1057,6 +1063,7 @@ const CONFIG = {
 };
 /* the versions, newest first: the first one is this page. "Version" (More, or the bottom of the sidebar) shows them; a new version adds its line here */
 const VERSIONS = [
+  ["6.1", "26 Dec 2026", "Pin a comment on the exact spot of a video, or draw a box around it, in any reel. Send to Jorge once: he changes only that and makes the new video, and a reel you approved keeps its date. In the editor: safe area, centre guides, arrow keys and Fit."],
   ["6.0", "26 Dec 2026", "The Editor: open a reel piece by piece, change or replace any element on a timeline, and leave comments on the exact second. Every other video can be watched and commented the same way."],
   ["5.18", "25 Dec 2026", "More and Settings & system rebuilt: one page per item, one icon each, the way back always visible. This Version page. Overview and Agents rewritten to match how the system works today."],
   ["5.17", "25 Dec 2026", "The page says when you are looking at a saved copy and shows its progress. One note that fails no longer stops the update."],
@@ -3018,7 +3025,7 @@ let ED = null;
 const GROUPS = [["title", "Titles", "#8f7bff", "#100a33"], ["obj", "Screens", "#39c06f", "#03210f"], ["img", "Images", "#f2a33a", "#2b1700"], ["cam", "Camera", "#c0c7cf", "#14181c"], ["voice", "Voice", "#5aa7ff", "#03193a"], ["sfx", "Effects", "#36c6c0", "#00211f"]];
 const grp = (c) => c.k === "audio" ? c.g : c.k;
 const eR = (v) => Math.round(v * 1000) / 1000;
-const tcode = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}.${Math.floor((t % 1) * 10)}`;
+const tcode = (t) => { const d = Math.floor(t * 10 + 1e-4); return `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, "0")}.${d % 10}`; };
 const edQ = (s) => document.querySelector(`#ed-root ${s}`);
 const edClip = (id = ED?.sel) => ED?.P?.clips.find((c) => c.id === id) || null;
 async function fileBlob(id, type) { const b = await (await api(`/drive/v3/files/${encodeURIComponent(id)}?alt=media`)).blob(); return type ? new Blob([b], { type }) : b; }
@@ -3032,7 +3039,7 @@ const mediaType = (n) => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jp
 async function openEditor(n) {
   if (ED) closeEditor(true);
   S.sheet = null; renderSheet();
-  ED = { id: n.fileId, key: n.id || n.fileId, mode: canEdit(n) ? "edit" : "watch", st: "load", msg: "Opening the reel…", t: 0, z: isPhone() ? 46 : 60, sel: "", tab: "edit", pane: "time", hist: [], fut: [], url: {}, buf: {}, dirty: false, notes: [] };
+  ED = { id: n.fileId, key: n.id || n.fileId, mode: canEdit(n) ? "edit" : "watch", st: "load", msg: "Opening the reel…", t: 0, z: isPhone() ? 46 : 60, sel: "", gone: new Set(), tab: "edit", pane: "time", hist: [], fut: [], url: {}, buf: {}, dirty: false, notes: [] };
   document.body.style.overflow = "hidden"; history.replaceState(history.state, "", `#edit/${encodeURIComponent(ED.key)}`); edShell();
   const me = ED;
   try {
@@ -3067,19 +3074,35 @@ async function edLoadVideo(me, n) {
   const mp4 = (await children(folder)).filter((k) => /\.(mp4|mov|m4v)$/i.test(k.name)), named = (/FINAL:\s*(.+?\.(?:mp4|mov|m4v))/i.exec(String(n.fm.assets_path || "")) || [])[1];
   const f = mp4.find((k) => k.name === named) || mp4.sort((a, b) => b.modifiedTime.localeCompare(a.modifiedTime))[0]; if (!f) throw new Error("There's no video in this piece's folder yet.");
   me.msg = "Loading the video…"; const w = edQ(".ed-wait p"); if (w) w.textContent = me.msg;
-  me.vname = f.name; me.vurl = URL.createObjectURL(await fileBlob(f.id, mediaType(f.name))); me.notes = edDraft(me.key)?.notes || [];
+  me.vname = f.name; me.vid = f; me.folder = folder; me.vurl = URL.createObjectURL(await fileBlob(f.id, mediaType(f.name))); await edNotesRead(me);
+  const d = edDraft(me.key); if (d?.notes?.length) { me.notes = edJoin(me.notes, d.notes, new Set()); me.dirty = true; edNotesSave(); }
+}
+/* comments of a video without an editable project live next to it, in comentarios.json, so every device and Jorge see the same ones */
+async function edNotesRead(me) { const f = (await list(`name = 'comentarios.json' and '${q(me.folder)}' in parents and trashed = false`))[0]; if (!f || f.name !== "comentarios.json") return; if (me.nf && f.md5Checksum === me.nf.md5Checksum) return false; const P = JSON.parse(await getText(f.id)); me.nf = f; me.nrev = P.rev || 0; me.notes = me.dirty ? edJoin(P.notes || [], me.notes, me.gone) : P.notes || []; return true; }
+/* two versions of the list: Jorge's answers win, my text wins, what I deleted stays deleted */
+function edJoin(theirs, mine, gone) { const M = new Map(mine.map((x) => [x.id, x])), out = theirs.filter((x) => !gone?.has(x.id)).map((x) => { const m = M.get(x.id); M.delete(x.id); return m ? { ...m, ...(x.reply ? { reply: x.reply, done: m.reopened ? m.done : x.done, wait: x.wait, doneAt: x.doneAt } : {}) } : x; }); return [...out, ...M.values()]; }
+async function edNotesSave() {
+  const me = ED; if (!me || me.mode !== "watch" || me.saving) return; me.saving = true; edStatus(); const text0 = JSON.stringify(me.notes);
+  try {
+    await edNotesRead(me); const body = JSON.stringify({ format: "atalaya-comentarios/1", video: me.vname, rev: (me.nrev || 0) + 1, notes: me.notes }, null, 1), blob = new Blob([body], { type: "application/json" });
+    me.nf = me.nf ? { ...me.nf, ...await (await api(`/upload/drive/v3/files/${encodeURIComponent(me.nf.id)}?uploadType=media&fields=${FIELDS}`, { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body })).json() } : await createFile(me.folder, "comentarios.json", blob);
+    me.nrev = (me.nrev || 0) + 1; me.err = ""; if (text0 === JSON.stringify(me.notes)) { me.dirty = false; ls.del(`atalaya.edit.${me.key}`); }
+  } catch (e) { me.err = e.message; me.auth = e instanceof AuthError; if (me.auth) S.expired = true; }
+  finally { me.saving = false; if (ED === me) { edStatus(); edPins(); if (me.dirty && !me.err) { clearTimeout(me.saveT); me.saveT = setTimeout(edNotesSave, 500); } } }
 }
 const edDraft = (k) => { try { return JSON.parse(ls.get(`atalaya.edit.${k}`) || "null"); } catch { return null; } };
 const edKeep = () => { if (!ED) return; ls.set(`atalaya.edit.${ED.key}`, JSON.stringify(ED.mode === "edit" ? { P: ED.P, md5: ED.file.md5Checksum, at: Date.now() } : { notes: ED.notes })); };
 let edCtx = null; const edAC = () => edCtx ||= new (window.AudioContext || window.webkitAudioContext)();
 
 function closeEditor(quiet) {
-  if (!ED) return; const me = ED; if (me.dirty) { edKeep(); edSave(); }
+  if (!ED) return; const me = ED; if (me.dirty) { edKeep(); me.mode === "watch" ? edNotesSave() : edSave(); }
   edPause(); clearInterval(me.poll); clearTimeout(me.saveT); cancelAnimationFrame(me.raf); me.ro?.disconnect(); Object.values(me.url).forEach((u) => URL.revokeObjectURL(u)); if (me.vurl) URL.revokeObjectURL(me.vurl);
   ED = null; document.getElementById("ed-root").innerHTML = ""; document.body.style.overflow = "";
   if (!quiet) { history.replaceState(history.state, "", `#${S.tab}`); render(); }
 }
 /* ---- saving: a second after the last change; never over a newer file ---- */
+/* what Jorge is doing with the comments, from the note's editor_comments line */
+function edJob(n) { const c = String(n?.fm.editor_comments || ""), at = (/ (\d\d:\d\d)/.exec(c) || [])[1] || "", r = c.split("|").slice(1).join("|").trim(); return /^sent/.test(c) ? `Sent to Jorge ${at}` : /^working/.test(c) ? "Jorge is working on your comments…" : /^done/.test(c) ? `Jorge finished at ${at}: ${r.replace(" de ", " of ")}` : /^partial/.test(c) ? `Jorge did ${r.replace(" de ", " of ")}; the rest goes in his next run` : /^retry/.test(c) ? "Something got in the way; Jorge tries again in 20 minutes" : /^failed/.test(c) ? "Jorge couldn't do it automatically; he takes it in his next run" : ""; }
 function edTouch() { ED.dirty = true; ED.P.rev = (ED.P.rev || 0) + 1; edKeep(); edStatus(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edSave, 1000); }
 async function edSave(force) {
   const me = ED; if (!me || me.mode !== "edit" || !me.dirty || me.saving) return; me.saving = true; edStatus(); const rev = me.P.rev, text = JSON.stringify(me.P, null, 1);
@@ -3095,9 +3118,18 @@ const edKeep0 = (me) => ls.set(`atalaya.edit.${me.key}`, JSON.stringify({ P: me.
 /* what Jorge changes while the editor is open shows up here on its own */
 async function edPoll() {
   const me = ED; if (!me || document.visibilityState !== "visible" || me.saving || me.conflict || me.auth || me.drag || me.pollBusy) return;
-  if (me.dirty) { if (me.err) edSave(); return; } if (me.mode !== "edit") return;
+  if (me.dirty) { if (me.err) me.mode === "watch" ? edNotesSave() : edSave(); return; }
   me.pollBusy = true;
   try {
+    const n0 = S.notes.find((x) => x.fileId === me.id), nm = await (await api(`/drive/v3/files/${encodeURIComponent(me.id)}?fields=${FIELDS}`)).json();
+    if (ED !== me) return;
+    if (n0 && !S.busy && nm.md5Checksum && nm.md5Checksum !== n0.file.md5Checksum) { const tx = await getText(me.id), file = { ...n0.file, modifiedTime: nm.modifiedTime, md5Checksum: nm.md5Checksum }; idb.put({ id: file.id, md5: file.md5Checksum, modifiedTime: file.modifiedTime, text: tx }); const n1 = parseNote(file, tx), a = String(n0.fm.editor_comments || ""), b = String(n1.fm.editor_comments || ""); replaceNote(n1); if (a !== b && /^(done|partial|retry|failed)/.test(b)) toast(edJob(n1)); edStatus(); }
+    if (me.mode === "watch") {
+      const got = me.nf || /^(working|done|partial)/.test(String(S.notes.find((x) => x.fileId === me.id)?.fm.editor_comments || "")) ? await edNotesRead(me) : false; if (ED !== me) return; if (got && !me.draft) { edPanel(); edPins(); }
+      const n1 = S.notes.find((x) => x.fileId === me.id), nn = (/FINAL:\s*(.+?\.(?:mp4|mov|m4v))/i.exec(String(n1.fm.assets_path || "")) || [])[1];
+      if (nn && (nn !== me.vname || me.lastFm !== n1.fm.edited) && me.lastFm !== undefined) { const f = (await children(me.folder)).find((k) => k.name === nn); if (f && ED === me && f.md5Checksum !== me.vid.md5Checksum) { const u = URL.createObjectURL(await fileBlob(f.id, mediaType(f.name))); if (ED !== me) return; const v = edQ("video"), t = me.t; v.pause(); URL.revokeObjectURL(me.vurl); me.vurl = u; me.vid = f; me.vname = f.name; v.src = u; v.addEventListener("loadedmetadata", () => edSeek(Math.min(t, v.duration - .05)), { once: true }); toast("Jorge's new version is here."); me.lastFm = n1.fm.edited; } } else me.lastFm = n1.fm.edited;
+      return;
+    }
     const now = await (await api(`/drive/v3/files/${encodeURIComponent(me.file.id)}?fields=${FIELDS}`)).json();
     if (ED !== me || me.dirty || me.saving || me.drag || now.md5Checksum === me.file.md5Checksum) return;
     if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "") && document.activeElement.value) { me.wants = true; return edStatus(); }
@@ -3109,43 +3141,44 @@ function edConflict() { edDialog("This reel changed somewhere else", "Jorge or a
 function edDialog(h, p, B) { document.querySelector(".ed-dlg")?.remove(); edQ(".ed").insertAdjacentHTML("beforeend", `<div class="ed-dlg" role="dialog" aria-modal="true" aria-label="${esc(h)}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="ed-row">${B.map(([l, a, c]) => `<button data-ed="${a}" class="${c}">${esc(l)}</button>`).join("")}</div></div></div>`); edQ(".ed-dlg button.pri, .ed-dlg button")?.focus(); }
 function edStatus() {
   const el = edQ(".ed-st"); if (!el) return; const me = ED; let t = "", c = "";
-  if (me.mode === "watch") t = `${me.vname || ""} · watch and comment`;
-  else if (me.auth) { t = "Your Google session ended. Your changes are kept on this device."; c = "bad"; } else if (me.err) { t = `Not saved yet: ${me.err} Trying again.`; c = "bad"; }
-  else if (me.wants) t = "Jorge has a newer version: it loads when you leave the text box."; else if (me.saving || me.dirty) t = "Saving…"; else { t = "Saved in Drive"; c = "ok"; }
+  const job = edJob(S.notes.find((x) => x.fileId === me.id));
+  if (me.auth) { t = "Your Google session ended. Your changes are kept on this device."; c = "bad"; } else if (me.err) { t = `Not saved yet: ${me.err} Trying again.`; c = "bad"; }
+  else if (me.wants) t = "Jorge has a newer version: it loads when you leave the text box."; else if (me.saving || me.dirty) t = "Saving…"; else { t = job || (me.mode === "watch" ? me.vname : "Saved in Drive"); c = "ok"; }
+  const sb = edQ("[data-ed=send]:not(.ed-dlg *)"), nw = edList().filter((x) => !x.done && !x.sent).length; if (sb) { sb.hidden = me.mode === "edit" && !nw; sb.disabled = !nw; sb.textContent = `Send to Jorge${nw ? ` (${nw})` : ""}`; const fb = edQ("[data-ed=finish]"); if (fb) fb.hidden = nw > 0 && matchMedia("(max-width:900px)").matches; }
   el.textContent = t; el.className = `ed-st ${c}`; const s = edQ("[data-ed=signin]"); if (s) s.hidden = !me.auth;
 }
 
 /* ---- screen ---- */
-const EI = { play: SVG('<path d="M7 4.500v15l12-7.500z"/>'), pause: SVG('<path d="M8 5v14M16 5v14"/>'), undo: SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: SVG('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'), note: SVG('<path d="M4 5h16v11H9l-5 4z"/>') };
+const EI = { play: SVG('<path d="M7 4.500v15l12-7.500z"/>'), pause: SVG('<path d="M8 5v14M16 5v14"/>'), undo: SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: SVG('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'), pin: SVG('<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>'), safe: SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.500" y="7" width="9" height="9" stroke-dasharray="2.500 2.500"/>'), note: SVG('<path d="M4 5h16v11H9l-5 4z"/>') };
 function edShell() {
   const root = document.getElementById("ed-root"), n = S.notes.find((x) => x.fileId === ED.id), E = ED.mode === "edit";
   if (ED.st !== "ok") { root.innerHTML = `<div class="ed"><div class="ed-h"><button data-ed="close">${ICON.left}Close</button><div class="nm"><b>${esc(n?.title || "")}</b></div></div><div style="position:relative"><div class="ed-wait">${ED.st === "load" ? `<span class="spin" style="margin:auto"></span>` : ""}<p role="status">${esc(ED.msg)}</p>${ED.auth ? `<button class="pri" data-ed="signin">Sign in again</button>` : ED.st === "err" ? `<button data-ed="retry">Try again</button>` : ""}</div></div></div>`; return; }
   root.innerHTML = `<div class="ed" data-pane="${E ? "time" : "notes"}" role="dialog" aria-modal="true" aria-label="Reel editor">
   <div class="ed-h"><button data-ed="close" aria-label="Close the editor">${ICON.left}<span class="wide">Close</span></button><div class="nm"><b>${esc(n.title)}</b><span class="ed-st" role="status"></span></div><button class="pri" data-ed="signin" hidden>Sign in</button>
-    ${E ? `<button class="ic" data-ed="undo" aria-label="Undo">${EI.undo}</button><button class="ic wide" data-ed="redo" aria-label="Redo">${EI.redo}</button>` : ""}<button class="pri" data-ed="finish">${E ? "Finish" : "Send notes"}</button></div>
-  <div class="ed-m"><div class="ed-v"><div class="ed-stage"><div class="ed-scr">${E ? `<div class="ed-host" style="width:1080px;height:1920px"></div>` : `<video playsinline preload="auto" src="${ED.vurl}"></video>`}</div><div class="ed-box" hidden></div></div>
-    <div class="ed-tr"><button class="ic" data-ed="back" aria-label="Back one second">−1</button><button class="ic pri" data-ed="play" aria-label="Play">${EI.play}</button><button class="ic" data-ed="fwd" aria-label="Forward one second">+1</button><span class="ed-tc"></span><button data-ed="note">${EI.note}Comment here</button>${E ? "" : `<input type="range" class="ed-seek" min="0" max="1000" value="0" aria-label="Position in the video">`}</div></div>
+    ${E ? `<button class="ic" data-ed="undo" aria-label="Undo">${EI.undo}</button><button class="ic wide" data-ed="redo" aria-label="Redo">${EI.redo}</button>` : ""}<button class="pri" data-ed="send"></button>${E ? `<button data-ed="finish">Video</button>` : ""}</div>
+  <div class="ed-m"><div class="ed-v"><div class="ed-stage"><div class="ed-scr">${E ? `<div class="ed-host" style="width:1080px;height:1920px"></div>` : `<video playsinline preload="auto" src="${ED.vurl}"></video>`}</div><div class="ed-box" hidden></div><i class="ed-gl v" hidden></i><i class="ed-gl h" hidden></i><div class="ed-safe" hidden></div><div class="ed-pins"></div><div class="ed-tip" hidden><span>Tap the exact spot, or drag a box around it</span><button data-ed="nopin">Cancel</button></div></div>
+    <div class="ed-tr"><button class="ic" data-ed="back" aria-label="Back one second">−1</button><button class="ic pri" data-ed="play" aria-label="Play">${EI.play}</button><button class="ic" data-ed="fwd" aria-label="Forward one second">+1</button><span class="ed-tc"></span><button data-ed="note">${EI.pin}Pin<span class="wide" style="margin-left:-2px">a comment</span></button><button class="ic" data-ed="safe" aria-pressed="false" aria-label="Show the safe area" title="Safe area: 60 px from each edge">${EI.safe}</button>${E ? "" : `<input type="range" class="ed-seek" min="0" max="1000" value="0" aria-label="Position in the video">`}</div></div>
     <div class="ed-mt">${E ? `<button data-ed="pane" data-k="time">Timeline</button><button data-ed="pane" data-k="edit">Edit</button>` : ""}<button data-ed="pane" data-k="notes">Comments</button></div>
     <div class="ed-p">${E ? `<div class="ed-tabs"><button data-ed="tab" data-k="edit">Edit</button><button data-ed="tab" data-k="notes">Comments</button></div>` : ""}<div class="ed-pb"></div></div>
     ${E ? "" : ""}</div>
-  ${E ? `<div class="ed-t"><div class="ed-tt"><button data-ed="split">Split</button><button data-ed="dup">Duplicate</button><button data-ed="hide">Hide</button><button data-ed="cut" title="Removes this stretch of the whole reel and closes the gap">Cut from reel</button><span class="sp"></span><input type="range" class="ed-z" min="14" max="260" value="${ED.z}" aria-label="Timeline zoom"></div><div class="ed-ts" tabindex="0" aria-label="Timeline"><div class="ed-in"></div></div></div>` : ""}</div>`;
+  ${E ? `<div class="ed-t"><div class="ed-tt"><button data-ed="split">Split</button><button data-ed="dup">Duplicate</button><button data-ed="hide">Hide</button><button data-ed="cut" title="Removes this stretch of the whole reel and closes the gap">Cut from reel</button><span class="sp"></span><button data-ed="fit">Fit</button><input type="range" class="ed-z" min="14" max="260" value="${ED.z}" aria-label="Timeline zoom"></div><div class="ed-ts" tabindex="0" aria-label="Timeline"><div class="ed-in"></div></div></div>` : ""}</div>`;
   if (E && matchMedia("(max-width:900px)").matches) edQ(".ed-m").appendChild(edQ(".ed-t"));
 }
 function edMount() {
   const me = ED; edFit();
   if (me.mode === "edit") { me.R = ReelPlayer.create(edQ(".ed-host"), me.P, (k) => me.url[k]); me.R.root.querySelectorAll("img,video").forEach((x) => x.addEventListener(x.tagName === "IMG" ? "load" : "loadeddata", () => { if (ED === me && !me.play) edSeek(me.t); }, { once: true })); if (!edClip()) me.sel = ""; edTime(); edSeek(Math.min(me.t, me.P.dur)); if (me.miss.length) toast(`Missing in Drive: ${me.miss.join(", ")}`);
     if (me.lost) { const d = me.lost; me.lost = null; me.found = d; edDialog("You have changes that weren't saved", "This device kept edits from your last visit, and the reel changed in Drive since then.", [["Discard them", "eddrop", ""], ["Bring mine back", "edmine", "pri"]]); } else if (me.dirty) edSave(); }
-  else { const v = edQ("video"); v.addEventListener("loadedmetadata", () => { me.dur = v.duration; edTc(); }); v.addEventListener("timeupdate", () => { if (ED !== me) return; me.t = v.currentTime; edTc(); }); ["play", "pause"].forEach((x) => v.addEventListener(x, () => edPlayBtn(!v.paused))); }
+  else { const v = edQ("video"); v.addEventListener("loadedmetadata", () => { me.dur = v.duration; edTc(); }); v.addEventListener("timeupdate", () => { if (ED !== me) return; me.t = v.currentTime; edTc(); if (v.paused) edPins(); }); ["play", "pause"].forEach((x) => v.addEventListener(x, () => { edPlayBtn(!v.paused); if (ED === me) { if (!v.paused && me.draft) edNoDraft(); edPins(); } })); }
   edPanel(); edStatus(); edPane(me.mode === "edit" ? me.pane : "notes");
-  me.ro?.disconnect(); me.ro = new ResizeObserver(() => { if (ED === me) { edFit(); edBox(); } }); me.ro.observe(edQ(".ed-stage"));
+  me.ro?.disconnect(); me.ro = new ResizeObserver(() => { if (ED === me) { edFit(); edBox(); edPins(); } }); me.ro.observe(edQ(".ed-stage"));
 }
-function edFit() { const st = edQ(".ed-stage"), sc = edQ(".ed-scr"); if (!st || !sc) return; const w = st.clientWidth - 16, h = st.clientHeight - 16, k = Math.max(.05, Math.min(w / 1080, h / 1920)); ED.k = k; ED.ox = (st.clientWidth - 1080 * k) / 2; ED.oy = (st.clientHeight - 1920 * k) / 2; sc.style.transform = `translate(${ED.ox}px,${ED.oy}px) scale(${k})`; }
+function edFit() { const st = edQ(".ed-stage"), sc = edQ(".ed-scr"); if (!st || !sc) return; const w = st.clientWidth - 16, h = st.clientHeight - 16, k = Math.max(.05, Math.min(w / 1080, h / 1920)); ED.k = k; ED.ox = (st.clientWidth - 1080 * k) / 2; ED.oy = (st.clientHeight - 1920 * k) / 2; sc.style.transform = `translate(${ED.ox}px,${ED.oy}px) scale(${k})`; const z = edQ(".ed-safe"); if (z) Object.assign(z.style, { left: `${ED.ox + 60 * k}px`, top: `${ED.oy + 60 * k}px`, width: `${960 * k}px`, height: `${1800 * k}px` }); }
 function edPane(k) { if (k !== "time") ED.tab = k; ED.pane = k; const r = edQ(".ed"); r.dataset.pane = k; r.querySelectorAll(".ed-mt button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k)); edPanel(); }
 const edDur = () => ED.mode === "edit" ? ED.P.dur : ED.dur || 0;
-function edTc() { const el = edQ(".ed-tc"); if (el) el.textContent = `${tcode(ED.t)} / ${tcode(edDur())}`; const s = edQ(".ed-seek"); if (s && ED.dur && document.activeElement !== s) s.value = 1000 * ED.t / ED.dur; }
+function edTc() { const el = edQ(".ed-tc"); if (el) el.textContent = `${tcode(ED.t)} / ${tcode(edDur())}`; const nl = edQ(".ed-now"); if (nl) nl.textContent = tcode(ED.t); const s = edQ(".ed-seek"); if (s && ED.dur && document.activeElement !== s) s.value = 1000 * ED.t / ED.dur; }
 function edSeek(t) {
-  ED.t = Math.max(0, Math.min(edDur(), t)); if (ED.mode === "watch") { const v = edQ("video"); if (v) v.currentTime = ED.t; return edTc(); }
-  ED.R.seek(Math.min(ED.t, ED.P.dur - .001), !!ED.play); edTc(); edHead(); edBox();
+  ED.t = Math.max(0, Math.min(edDur(), t)); if (ED.mode === "watch") { const v = edQ("video"); if (v) v.currentTime = ED.t; edPins(); return edTc(); }
+  ED.R.seek(Math.min(ED.t, ED.P.dur - .001), !!ED.play); edTc(); edHead(); edBox(); edPins();
 }
 function edHead(follow) { const p = edQ(".ed-ph"), s = edQ(".ed-ts"); if (!p) return; const x = 80 + ED.t * ED.z; p.style.left = `${x}px`; if (follow && (x < s.scrollLeft + 90 || x > s.scrollLeft + s.clientWidth - 40)) s.scrollLeft = x - 120; }
 function edBox() {
@@ -3153,12 +3186,27 @@ function edBox() {
   const st = edQ(".ed-stage").getBoundingClientRect(); let r = el.getBoundingClientRect(); const L = [el, ...el.children].map((x) => x.getBoundingClientRect()).filter((x) => x.width > 1); if (L.length) { const l = Math.min(...L.map((x) => x.left)), t = Math.min(...L.map((x) => x.top)), R = Math.max(...L.map((x) => x.right)), B = Math.max(...L.map((x) => x.bottom)); r = { left: l, top: t, width: R - l, height: B - t }; }
   Object.assign(b.style, { left: `${r.left - st.left - 3}px`, top: `${r.top - st.top - 3}px`, width: `${r.width + 2}px`, height: `${r.height + 2}px` });
 }
+/* ---- pins: a comment on an exact spot (or box) of an exact moment. Coordinates are the video's own 1080×1920 ---- */
+const edNum = () => new Map([...edList()].filter((x) => !x.done).sort((a, b) => a.t - b.t).map((x, i) => [x.id, i + 1]));
+function edPins() {
+  const box = edQ(".ed-pins"); if (!box) return; const me = ED, N = edNum(), px = (x) => me.ox + x * me.k, py = (y) => me.oy + y * me.k;
+  const L = me.play || (me.mode === "watch" && !edQ("video")?.paused) ? [] : edList().filter((x) => x.x !== undefined && !x.done && Math.abs(x.t - me.t) < .6), d = me.draft?.x !== undefined ? [{ ...me.draft, id: "" }] : [];
+  box.innerHTML = [...L, ...d].map((x) => `${x.w ? `<div class="ed-area" style="left:${px(x.x)}px;top:${py(x.y)}px;width:${x.w * me.k}px;height:${x.h * me.k}px"></div>` : ""}<button class="ed-pin${x.id ? "" : " new"}" ${x.id ? `data-ed="gonote" data-k="${esc(x.id)}" title="${esc(x.text)}" aria-label="Comment ${N.get(x.id)}: ${esc(x.text)}"` : `tabindex="-1" aria-hidden="true"`} style="left:${px(x.x)}px;top:${py(x.y)}px">${x.id ? N.get(x.id) : "+"}</button>`).join("");
+}
+function edPinMode(on) { if (!ED) return; ED.pin = on; edQ(".ed-stage").classList.toggle("pinning", on); edQ(".ed-tip").hidden = !on; edQ("[data-ed=note]")?.setAttribute("aria-pressed", on); if (on) { edNoDraft(); edPause(); edBox(); } }
+function edNoDraft() { ED.draft = null; document.querySelector("#ed-root .ed-cmp")?.remove(); edPins(); }
+function edDraftAt(x, y, w, h, cx, cy) {
+  const c = ED.mode === "edit" ? edHit(cx, cy) : null; edPinMode(false); ED.draft = { t: eR(ED.t), x: Math.round(x), y: Math.round(y), ...(w ? { w: Math.round(w), h: Math.round(h) } : {}), ...(c ? { clip: c.id, on: c.label } : {}) }; edPins();
+  const st = edQ(".ed-stage"), W = st.clientWidth, H = st.clientHeight, el = document.createElement("div"), sx = ED.ox + (x + (w || 0)) * ED.k, sy = ED.oy + y * ED.k; el.className = "ed-cmp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "New comment");
+  el.innerHTML = `<label for="ed-pt">${tcode(ED.t)}${c ? ` · ${esc(c.label)}` : ""}</label><textarea id="ed-pt" placeholder="What should change here?"></textarea><div class="ed-row"><button data-ed="nopin">Cancel</button><button class="pri" data-ed="addpin">Add</button></div>`;
+  st.appendChild(el); if (!matchMedia("(max-width:900px)").matches) { el.style.left = `${Math.min(W - 312, Math.max(8, sx + 22 > W - 312 ? ED.ox + x * ED.k - 322 : sx + 22))}px`; el.style.top = `${Math.min(H - el.offsetHeight - 8, Math.max(8, sy - 20))}px`; } el.querySelector("textarea").focus();
+}
 /* ---- play ---- */
 function edPlayBtn(on) { const b = edQ("[data-ed=play]"); if (b) { b.innerHTML = on ? EI.pause : EI.play; b.setAttribute("aria-label", on ? "Pause" : "Play"); } }
 function edPlay() {
   if (ED.mode === "watch") { const v = edQ("video"); return v.paused ? v.play().catch((e) => toast(e.message)) : v.pause(); }
-  if (ED.play) return edPause(); const me = ED, ac = edAC(); if (me.t >= me.P.dur - .05) me.t = 0;
-  me.play = { pend: true }; edPlayBtn(true);
+  if (ED.play) return edPause(); edPinMode(false); edNoDraft(); const me = ED, ac = edAC(); if (me.t >= me.P.dur - .05) me.t = 0;
+  me.play = { pend: true }; edPlayBtn(true); edPins();
   ac.resume().then(() => {
     if (ED !== me || !me.play) return; const t0 = me.t, at = ac.currentTime + .06, src = [];
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -2; lim.ratio.value = 20; lim.connect(ac.destination);
@@ -3227,7 +3275,7 @@ function edPanel() {
   if (c.k === "obj") { const { L } = textBits(c), T = [...new Set((c.acts || []).filter((a) => a.text !== undefined).map((a) => a.text))]; if (L.length) h += `<h4>Texts</h4>${L.map((t, i) => t.data.includes("\n") ? `<textarea data-tx="${i}" aria-label="Text ${i + 1}">${esc(t.data)}</textarea>` : `<input type="text" data-tx="${i}" value="${esc(t.data.trim())}" aria-label="Text ${i + 1}" style="margin-bottom:6px">`).join("")}`; if (T.length) h += `<h4>Values it changes to</h4>${T.map((t) => `<input type="text" data-ax="${esc(t)}" value="${esc(t)}" aria-label="Value" style="margin-bottom:6px">`).join("")}`; h += `<div class="ed-row"><button data-ed="toimg">Replace with an image or video</button></div>`; }
   if (c.k === "img") h += edPicker(c, "image/*,video/mp4,video/quicktime", "Replace it", (k) => !/^audio/.test(mediaType(me.P.assets[k].file))) + (c.caption !== undefined ? `<label for="ed-cap"><h4>Caption</h4></label><input type="text" id="ed-cap" data-p="caption" value="${esc(c.caption || "")}">` : "") + rng("Width", "w", Math.round(c.w || 874), 120, 1400, 2) + (c.marks?.length ? `<div class="ed-row"><button data-ed="nomarks">Remove the red highlights</button></div>` : "");
   if (["title", "obj", "img"].includes(c.k)) { const cy = c.space || c.k === "title" ? 0 : edCamY(c), cx = c.space || c.k === "title" ? 0 : edCamX(c); h += `<h4>Position and scale</h4>${rng("Left", "px", Math.round((c.x || 0) - cx), -400, 1080, 1)}${rng("Top", "py", Math.round((c.y || 0) - cy), -400, 1920, 1)}${rng("Scale", "sc", c.sc ?? 1, .2, 3, .01)}`; }
-  if (c.k === "audio") h += `${rng("Volume", "vol", c.vol ?? 1, 0, c.g === "voice" ? 1.5 : 1, .01)}${c.g === "sfx" ? edPicker(c, "audio/*", "Replace the sound", (k) => me.P.assets[k].sfx) : `<p>A piece of the recorded voice. You can move it, trim it or hide it; new words need a new take: leave a comment and Jorge records it.</p>`}<div class="ed-row"><button data-ed="hear">Hear it</button></div>`;
+  if (c.k === "audio") h += `${rng("Volume", "vol", c.vol ?? 1, 0, c.g === "voice" ? 1.5 : 1, .01)}${c.g === "sfx" ? edPicker(c, "audio/*", "Replace the sound", (k) => me.P.assets[k].sfx) : `<p>A piece of the recorded voice. You can move it, trim it or hide it; new words need a new take: leave a comment and Jorge records it in his next run.</p>`}<div class="ed-row"><button data-ed="hear">Hear it</button></div>`;
   if (c.k === "cam") h += `<p>The camera travels to the next scene here. Drag it on the timeline to change when.</p>`;
   h += `<h4>Time</h4>${c.k === "cam" ? "" : `<div class="ed-f"><label for="ed-s">Starts</label><input id="ed-s" type="number" step="0.05" data-p="s" value="${c.s}"><span>s</span></div><div class="ed-f"><label for="ed-e">Ends</label><input id="ed-e" type="number" step="0.05" data-p="e" value="${c.e}"><span>s</span></div>`}<div class="ed-row"><button data-ed="noteon">${EI.note}Comment on this</button></div>`;
   el.innerHTML = h; el.scrollTop = 0;
@@ -3236,25 +3284,27 @@ const edCamX = (c) => ED.R.camAt(Math.min(c.e - .01, c.s + .7))[0] - 540, edCamY
 function edPicker(c, accept, label, ok) { return `<h4>${label}</h4><div class="ed-as">${Object.entries(ED.P.assets).filter(([k]) => ok(k)).map(([k, a]) => `<button data-ed="asset" data-k="${esc(k)}" aria-pressed="${c.asset === k}">${/^image/.test(mediaType(a.file)) ? `<img src="${ED.url[k] || ""}" alt="">` : /^video/.test(mediaType(a.file)) ? `<video src="${ED.url[k] || ""}" muted preload="metadata"></video>` : ""}${esc(a.name || a.file.replace(/\.\w+$/, ""))}</button>`).join("")}</div><div class="ed-row"><button class="pri" data-ed="upload">Upload from this device</button><input type="file" class="ed-file" accept="${accept}" hidden></div>`; }
 const edList = () => ED.mode === "edit" ? ED.P.notes : ED.notes;
 function edNotes(el) {
-  const L = [...edList()].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.t - b.t), n = S.notes.find((x) => x.fileId === ED.id), typed = el.querySelector("#ed-new")?.value || "", on = ED.on && edClip(ED.on);
-  el.innerHTML = `<label for="ed-new"><h4>New comment at ${tcode(ED.t)}${on ? ` on «${esc(on.label)}»` : ""}</h4></label><textarea id="ed-new" placeholder="What should change here?">${esc(typed)}</textarea><div class="ed-row"><button class="pri" data-ed="addnote">Add comment</button>${on ? `<button data-ed="nooff">Not about that element</button>` : ""}</div>
-  ${n?.feedback ? `<h4>Already sent to Jorge</h4><p>${esc(n.feedback)}</p>` : ""}<h4>${L.length ? `Comments (${L.filter((x) => !x.done).length} open)` : "No comments yet"}</h4>${L.map((x) => `<div class="ed-n${x.done ? " done" : ""}"><button class="tm" data-ed="gonote" data-k="${esc(x.id)}">${tcode(x.t)}</button> <small>${x.on ? esc(x.on) : ""}</small><p>${esc(x.text)}</p>${x.reply ? `<p><small>Jorge: ${esc(x.reply)}</small></p>` : ""}<small>${x.done ? "Done" : x.sent ? "Sent to Jorge" : "Not sent yet"}</small><div class="ed-row"><button data-ed="tick" data-k="${esc(x.id)}">${x.done ? "Open again" : "Mark as done"}</button><button class="bad" data-ed="delnote" data-k="${esc(x.id)}">Delete</button></div></div>`).join("")}`;
+  const NN = edNum(), L = [...edList()].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.t - b.t), n = S.notes.find((x) => x.fileId === ED.id), typed = el.querySelector("#ed-new")?.value || "", on = ED.on && edClip(ED.on);
+  el.innerHTML = `<label for="ed-new"><h4>Comment on the whole moment, at <span class="ed-now">${tcode(ED.t)}</span>${on ? ` on «${esc(on.label)}»` : ""}</h4></label><textarea id="ed-new" placeholder="What should change here?">${esc(typed)}</textarea><div class="ed-row"><button class="pri" data-ed="addnote">Add comment</button>${on ? `<button data-ed="nooff">Not about that element</button>` : ""}</div>
+  ${n?.feedback ? `<h4>Other feedback for Jorge</h4><p>${esc(n.feedback)}</p>` : ""}<h4>${L.length ? `Comments (${L.filter((x) => !x.done).length} open)` : "No comments yet"}</h4>${L.map((x) => `<div class="ed-n${x.done ? " done" : ""}"><button class="tm" data-ed="gonote" data-k="${esc(x.id)}">${NN.get(x.id) ? `<b class="ed-no">${NN.get(x.id)}</b>` : ""}${tcode(x.t)}</button> <small>${x.on ? esc(x.on) : ""}</small><p>${esc(x.text)}</p>${x.reply ? `<p><small>Jorge: ${esc(x.reply)}</small></p>` : ""}<small>${x.done ? "Done" : x.wait ? "Waiting for Jorge's next run" : x.sent ? "Sent to Jorge" : "Not sent yet"}</small><div class="ed-row"><button data-ed="tick" data-k="${esc(x.id)}">${x.done ? "Open again" : "Mark as done"}</button><button class="bad" data-ed="delnote" data-k="${esc(x.id)}">Delete</button></div></div>`).join("")}`;
 }
-function edNote(on) { edPause(); ED.on = on || ""; if (matchMedia("(max-width:900px)").matches) edPane("notes"); else { ED.tab = "notes"; edPanel(); } edQ("#ed-new")?.focus(); }
-function edNotesChanged() { if (ED.mode === "edit") { edTouch(); edTime(); } else edKeep(); edPanel(); }
-/* ---- finish: notes to Jorge, or ask for the final video ---- */
+function edNote(on) { edPause(); edNoDraft(); ED.on = on || ""; if (matchMedia("(max-width:900px)").matches) edPane("notes"); else { ED.tab = "notes"; edPanel(); } edQ("#ed-new")?.focus(); }
+function edNotesChanged() { if (ED.mode === "edit") { edTouch(); edTime(); } else { ED.dirty = true; edKeep(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edNotesSave, 700); edStatus(); } edPanel(); edPins(); }
+/* ---- video: ask for the final video by hand; comments don't need it, Jorge makes the video himself ---- */
 function edFinish() {
-  const open = edList().filter((x) => !x.done && !x.sent).length, n = S.notes.find((x) => x.fileId === ED.id), typed = (edQ("#ed-new")?.value || "").trim(); if (typed) return toast("Add or clear the comment you're writing first.");
-  if (ED.mode === "watch") { if (!open) return toast("Add a comment first."); return edSend(); }
-  const ex = String(n.fm.reel_export || ""), ready = /^ready/.test(ex), sched = isSched(n) ? ` It's scheduled for ${fmtDate(n.scheduledAt)}: what goes out is the current final video until you choose the new one.` : "";
-  edDialog("What's next for this reel?", `${open ? `You have ${open} comment${open > 1 ? "s" : ""} for Jorge. He applies them on his next run (06:52) and the reel comes back to your review. ` : ""}${ready ? "A video made from this editor is ready in the piece's folder. " : /^requested/.test(ex) ? "The video is already asked for; the Mac mini makes it at 10:00 or 15:00. " : "The Mac mini turns your version into a video at 10:00 and 15:00, without publishing it. "}${sched}`, [["Keep editing", "nodlg", ""], ...(open ? [["Send comments to Jorge", "send", "pri"]] : []), ["Make the video", "export", open ? "" : "pri"], ...(ready ? [["Watch the video", "watchx", ""], ["Use it as the final one", "usex", ""]] : [])]);
+  const n = S.notes.find((x) => x.fileId === ED.id), ex = String(n.fm.reel_export || ""), ready = /^ready/.test(ex);
+  edDialog("Make the video with your changes", `${ready ? "A video made from this editor is ready. " : /^requested/.test(ex) ? "Already asked for; the Mac mini is on it. " : "The Mac mini turns what you see here into a video. "}Nothing is published.${isSched(n) ? ` It still goes out ${fmtDate(n.scheduledAt)}, with the current video until you choose the new one.` : ""}`, [["Keep editing", "nodlg", ""], ["Make the video", "export", ready ? "" : "pri"], ...(ready ? [["Watch the video", "watchx", ""], ["Use it as the final one", "usex", "pri"]] : [])]);
 }
+/* one tap and forget: the comments are saved, the note says there is work, and the Mac mini takes it from there */
 async function edSend() {
-  const me = ED, n = S.notes.find((x) => x.fileId === me.id), L = edList().filter((x) => !x.done && !x.sent).sort((a, b) => a.t - b.t); if (!L.length || S.busy) return;
-  const one = (s) => String(s).replace(/\s*\n+\s*/g, " / ").trim(), txt = `${me.mode === "edit" ? "En el editor" : `Sobre el video ${me.vname}`}: ${L.map((x) => `[${tcode(x.t)}${x.on ? ` · ${one(x.on)}` : ""}] ${one(x.text)}`).join(" | ")}`.slice(0, 3500), prev = n.feedback ? `${n.feedback} || ` : "";
-  document.querySelector(".ed-dlg")?.remove(); S.busy = true; toast("Sending…");
-  try { await patchNote(n, { feedback: `${prev}${txt} (Eduardo, ${isoToday()})` }, `${L.length} comment${L.length > 1 ? "s" : ""} sent to Jorge`); if (ED === me) { L.forEach((x) => { x.sent = true; }); edNotesChanged(); } }
-  catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; } me.err = e.message; edStatus(); toast(`Not sent: ${e.message}`); } finally { S.busy = false; }
+  const me = ED, L = edList().filter((x) => !x.done && !x.sent); if ((edQ("#ed-new")?.value || "").trim() || (edQ("#ed-pt")?.value || "").trim()) return toast("Add or clear the comment you're writing first.");
+  if (!L.length || S.busy) return; S.busy = true; toast("Sending…"); const b = edQ("[data-ed=send]"); if (b) b.disabled = true;
+  try {
+    const at = stamp(); L.forEach((x) => { x.sent = at; delete x.wait; delete x.reopened; }); if (me.mode === "edit") { edTouch(); clearTimeout(me.saveT); } else { me.dirty = true; edKeep(); clearTimeout(me.saveT); }
+    for (let i = 0; i < 40 && me.saving; i++) await new Promise((r) => setTimeout(r, 250));
+    if (me.dirty) await (me.mode === "edit" ? edSave() : edNotesSave()); if (me.dirty || me.err || me.conflict) { L.forEach((x) => { delete x.sent; }); if (me.mode === "edit" && !me.conflict) edTouch(); else edKeep(); throw new Error(me.err || "the reel wasn't saved yet. Try again"); }
+    const open = edList().filter((x) => x.sent && !x.done).length; await patchNote(S.notes.find((x) => x.fileId === me.id), { editor_comments: `sent ${at.slice(0, 16)} | ${open}` }, "x"); toast(`Sent. Jorge takes it from here: ${L.length} comment${L.length > 1 ? "s" : ""}.`);
+  } catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; } toast(`Not sent: ${e.message}`); } finally { S.busy = false; if (ED === me) { edPanel(); edPins(); edStatus(); } }
 }
 async function edNoteProp(ch, label) { const n = S.notes.find((x) => x.fileId === ED.id); document.querySelector(".ed-dlg")?.remove(); await write(n, ch, label); }
 
@@ -3307,7 +3357,13 @@ function edTrim(c, side, v) {
 /* ---- fingers and mouse: move on the video, move and trim on the timeline ---- */
 function edSnap(t, id) { const th = 7 / ED.z; let b = t, d = th; for (const x of [0, ED.P.dur, ED.t, ...ED.P.clips.filter((c) => c.id !== id && !c.off).flatMap((c) => [c.s, c.e])]) if (Math.abs(x - t) < d) { d = Math.abs(x - t); b = x; } return b; }
 function edDown(e) {
-  if (!ED || ED.st !== "ok" || ED.mode !== "edit" || e.button) return; const T = e.target;
+  if (!ED || ED.st !== "ok" || e.button) return; const T = e.target; if (T.closest(".ed-cmp,.ed-tip,.ed-pin")) return;
+  if (ED.pin && T.closest(".ed-stage")) {
+    const st = T.closest(".ed-stage"), r = st.getBoundingClientRect(), at = (ev) => [Math.max(0, Math.min(1080, (ev.clientX - r.left - ED.ox) / ED.k)), Math.max(0, Math.min(1920, (ev.clientY - r.top - ED.oy) / ED.k))], [x0, y0] = at(e); let x1 = x0, y1 = y0; e.preventDefault(); st.setPointerCapture(e.pointerId);
+    const big = () => Math.abs(x1 - x0) > 30 && Math.abs(y1 - y0) > 30, B = () => [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)];
+    ED.drag = { go(ev) { [x1, y1] = at(ev); if (big()) { const [x, y, w, h] = B(); ED.draft = { t: ED.t, x, y, w, h }; edPins(); } }, end(ev) { if (!ev) return edPinMode(false); if (big()) { const [x, y, w, h] = B(); edDraftAt(x, y, w, h, e.clientX / 2 + ev.clientX / 2, e.clientY / 2 + ev.clientY / 2); } else edDraftAt(x0, y0, 0, 0, e.clientX, e.clientY); } }; return;
+  }
+  if (ED.mode !== "edit") return;
   const ru = T.closest(".ed-ru"); if (ru && !T.closest("button")) { edPause(); const box = edQ(".ed-in"); const go = (ev) => edSeek((ev.clientX - box.getBoundingClientRect().left - 80) / ED.z); go(e); ED.drag = { go }; ru.setPointerCapture(e.pointerId); return; }
   const cl = T.closest(".ed-c"); if (cl) {
     const id = cl.dataset.clip, was = ED.sel === id, c = edClip(id); if (e.pointerType === "touch" && !was) { ED.tap = { id, x: e.clientX, y: e.clientY }; return; }
@@ -3322,7 +3378,9 @@ function edDown(e) {
   const st = T.closest(".ed-stage"); if (st) {
     edPause(); const hit = edHit(e.clientX, e.clientY), cur = edClip(), c = hit || null; if (!c) { ED.sel = ""; edTime(); edPanel(); edBox(); return; }
     if (c.id !== cur?.id) edPick(c.id, false); const x0 = e.clientX, y0 = e.clientY, ox = c.x || 0, oy = c.y || 0, before = JSON.stringify(ED.P); let moved = false; st.setPointerCapture(e.pointerId);
-    ED.drag = { go(ev) { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; let dx = (ev.clientX - x0) / ED.k, dy = (ev.clientY - y0) / ED.k; if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } c.x = Math.round(ox + dx); c.y = Math.round(oy + dy); ED.R.seek(ED.t); edBox(); }, end() { if (moved) { ED.hist.push(before); ED.fut = []; ED.tag = ""; edDone(null, true); edPanel(); } } };
+    ED.drag = { go(ev) { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; let dx = (ev.clientX - x0) / ED.k, dy = (ev.clientY - y0) / ED.k; if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } c.x = Math.round(ox + dx); c.y = Math.round(oy + dy); ED.R.seek(ED.t); edBox();
+        const bb = edQ(".ed-box").getBoundingClientRect(), sr = st.getBoundingClientRect(), mx = (bb.left + bb.width / 2 - sr.left - ED.ox) / ED.k - 540, my = (bb.top + bb.height / 2 - sr.top - ED.oy) / ED.k - 960, sx = Math.abs(mx) < 14 && !ev.altKey, sy = Math.abs(my) < 14 && !ev.altKey; if (sx) c.x = Math.round(c.x - mx); if (sy) c.y = Math.round(c.y - my); if (sx || sy) { ED.R.seek(ED.t); edBox(); }
+        const gv = edQ(".ed-gl.v"), gh = edQ(".ed-gl.h"); gv.hidden = !sx; gh.hidden = !sy; gv.style.left = `${ED.ox + 540 * ED.k}px`; gh.style.top = `${ED.oy + 960 * ED.k}px`; }, end() { edQ(".ed-gl.v").hidden = edQ(".ed-gl.h").hidden = true;  if (moved) { ED.hist.push(before); ED.fut = []; ED.tag = ""; edDone(null, true); edPanel(); } } };
   }
 }
 function edHit(x, y) { // what's under the finger, top first; the darkening layer and the camera don't count
@@ -3332,19 +3390,21 @@ function edHit(x, y) { // what's under the finger, top first; the darkening laye
 }
 document.addEventListener("pointerdown", (e) => { if (ED && e.target.closest?.("#ed-root")) edDown(e); });
 document.addEventListener("pointermove", (e) => { if (ED?.drag) { e.preventDefault(); ED.drag.go(e); } });
-document.addEventListener("pointerup", (e) => { if (!ED) return; if (ED.drag) { const d = ED.drag; ED.drag = null; d.end?.(); } else if (ED.tap) { const t = ED.tap; ED.tap = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 9) edPick(t.id, true); } });
+document.addEventListener("pointerup", (e) => { if (!ED) return; if (ED.drag) { const d = ED.drag; ED.drag = null; d.end?.(e); } else if (ED.tap) { const t = ED.tap; ED.tap = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 9) edPick(t.id, true); } });
 document.addEventListener("pointercancel", () => { if (ED) { const d = ED.drag; ED.drag = ED.tap = null; d?.end?.(); } });
 document.addEventListener("input", (e) => { if (ED && e.target.closest?.("#ed-root")) edInput(e); });
 document.addEventListener("change", (e) => { if (ED && e.target.closest?.("#ed-root") && ["s", "e"].includes(e.target.dataset?.p)) edInput(e); });
 document.addEventListener("keydown", (e) => {
   if (!ED) return; e.stopImmediatePropagation(); const F = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && document.activeElement.type !== "range", m = e.metaKey || e.ctrlKey, dlg = document.querySelector(".ed-dlg");
-  if (e.key === "Escape") { if (dlg) { if (!ED.conflict && !ED.found) dlg.remove(); } else if (F) document.activeElement.blur(); else if (ED.sel) { ED.sel = ""; edTime(); edPanel(); edBox(); } return; }
+  if (e.key === "Escape") { if (ED.pin) edPinMode(false); else if (ED.draft) edNoDraft(); else if (dlg) { if (!ED.conflict && !ED.found) dlg.remove(); } else if (F) document.activeElement.blur(); else if (ED.sel) { ED.sel = ""; edTime(); edPanel(); edBox(); } return; }
+  if (m && e.key === "Enter" && ED.draft) { e.preventDefault(); return edAct("addpin"); }
   if (F || dlg || ED.st !== "ok") return; const E = ED.mode === "edit", foc = document.activeElement?.closest?.(".ed-c");
   if ((e.key === "Enter") && foc) { e.preventDefault(); return edPick(foc.dataset.clip, true); }
   if (e.key === " ") { if (document.activeElement?.tagName === "BUTTON" && document.activeElement.dataset.ed !== "play") return; e.preventDefault(); return edPlay(); }
+  if (E && ED.sel && !foc && /^Arrow/.test(e.key) && !m) { const c = edClip(); if (["title", "obj", "img"].includes(c?.k)) { e.preventDefault(); edMark(`nudge${c.id}`); const d = e.shiftKey ? 20 : 2; if (e.key === "ArrowLeft") c.x = (c.x || 0) - d; if (e.key === "ArrowRight") c.x = (c.x || 0) + d; if (e.key === "ArrowUp") c.y = (c.y || 0) - d; if (e.key === "ArrowDown") c.y = (c.y || 0) + d; edDone(c); return edPanel(); } }
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); edPause(); return edSeek(ED.t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : 1 / 30)); }
   if (E && m && e.key.toLowerCase() === "z") { e.preventDefault(); return e.shiftKey ? edHist(ED.fut, ED.hist) : edHist(ED.hist, ED.fut); }
-  if (m) return; if (e.key === "c") { e.preventDefault(); return edNote(ED.sel); } if (E && e.key === "s") return edSplit(); if (E && (e.key === "Delete" || e.key === "Backspace") && ED.sel) { e.preventDefault(); return edAct("hide"); }
+  if (m) return; if (e.key === "c") { e.preventDefault(); return edPinMode(true); } if (e.key === "g") return edAct("safe"); if (e.key === "Home" || e.key === "End") { e.preventDefault(); edPause(); return edSeek(e.key === "Home" ? 0 : edDur()); } if (E && e.key === "s") return edSplit(); if (E && (e.key === "Delete" || e.key === "Backspace") && ED.sel) { e.preventDefault(); return edAct("hide"); }
 }, true);
 document.addEventListener("click", (e) => { const b = ED && e.target.closest?.("#ed-root [data-ed]"); if (b) edAct(b.dataset.ed, b); });
 addEventListener("beforeunload", (e) => { if (ED?.dirty) { edKeep(); e.preventDefault(); } });
@@ -3361,16 +3421,19 @@ function edAct(a, b) {
     case "split": return edSplit(); case "dup": return edDup();
     case "hide": if (!c) return; edMark(); c.off = !c.off; if (!c.off) delete c.off; edDone(null, true); return edPanel();
     case "cut": if (!c) return; if (c.k === "cam") return toast("Pick a title or a voice piece: its stretch is what gets cut."); return edCut(c.s, c.e);
-    case "note": return edNote(""); case "noteon": return edNote(ED.sel); case "nooff": ED.on = ""; return edPanel();
+    case "note": return edPinMode(!ED.pin); case "nopin": edPinMode(false); return edNoDraft();
+    case "addpin": { const t = edQ("#ed-pt"), v = t?.value.trim(); if (!v) { toast("Write the comment first."); return t?.focus(); } const d = ED.draft; if (ED.mode === "edit") edMark(); edList().push({ id: edNew("n"), ...d, text: v.slice(0, 1000), by: "Eduardo", at: stamp() }); edNoDraft(); if (matchMedia("(max-width:900px)").matches) edPane("notes"); else ED.tab = "notes"; return edNotesChanged(); }
+    case "safe": { const z = edQ(".ed-safe"); z.hidden = !z.hidden; edQ("[data-ed=safe]").setAttribute("aria-pressed", !z.hidden); return edFit(); }
+    case "fit": ED.z = Math.max(8, (edQ(".ed-ts").clientWidth - 100) / ED.P.dur); edQ(".ed-z").value = ED.z; edTime(); edQ(".ed-ts").scrollLeft = 0; return; case "noteon": return edNote(ED.sel); case "nooff": ED.on = ""; return edPanel();
     case "addnote": { const t = edQ("#ed-new"), v = t.value.trim(); if (!v) { toast("Write the comment first."); return t.focus(); } const o = ED.on && edClip(ED.on); if (ED.mode === "edit") edMark(); edList().push({ id: edNew("n"), t: eR(ED.t), ...(o ? { clip: o.id, on: o.label } : {}), text: v.slice(0, 1000), by: "Eduardo", at: stamp() }); t.value = ""; ED.on = ""; return edNotesChanged(); }
-    case "gonote": { const x = edList().find((n) => n.id === k); if (!x) return; edPause(); edSeek(x.t); if (x.clip && edClip(x.clip)) { ED.sel = x.clip; edTime(); edBox(); } if (ED.tab !== "notes") edNote(""); return; }
-    case "tick": { const x = edList().find((n) => n.id === k); x.done = !x.done; return edNotesChanged(); }
-    case "delnote": { const L = edList(), i = L.findIndex((n) => n.id === k); if (i >= 0) { if (ED.mode === "edit") edMark(); L.splice(i, 1); } return edNotesChanged(); }
+    case "gonote": { const x = edList().find((n) => n.id === k); if (!x) return; edPause(); edSeek(x.t); if (x.clip && edClip(x.clip)) { ED.sel = x.clip; edTime(); edBox(); } if (ED.tab !== "notes") { ED.tab = "notes"; edPanel(); } edPins(); return; }
+    case "tick": { const x = edList().find((n) => n.id === k); x.done = !x.done; if (!x.done) { x.sent = false; x.reopened = true; delete x.wait; } return edNotesChanged(); }
+    case "delnote": { const L = edList(), i = L.findIndex((n) => n.id === k); if (i >= 0) { if (ED.mode === "edit") edMark(); ED.gone.add(L[i].id); L.splice(i, 1); } return edNotesChanged(); }
     case "asset": edMark(); return edSetAsset(c, k); case "upload": return edQ(".ed-file").click(); case "toimg": return edToImg();
     case "nomarks": edMark(); c.marks = []; edDone(c); return edPanel();
     case "hear": { edPause(); const ac = edAC(); return ac.resume().then(() => { const s = ac.createBufferSource(), g = ac.createGain(); if (!ED?.buf[c.asset]) return; s.buffer = ED.buf[c.asset]; g.gain.value = c.vol ?? 1; s.connect(g).connect(ac.destination); s.start(0, c.from || 0, c.e - c.s); }); }
     case "finish": return edFinish(); case "nodlg": return document.querySelector(".ed-dlg")?.remove(); case "send": return edSend();
-    case "export": return edSave().then(() => { if (!ED) return; if (ED.dirty) return toast("Wait until it says Saved in Drive."); return edNoteProp({ reel_export: `requested ${stamp()} (Eduardo, Atalaya)` }, "Asked for: the Mac mini makes the video at 10:00 or 15:00"); });
+    case "export": return edSave().then(() => { if (!ED) return; if (ED.dirty) return toast("Wait until it says Saved in Drive."); return edNoteProp({ reel_export: `requested ${stamp()} (Eduardo, Atalaya)` }, "Asked for. The Mac mini makes the video"); });
     case "watchx": case "usex": {
       const n = S.notes.find((x) => x.fileId === ED.id), f = (/\|\s*(.+?\.mp4)\s*$/i.exec(String(n.fm.reel_export || "")) || [])[1]; if (!f) return toast("I can't tell which file it is. Ask Jorge.");
       if (a === "usex") return edNoteProp({ assets_path: `${n.design}/ (FINAL: ${f})`, final: "editor", reel_export: `final ${stamp()} (Eduardo, Atalaya) | ${f}` }, "This is now the final video");
@@ -3387,8 +3450,8 @@ function edAct(a, b) {
 /* ---- the Editor screen: every video, always one tap away ---- */
 function pEditor() {
   const N = scope().filter((n) => isVideoPiece(n) && n.stage !== "posted" && !["rejected", "parked"].includes(n.status)), A = N.filter(canEdit).sort(byFresh), B = N.filter((n) => !canEdit(n)).sort(byFresh), lim = S.showAll.editor ? 1e3 : 20;
-  const r = (n) => `<div class="irow click" data-act="edit" data-id="${esc(n.fileId)}" role="button" tabindex="0">${thumbEl(n, "lead edth")}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${esc(bname(n.lane))}${n.id ? ` · ${esc(n.id)}` : ""}${isSched(n) ? ` · goes out ${fmtDate(n.scheduledAt)}` : ""}${n.feedback ? " · comments with Jorge" : ""}${/^(requested|ready|failed)/.test(String(n.fm.reel_export || "")) ? ` · video ${String(n.fm.reel_export).split(" ")[0]}` : ""}</div></div>${ICON.chev}</div>`;
-  return pageHead("Editor", "Open a reel, change any element, and leave comments on the exact second.") + `<section class="grp" style="margin-top:6px"><h2>Ready to edit piece by piece</h2>${A.length ? `<div class="ilist">${A.map(r).join("")}</div>` : `<p class="hint">None yet for this business.</p>`}</section><section class="grp"><h2>Watch and comment</h2><p class="hint" style="margin:0 0 8px">These were made before the editor. Jorge can open any of them for editing if you ask.</p>${B.length ? `<div class="ilist">${B.slice(0, lim).map(r).join("")}</div>${B.length > lim ? `<button class="b" style="margin-top:10px" data-act="showmore" data-k="editor">Show all ${B.length}</button>` : ""}` : `<p class="hint">No finished videos here.</p>`}</section>`;
+  const r = (n) => `<div class="irow click" data-act="edit" data-id="${esc(n.fileId)}" role="button" tabindex="0">${thumbEl(n, "lead edth")}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${esc(bname(n.lane))}${n.id ? ` · ${esc(n.id)}` : ""}${isSched(n) ? ` · goes out ${fmtDate(n.scheduledAt)}` : ""}${n.fm.editor_comments ? ` · ${esc(edJob(n))}` : ""}${/^(requested|ready|failed)/.test(String(n.fm.reel_export || "")) ? ` · video ${String(n.fm.reel_export).split(" ")[0]}` : ""}</div></div>${ICON.chev}</div>`;
+  return pageHead("Editor", "Open a reel, change any element, and leave comments on the exact second.") + `<section class="grp" style="margin-top:6px"><h2>Ready to edit piece by piece</h2>${A.length ? `<div class="ilist">${A.map(r).join("")}</div>` : `<p class="hint">None yet for this business.</p>`}</section><section class="grp"><h2>Watch and comment</h2><p class="hint" style="margin:0 0 8px">These were made before the editor. Pin a comment on the spot you want changed and Jorge changes only that.</p>${B.length ? `<div class="ilist">${B.slice(0, lim).map(r).join("")}</div>${B.length > lim ? `<button class="b" style="margin-top:10px" data-act="showmore" data-k="editor">Show all ${B.length}</button>` : ""}` : `<p class="hint">No finished videos here.</p>`}</section>`;
 }
 function edRoute() { const m = /^#edit\/(.+)$/.exec(location.hash); if (!m || ED || S.auth !== "in" || !S.notes.length) return; const k = decodeURIComponent(m[1]), n = S.notes.find((x) => (x.id || x.fileId) === k || x.fileId === k); if (n && isVideoPiece(n)) openEditor(n); }
 
