@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Atalaya</title>
 <!--
-  Atalaya v5.17 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
+  Atalaya v5.18 (25 Dec 2026; called Wide Hook Studio until 4 Dec 2026). One self-contained page: it holds no data and no keys.
   When you open it, you sign in with Google and it reads your content notes straight from
   Google Drive (My Drive > CONFIG.rootFolder > CONFIG.contentFolder), in your browser, with your own access.
   It writes only: an idea's or draft's `status:` line, `approved:` on a draft you approve, `feedback:`, a piece's
@@ -459,6 +459,24 @@ body.is-dragging .dock .dz{pointer-events:auto}
 .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .bh .note{font-size:12.5px;color:var(--muted);line-height:1.4}
 .bh .note b{color:var(--ink);font-weight:600}
+.backbtn{display:none}
+.verline{border:0;background:none;color:var(--muted);font-size:12px;text-align:left;padding:4px 10px 0;cursor:pointer} .verline:hover{color:var(--ink)}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:760px} .flow li{display:flex;gap:12px;align-items:flex-start}
+.flow .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.flow .im{flex:1;min-width:0} .flow .ftop{display:flex;justify-content:space-between;gap:8px;align-items:center} .flow p{margin:4px 0 10px}
+.youchip{background:var(--you);color:var(--you-ink);border-color:transparent}
+.irow .lead.when{width:44px;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+@media (max-width:760px){
+  .backbtn{display:inline-flex;align-items:center;gap:2px;justify-self:start;border:0;background:none;color:var(--accent);font-size:16px;font-weight:500;padding:6px 10px 6px 0;margin:-4px 0 0 -6px;min-height:40px;cursor:pointer} .backbtn .ic{width:22px;height:22px}
+  [data-page="more"] .irow .mm,[data-page="system"] .irow .mm{white-space:normal}
+  table.stk thead{display:none} table.stk,table.stk tbody,table.stk tr,table.stk td{display:block;width:auto;min-width:0}
+  table.stk tr{padding:12px 0;border-bottom:1px solid var(--line)} table.stk tr:last-child{border-bottom:0}
+  table.stk td{border:0;padding:3px 0;overflow-wrap:anywhere;font-size:14px} table.stk td:empty{display:none}
+  table.stk td::before{content:attr(data-l);display:block;color:var(--muted);font-size:12px}
+  table.stk td:first-child{font-weight:600} table.stk td:first-child::before{display:none}
+  table.stk.two tr{padding:9px 0} table.stk.two td::before{display:none} table.stk.two td:first-child{font-weight:500;font-size:12.5px;color:var(--muted);padding-bottom:0}
+  .legacy table.t:not(.stk) td{overflow-wrap:anywhere}
+}
 .syncbar{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:12px;box-shadow:var(--sh-card);padding:9px 12px;margin-top:8px;font-size:13px}
 .syncbar .im{flex:1;min-width:0} .syncbar b{display:block} .syncbar .im span{color:var(--muted)} .syncbar .spin,.syncbar .dot{flex:none}
 .syncslot[data-sync="all"]{margin-bottom:12px}
@@ -865,6 +883,15 @@ const CONFIG = {
   obsidianVault: "00_EduOS",
   scope: "https://www.googleapis.com/auth/drive",
 };
+/* the versions, newest first: the first one is this page. "Version" (More, or the bottom of the sidebar) shows them; a new version adds its line here */
+const VERSIONS = [
+  ["5.18", "25 Dec 2026", "More and Settings & system rebuilt: one page per item, one icon each, the way back always visible. This Version page. Overview and Agents rewritten to match how the system works today."],
+  ["5.17", "25 Dec 2026", "The page says when you are looking at a saved copy and shows its progress. One note that fails no longer stops the update."],
+  ["5.16", "25 Dec 2026", "Linguonary goes to Instagram and Facebook. In Ready to post, the pieces with a date come first."],
+  ["5.15", "25 Dec 2026", "The calendar shows Linguonary's planned dates."],
+  ["5.14", "24 Dec 2026", "Linguonary has its own business, colour and accounts."],
+  ["5.13", "21 Dec 2026", "Overdue and paused pieces say so."],
+];
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const MOCK_API = LOCAL ? new URLSearchParams(location.search).get("api") : null; // test mode, only ever on this computer
 const API = MOCK_API || "https://www.googleapis.com";
@@ -1552,48 +1579,20 @@ function fitHtml(step, laneKey) {
     <div class="sugg" style="margin-top:6px">${L.map((x) => `<button type="button" data-act="usefmt" data-ch="${esc(x.ch)}" data-f="${esc(x.f)}">${esc(x.label)} · ${esc(x.ch)}</button>`).join("") || '<span class="small muted">No format for this step in this lane.</span>'}</div>
     <p class="small muted" style="margin-top:6px">${esc(STEP[step].name)}: ${esc(STEP[step].talks.toLowerCase())}. Judged by ${esc(STEP[step].metric.toLowerCase())}.</p>`;
 }
-function vOverview() {
-  const mods = [["journey","Journey","which step is missing content"],["ideas","Ideas","the bank, by lane"],["studio","Studio","start a piece from a gap"],["pipeline","Pipeline","every piece, every status"],["calendar","Calendar","what went out when"],["measure","Measure","readings, by step"]];
-  const N = scope();
-  return head("How it all fits", "One system: you decide, the Studio is the screen, agents do the work, the OS keeps the record.") + `
-  <div class="map">
-    <div style="display:flex;flex-direction:column;gap:6px">
-      <section class="layer you"><div class="eyebrow">You · a few minutes a day</div><h3>Decide and record</h3>
-        <div class="chips"><span class="pill">Pick the gap to fill</span><span class="pill">Approve ideas</span><span class="pill">Confirm each piece's step</span><span class="pill">Record</span><span class="pill">Approve to post</span><span class="pill">Publish</span></div></section>
-      <div class="arrowdown">▼ every decision is a click in the Studio ▲ the Studio brings you only what needs you (Today)</div>
-      <section class="layer ui"><div class="eyebrow">Atalaya · the interface</div><h3 style="color:var(--on-board)">The weekly loop, per lane</h3>
-        <div class="loop">${mods.map(([k, n, d], i) => `<button type="button" class="mod" data-act="view" data-k="${k}"><b>${n}</b><span>${d}</span></button>${i < mods.length - 1 ? '<span class="arr">→</span>' : '<span class="arr">↺</span>'}`).join("")}</div>
-        <p class="small" style="color:var(--on-board-2)">Beside the loop: <b style="color:var(--on-board)">Hooks</b> (every opening line, with its numbers) and <b style="color:var(--on-board)">Playbook</b> (rules per step and format). The lane switch on the left changes every screen to that lane.</p></section>
-      <div class="arrowdown">▼ your clicks change one property line in a note ▲ the Studio reads the notes straight from Drive (no sync)</div>
-      <section class="layer agents"><div class="eyebrow">Agents · do the work</div><h3>Jorge and the routines</h3>
-        <div class="tablewrap"><table class="t"><thead><tr><th>Who</th><th>When</th><th>What</th></tr></thead><tbody>
-          <tr><td>Jorge · Radar IA Diario</td><td class="mono">06:37</td><td>The day's AI news and cultural hooks, the raw material for ideas</td></tr>
-          <tr><td>Jorge · Daily content</td><td class="mono">06:52</td><td>Drafts the day's piece per lane; turns your approved ideas into drafts; runs the publish checklist on what you approved to post</td></tr>
-          <tr><td>Jorge · Post performance check</td><td class="mono">07:47</td><td>Reads every post at D1, D3, D7, D30, D90 into the note's Performance table</td></tr>
-          <tr><td>Jorge · Awareness steps</td><td class="mono">in batches</td><td>Proposes each piece's step and 5 Cs as properties; you confirm in Today</td></tr>
-          <tr><td>Jorge · Gap review <span class="chip">planned</span></td><td class="mono">Mon</td><td>The week's 1-2 gaps per lane in your BOD (phase 3 of the plan)</td></tr>
-          <tr><td>Ads agent <span class="chip">to hire</span></td><td class="mono">—</td><td>AI Business only: ad packs and Meta ads, once Meta is connected</td></tr>
-        </tbody></table></div></section>
-      <div class="arrowdown">▼ every piece is written to its note ▲ the Studio reads the notes</div>
-      <section class="layer os"><div class="eyebrow">00_EduOS · the source of truth</div><h3>One note per piece, in each lane</h3>
-        <div class="chips"><span class="pill mono">01 IDEAS</span><span class="pill mono">02 DRAFTS</span><span class="pill mono">03 READY TO POST</span><span class="pill mono">04 POSTED</span><span class="pill">Performance table in each posted note</span><span class="pill">Lane guides · Voice</span></div>
-        <p class="small muted">${N.length} notes in ${S.lane === "all" ? `${S.lanes.length} lanes` : "this lane"} right now. Open any piece and its Properties panel shows exactly what its note holds.</p></section>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <section class="layer data"><div class="eyebrow">Numbers in · decided later</div><h3>Data sources → Measure</h3>
-        <div class="chips"><span class="pill">vidIQ · YouTube (limited)</span><span class="pill">Meta Business Suite · IG/FB organic</span><span class="pill">Adspirer · Meta Ads (AI Business)</span><span class="pill">CSV exports</span><span class="pill">TikTok (AI Business)</span></div></section>
-      <section class="card"><h3>Where the old dashboard went</h3>
-        <div class="tablewrap"><table class="t"><tbody>
-          <tr><td>Awareness map</td><td>→ <a href="#journey" data-act="view" data-k="journey">Journey</a></td></tr>
-          <tr><td>Hook vault</td><td>→ <a href="#hooks" data-act="view" data-k="hooks">Hooks</a>, every format</td></tr>
-          <tr><td>5 % / 50 % alerts</td><td>→ Journey flags</td></tr>
-          <tr><td>5-stage ladder</td><td>→ 7 steps in 4 funnel stages (adds Situation and Customer)</td></tr>
-          <tr><td>Spend by stage</td><td>→ Measure, when ads data is connected</td></tr>
-        </tbody></table></div></section>
-      <section class="card"><h3>A week</h3>
-        <div class="list">${[["Mon","Look at the Journey: pick the gap"],["Mon","Studio: start the idea for that gap"],["Daily","Today: approve the day's piece, confirm steps"],["Wed","Record what's waiting in Record"],["Thu","Review and approve to post"],["Fri","Measure: what moved, by step"]].map(([d, t]) => `<div class="li"><div class="lt"><span class="t" style="cursor:default">${esc(t)}</span><div class="m"><span class="who">${d}</span></div></div></div>`).join("")}</div></section>
-    </div>
-  </div>`;
+function vOverview() { // v5.18: how it works today, from Content - Blueprint, Content - Which account and who posts and the active scheduled tasks (25 Dec 2026)
+  const lg = S.lanes.find((l) => l.code === "LG");
+  const steps = [
+    ["An idea comes in", "Jorge", "He proposes ideas from the morning news radar and from your own notes. You can add yours with the + button.", "stagego", "ideas", "Ideas"],
+    ["You approve the idea", "You", "This only means «make it». Nothing is published yet.", "stagego", "ideas", "Ideas to decide"],
+    ["The piece gets made", "Jorge", "Text and design first, then video editing if it is a reel. If something is missing, it shows as Stuck in For You.", "stagego", "making", "In production"],
+    ["You approve the finished piece", "You", "You see the final design and text. Or send it back with feedback.", "stagego", "review", "Your review"],
+    ["It goes out", "Jorge", "The morning run gives it a date and schedules it. You don't confirm twice.", "tab", "calendar", "Calendar"],
+    ["The numbers come back", "Jorge", "The morning run reads how your posts did. What wins is studied and repeated.", "tab", "results", "Results"],
+  ];
+  return head("How it all fits", "") + `
+  <section class="card"><p>You make two decisions per piece: <b>yes to the idea</b> and <b>yes to the finished post</b>. Jorge does the rest.${lg ? " Linguonary is the exception: Claude makes those pieces with you in the Linguonary chat." : ""}</p></section>
+  <ol class="flow">${steps.map(([t, who, d, act, k, go], i) => `<li class="card"><span class="num">${i + 1}</span><div class="im"><div class="ftop"><b>${t}</b><span class="chip ${who === "You" ? "youchip" : ""}">${who}</span></div><p class="small muted">${d}</p><button class="b sm" data-act="${act}" data-k="${k}">Open ${go}</button></div></li>`).join("")}</ol>
+  <section class="card"><h3>Where everything is kept</h3><p class="small" style="margin-top:4px">In your Google Drive, in <b>${esc(CONFIG.rootFolder)} › ${esc(CONFIG.contentFolder)}</b>: one note per piece. Atalaya is only the window; if it disappeared, you would lose nothing.</p><p class="small muted" style="margin-top:6px">${S.notes.length} notes in ${S.lanes.length} businesses right now.</p></section>`;
 }
 function vHooks() {
   const N = scope().filter((n) => n.stage !== "ideas" && n.hook);
@@ -1633,14 +1632,15 @@ function vBusinesses() {
     const g = p.rows.find((r) => /lane guide|guía del carril/i.test(r[0] || "")); const m = g && /LANE GUIDE\s*—\s*([^\]|]+)/.exec(g[1] || "");
     const nm = m ? m[1].trim().toLowerCase() : ""; return S.lanes.find((l) => nm && l.name.toLowerCase() === nm) || null;
   };
-  const list = profs.map((p) => ({ p, lane: laneFor(p) })).filter(({ lane }) => S.lane === "all" || (lane && lane.key === S.lane));
+  const list = profs.map((p) => ({ p, lane: laneFor(p) }));
+  const without = S.lanes.filter((l) => !list.some((x) => x.lane && x.lane.key === l.key));
   const card = ({ p, lane }) => {
     const lvl = p.rows.find((r) => /autonomy level|nivel de autonom/i.test(r[0] || ""));
     const wc = lane ? (S.sys.learn || {})[lane.key] : null;
     const week = wc ? `<p class="small" style="margin:6px 0"><b>Change of the week</b>${wc.week ? ` <span class="who">${esc(wc.week)}</span>` : ""}: ${wc.change ? inline(wc.change) : "none written yet"}</p>` : `<p class="small muted" style="margin:6px 0">No week summary yet in this business's 00 LEARNINGS.</p>`;
     return `<section class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(p.title)}</h3>${lvl ? `<span class="chip">Autonomy level ${esc(lvl[1])}</span>` : ""}</div>${week}${mdTable([p.head, p.head.map(() => "---"), ...p.rows])}</section>`;
   };
-  return head("Businesses", sub) + `<div style="display:grid;gap:14px">${list.length ? list.map(card).join("") : `<section class="card">${empty("This lane has no profile in the Blueprint yet.")}</section>`}</div>`;
+  return head("Businesses", sub) + `<div style="display:grid;gap:14px">${list.map(card).join("")}${without.map((l) => `<section class="card"><h3>${esc(l.name)}</h3><p class="small muted" style="margin:4px 0 8px">Its profile isn't in the Blueprint yet, so only its accounts show here.</p>${LANE_CH[l.code] ? `<div class="chips">${LANE_CH[l.code].map((c) => `<span class="pill">${esc(c)}</span>`).join("")}</div>` : ""}</section>`).join("")}</div>`;
 }
 
 function vPlaybook() {
@@ -1657,26 +1657,26 @@ function vPlaybook() {
   <section class="card"><h3>The 5 Cs</h3><p class="small">Each piece's <span class="mono">cs:</span> property names what pulls the viewer in: <b>curiosity</b>, <b>conflict</b>, <b>controversy</b>, <b>confusion</b>, <b>contrast</b>.</p></section>`;
 }
 function vAgents() {
-  const N = scope();
-  const changed = [...N].filter((n) => n.file?.modifiedTime).sort((a, b) => b.file.modifiedTime.localeCompare(a.file.modifiedTime)).slice(0, 20);
-  return head("Agents", "Who does what. No human team for now: you decide, agents produce and report. Their rules live in the OS, in each routine note.") + `
-  <div class="grid3">
-    <section class="card"><div class="eyebrow">Strategist and creator</div><h3>Eduardo</h3><p class="small" style="margin-top:6px">Picks gaps, approves ideas, confirms steps, records, approves what goes out, publishes.</p></section>
-    <section class="card"><div class="eyebrow">Head of the content department</div><h3>Jorge</h3><p class="small" style="margin-top:6px">Drafts the daily piece per lane, turns approved ideas into drafts, proposes each piece's step, reads performance, writes the daily AI radar.</p></section>
-    <section class="card"><div class="eyebrow">Media buyer · AI Business only</div><h3>Ads agent <span class="chip">to hire</span></h3><p class="small" style="margin-top:6px">Builds ad packs from approved pieces and runs them on Meta, each ad judged by its step's metric. Needs Meta connected.</p></section>
-  </div>
-  <section class="card"><h3>Latest changes in your notes</h3>${changeLog(changed)}</section>
-  <section class="card"><h3>Data sources</h3><div class="tablewrap"><table class="t"><thead><tr><th>Source</th><th>Gives</th><th>Lane</th><th>State (31 Oct 2026)</th></tr></thead><tbody>
-    <tr><td>vidIQ</td><td>YouTube views, CTR, retention; IG public data</td><td>Both</td><td>Connected, limited credits</td></tr>
-    <tr><td>Meta Business Suite</td><td>IG and Facebook organic</td><td>Both</td><td>Read by the performance check</td></tr>
-    <tr><td>Adspirer → Meta Ads</td><td>Spend, ROAS, hook rate, CTR</td><td>AI Business</td><td>Installed, not signed in</td></tr>
-    <tr><td>YouTube Studio CSV</td><td>Fallback for YouTube analytics</td><td>Personal Brand</td><td>Option</td></tr>
-    <tr><td>TikTok</td><td>Views, retention</td><td>AI Business</td><td>To decide</td></tr>
-  </tbody></table></div><p class="small muted" style="margin-top:8px">States as written on 31 Oct 2026, not checked since; you said connections are decided later.</p></section>`;
+  const changed = [...S.notes].filter((n) => n.file?.modifiedTime).sort((a, b) => b.file.modifiedTime.localeCompare(a.file.modifiedTime)).slice(0, 10);
+  const row = (a, b, c) => `<div class="irow"><div class="im"><div class="tt">${a}${c ? ` <span class="chip">${c}</span>` : ""}</div><div class="mm">${b}</div></div></div>`;
+  const t = (h, a, b) => `<div class="irow"><span class="lead when">${h}</span><div class="im"><div class="tt">${a}</div><div class="mm">${b}</div></div></div>`;
+  return `<section class="grp" style="margin-top:0"><h2>Who does what</h2><div class="ilist">
+    ${row("You", "Approve ideas and finished pieces, record when a piece needs your face or voice, and give feedback.")}
+    ${row("Jorge", "Runs the content department: finds ideas, writes, designs, schedules, reads the numbers and learns from your corrections.")}
+    ${row("Claude, in the Linguonary chat", "Makes Linguonary's pieces with you. Jorge does not make them.")}
+    ${row("Ads agent", "Would run Meta ads for AI Business.", "not running yet")}
+  </div></section>
+  <section class="grp"><h2>Every day</h2><p class="gsub">Mexico City time. Checked on 25 Dec 2026.</p><div class="ilist">
+    ${t("06:37", "AI news radar", "The day's news, as raw material for ideas.")}
+    ${t("06:52", "Daily content", "Publishes and schedules what you approved, reads the numbers, applies your feedback and makes new pieces. Runs on the Mac mini.")}
+    ${t("10:00", "Video editing", "Edits the approved reels that are waiting. Runs on the Mac mini.")}
+    ${t("15:00", "Video editing", "Second round of the day.")}
+  </div><p class="hint" style="margin-top:8px">What each run did is written in the note Log - Content runs, in Content System.</p></section>
+  <section class="card"><h3>Latest changes in your notes</h3>${changeLog(changed)}</section>`;
 }
 
 function vSettings() {
-  return head("Settings", "") + `
+  return `
   <div class="grid2">
     <section class="card"><h3>Google account</h3><p>${S.email ? `Signed in as <b>${esc(S.email)}</b>.` : "Signed in."} The page talks to Google Drive directly from this browser, with your own access. No other server sees your notes.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="refresh">Read Drive again</button><button class="btn" data-act="signout">Sign out</button></div></section>
     <section class="card"><h3>Where it reads</h3><p>My Drive › ${esc(CONFIG.rootFolder)} › ${esc(CONFIG.contentFolder)}: ${S.lanes.length} lanes, ${S.notes.length} notes.</p><p class="small muted" style="margin-top:6px">Last read ${S.loadedAt ? ago(S.loadedAt) : "—"}. It reads again when you come back to the page after 5 minutes away, and with "Read Drive again".</p></section>
@@ -1703,6 +1703,12 @@ const ICON = {
   calendar: SVG('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   results: SVG('<path d="M5 20v-7M11 20V5M17 20v-10M3 20h18"/>'),
   system: SVG('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+  map: SVG('<rect x="8.5" y="3" width="7" height="5" rx="1.4"/><rect x="2.5" y="16" width="7" height="5" rx="1.4"/><rect x="14.5" y="16" width="7" height="5" rx="1.4"/><path d="M12 8v4M6 16v-4h12v4"/>'),
+  doc: SVG('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+  book: SVG('<path d="M12 6.5C10 5 7 4.500 3.500 4.500v14c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-14C17 4.500 14 5 12 6.500zM12 6.500v14"/>'),
+  shop: SVG('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>'),
+  people: SVG('<circle cx="9" cy="8" r="3.4"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.300M18 14.500c2.100.8 3.300 2.600 3.500 5.500"/>'),
+  info: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>'),
   plus: SVG('<path d="M12 5v14M5 12h14"/>'),
   more: SVG('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
   refresh: SVG('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
@@ -2123,7 +2129,7 @@ const stepTagS = (n) => n.awareness ? `<span class="step s${STEP[n.awareness].n}
 /* ---- page frame ---- */
 function bizBtn() { return `<button class="bizbtn" data-act="bizpick">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>`; }
 function pageHead(title, sub, tools = "", biz = true, stack = false) {
-  return `<header class="topbar${stack ? " stack" : ""}"><div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}<div class="syncslot" data-sync="bar">${syncBar()}</div></header>`;
+  return `<header class="topbar${stack ? " stack" : ""}">${["journey", "results", "system"].includes(S.tab) ? `<button class="backbtn" data-act="back">${ICON.left}More</button>` : ""}<div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}<div class="syncslot" data-sync="bar">${syncBar()}</div></header>`;
 }
 const head = (title, sub, extra = "") => `<div class="lhead">${sub ? `<p>${sub}</p>` : "<span></span>"}${extra ? `<div class="tools">${extra}</div>` : ""}</div>`;
 const youCount = (N) => N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
@@ -2136,7 +2142,7 @@ function sidebar() {
     <button class="b pri newbtn" data-act="new">${ICON.plus}New idea</button>
     <div class="bizsel"><div class="sbhead" style="margin-top:0">Business</div><button class="bizcur" data-act="bizmenu" aria-haspopup="menu" aria-expanded="${S.bizOpen}">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>${menu}</div>
     <nav aria-label="Screens">${item("foryou", "For You", you, true)}${item("pipeline", "Pipeline")}${item("journey", "Journey")}${item("calendar", "Calendar")}${item("results", "Results")}</nav>
-    <div class="sbbottom">${item("system", "Settings & system")}<div class="sbfoot" id="sync">${syncLine()}</div></div>
+    <div class="sbbottom">${item("system", "Settings & system")}<div class="sbfoot" id="sync">${syncLine()}</div><button class="verline" data-act="subgo" data-k="system|version">Atalaya v${VERSIONS[0][0]}</button></div>
   </aside>`;
 }
 /* v5.17: the one place that says how fresh the notes are; the sidebar, the phone's bar, the business list and More all use it */
@@ -2325,10 +2331,21 @@ function pCalendar() {
 
 /* ---- Results, System, More ---- */
 const RESULTS = [["posts", "Posts", () => vMeasure()], ["hooks", "Hooks", () => vHooks()]];
-const SYSTEM = [["overview", "Overview", () => vOverview()], ["blueprint", "Blueprint", () => vBlueprint()], ["playbook", "Playbook", () => vPlaybook()], ["businesses", "Businesses", () => vBusinesses()], ["agents", "Agents", () => vAgents()], ["settings", "Settings", () => connList() + vSettings()]];
+const SYSTEM = [ // key, name, what draws it, icon, what it is for
+  ["overview", "Overview", () => vOverview(), "map", "How a post gets made, step by step"],
+  ["agents", "Agents", () => vAgents(), "people", "Who does what, and at what time"],
+  ["businesses", "Businesses", () => vBusinesses(), "shop", "Each one's goal, reader, voice and channels"],
+  ["playbook", "Playbook", () => vPlaybook(), "book", "What to say at each awareness step"],
+  ["blueprint", "Blueprint", () => vBlueprint(), "doc", "The full strategy note, word for word"],
+  ["settings", "Settings", () => connList() + vSettings(), "system", "Google account, connection, this device"],
+  ["version", "Version", () => vVersion(), "info", "Which version you have, and what changed"],
+];
+const isPhone = () => matchMedia("(max-width:760px)").matches;
 function subPage(title, sub, list, tab) {
   const cur = list.find(([k]) => k === S.sub[tab]) || list[0];
-  return pageHead(title, sub, `<div class="segc" role="tablist">${list.map(([k, label]) => `<button data-act="sub" data-k="${k}" aria-pressed="${k === cur[0]}">${label}</button>`).join("")}</div>`, tab === "results") + `<div class="legacy">${cur[2]()}</div>`;
+  // v5.18: on the phone each item of Settings & system is its own page, named after what you tapped; the tabs are for the computer, where they all fit
+  if (tab === "system" && isPhone()) return pageHead(cur[1], esc(cur[4]), "", false) + `<div class="legacy">${cur[2]()}</div>`;
+  return pageHead(title, sub, `<div class="segc" role="tablist">${list.map(([k, label]) => `<button data-act="sub" data-k="${k}" aria-pressed="${k === cur[0]}">${label}</button>`).join("")}</div>`, tab === "results", tab === "system") + `<div class="legacy">${cur[2]()}</div>`;
 }
 const pResults = () => subPage("Results", "How the posted pieces did. The matrix by awareness step is in Journey.", RESULTS, "results");
 const pSystem = () => subPage("Settings & system", "The same for every business: the rules behind everything (they live in your notes), the agents and this app's settings.", SYSTEM, "system");
@@ -2351,10 +2368,29 @@ function connList() {
 }
 function pMore() {
   const r = (act, k, label, ico, sub = "") => `<div class="irow click" data-act="${act}" data-k="${k}" role="button" tabindex="0"><span class="lead" style="width:22px;color:var(--accent)">${ico}</span><div class="im"><div class="tt">${label}</div>${sub ? `<div class="mm">${sub}</div>` : ""}</div>${ICON.chev}</div>`;
+  const sys = (keys) => keys.map((key) => { const [k, l, , ic, d] = SYSTEM.find((x) => x[0] === key); return r("subgo", `system|${k}`, l, ICON[ic], k === "version" ? `v${VERSIONS[0][0]} · ${VERSIONS[0][1]}` : d); }).join("");
+  const x = syncState();
   return pageHead("More", "", "", false) + `
-    <section class="grp" style="margin-top:6px"><div class="ilist">${r("tab", "journey", "Journey", ICON.journey, "The matrix: awareness steps × channels")}${RESULTS.map(([k, l]) => r("subgo", `results|${k}`, `Results · ${l}`, ICON.results)).join("")}</div></section>
-    <section class="grp"><h2>Settings & system</h2><div class="ilist">${SYSTEM.map(([k, l]) => r("subgo", `system|${k}`, l, ICON.system)).join("")}</div></section>
-    <section class="grp"><h2>This device</h2><div class="ilist"><div class="irow"><span class="lead"><span class="dot ${syncState().st}"></span></span><div class="im"><div class="tt">${esc(syncState().t)}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="refresh">Refresh</button></div></div></section>`;
+    <section class="grp" style="margin-top:6px"><h2>Your content</h2><div class="ilist">${r("tab", "journey", "Journey", ICON.journey, "Which awareness steps are missing content")}${r("tab", "results", "Results", ICON.results, "How your posts and hooks did")}</div></section>
+    <section class="grp"><h2>How the system works</h2><div class="ilist">${sys(["overview", "agents", "businesses", "playbook", "blueprint"])}</div></section>
+    <section class="grp"><h2>This app</h2><div class="ilist">
+      <div class="irow"><span class="lead" style="width:22px;justify-content:center"><span class="dot ${x.st}"></span></span><div class="im"><div class="tt">${esc(x.t)}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="${x.act || "refresh"}">${x.b || "Refresh"}</button></div>
+      ${sys(["settings", "version"])}</div></section>`;
+}
+/* the published page is read again, past the browser's copy, and its version compared with this one */
+async function checkVersion() {
+  S.ver = { st: "busy" }; render();
+  try {
+    const t = await (await fetch(`${location.pathname}?v=${Date.now()}`, { cache: "no-store" })).text();
+    const v = (/Atalaya v(\d+\.\d+)/.exec(t) || [])[1]; if (!v) throw new Error("no version found");
+    S.ver = { st: v === VERSIONS[0][0] ? "ok" : "old", v };
+  } catch { S.ver = { st: "err" }; }
+  render();
+}
+function vVersion() {
+  const v = S.ver || {}, msg = { busy: "Checking…", ok: "You have the latest version.", old: `Version ${esc(v.v || "")} is out. Reload to get it.`, err: "Couldn't check. Look at your connection and try again." }[v.st] || "See if a newer one has been published.";
+  return `<section class="card"><h3>Atalaya v${VERSIONS[0][0]}</h3><p class="small muted" style="margin-top:4px">Published ${VERSIONS[0][1]}</p><p style="margin-top:10px" role="status">${msg}</p><div class="row" style="margin-top:10px">${v.st === "old" ? `<button class="b pri sm" data-act="reload">Reload now</button>` : `<button class="b sm" data-act="checkver">Check for a newer version</button>`}</div></section>
+  <section class="grp" style="margin-top:0"><h2>What changed</h2><div class="ilist">${VERSIONS.map(([n, d, t]) => `<div class="irow"><div class="im"><div class="tt">v${n} <span class="who">${d}</span></div><div class="mm">${esc(t)}</div></div></div>`).join("")}</div><p class="hint" style="margin-top:8px">Older versions are in the note Content - Atalaya, in 00_EduOS/09 Content/Content System.</p></section>`;
 }
 const PAGES = { foryou: pForYou, pipeline: pPipeline, journey: pJourney, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
 
@@ -2382,6 +2418,10 @@ function render() {
   const kb2 = document.getElementById("kb"); if (kb2 && keep) kb2.scrollLeft = keep;
   const sp = document.querySelector(".spick"); if (sp) { sp.scrollLeft = keepSp; const on = sp.querySelector('[aria-pressed="true"]'); if (on && (on.offsetLeft < sp.scrollLeft || on.offsetLeft + on.offsetWidth > sp.scrollLeft + sp.clientWidth)) sp.scrollLeft = Math.max(0, on.offsetLeft - 16); }
   document.querySelectorAll(".kcol[data-col] .kbody").forEach((b) => { const v = colTop[b.parentElement.dataset.col]; if (v) b.scrollTop = v; });
+  if (S.tab === "system" && isPhone()) document.querySelectorAll(".legacy table").forEach((t) => { // wide tables become a card per row
+    const h = [...t.querySelectorAll("thead th")].map((x) => x.textContent); if (h.length < 2) return;
+    t.classList.add("stk"); if (h.length === 2) t.classList.add("two"); t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => { td.dataset.l = h[i] || ""; }));
+  });
   layoutSticky(); renderSheet(); observeThumbs(); requestAnimationFrame(() => layoutSticky());
 }
 function layoutSticky() { // titles that stay put: board columns scroll inside; list titles and phone chips stick under the bar
@@ -2544,8 +2584,10 @@ function go(tab, sub) {
   if (tab === "studio" || tab === "new") return openNew();
   const m = LEGACY[tab]; if (m) { tab = m[0]; sub = sub || m[1]; }
   if (tab === "more" && !matchMedia("(max-width:760px)").matches) tab = "results";
+  const fromMore = S.tab === "more" && tab !== "more"; if (S.tab === "more") S.moreY = window.scrollY;
   S.tab = tab; if (sub) S.sub[tab] = sub; S.sheet = null; S.bizOpen = false;
-  history.replaceState(null, "", `#${tab}${(tab === "results" || tab === "system") ? `/${S.sub[tab]}` : ""}`);
+  // v5.18: opening something from More leaves a step behind, so the phone's own back button returns to More instead of leaving Atalaya
+  history[fromMore ? "pushState" : "replaceState"](fromMore ? { more: true } : null, "", `#${tab}${(tab === "results" || tab === "system") ? `/${S.sub[tab]}` : ""}`);
   render(); window.scrollTo({ top: 0 });
 }
 function stageGo(k) { S.tab = "pipeline"; S.pstage = k; history.replaceState(null, "", "#pipeline"); render(); window.scrollTo({ top: 0 });
@@ -2632,7 +2674,10 @@ document.addEventListener("click", (e) => {
   switch (a) {
     case "signin": return guarded(async () => { await signIn(); S.auth = "in"; S.expired = false; S.authMsg = ""; render(); await whoami(); await showCache(); await loadAll(); });
     case "tab": return go(k);
-    case "sub": S.sub[S.tab] = k; history.replaceState(null, "", `#${S.tab}/${k}`); return render();
+    case "sub": S.sub[S.tab] = k; history.replaceState(history.state, "", `#${S.tab}/${k}`); return render();
+    case "back": if (history.state?.more) return history.back(); return go("more");
+    case "checkver": return checkVersion();
+    case "reload": { location.replace(`${location.pathname}?v=${Date.now()}${location.hash}`); return; }
     case "subgo": { const [tab, sub] = k.split("|"); return go(tab, sub); }
     case "view": return go(k);
     case "bizmenu": S.bizOpen = !S.bizOpen; return render();
@@ -2777,6 +2822,12 @@ document.addEventListener("visibilitychange", () => {
 let wasPhone = matchMedia("(max-width:760px)").matches;
 document.fonts?.ready?.then(() => layoutSticky());
 addEventListener("resize", () => { layoutSticky(); const p = matchMedia("(max-width:760px)").matches; if (p !== wasPhone) { wasPhone = p; if (S.auth === "in" && !D) render(); } });
+
+addEventListener("popstate", () => {
+  const [h, sub] = location.hash.slice(1).split("/"), m = LEGACY[h]; if (!m) return;
+  S.tab = m[0]; if (sub || m[1]) S.sub[m[0]] = sub || m[1]; S.sheet = null; render();
+  if (S.auth === "in") window.scrollTo({ top: S.tab === "more" ? S.moreY || 0 : 0 });
+});
 
 /* ================= start ================= */
 (async function boot() {
