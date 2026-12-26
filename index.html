@@ -864,14 +864,186 @@ body.is-dragging #toast-root *{pointer-events:none!important}
 .flabel span{font-weight:400}
 .galmsg .mono{overflow-wrap:anywhere}
 html.lockpage,html.lockpage body{overflow:hidden;overscroll-behavior:none}
+/* ===== reel editor (v6.0) ===== */
+#ed-root:empty{display:none}
+.ed{--e0:#0f1113;--e1:#17191c;--e2:#202327;--e3:#2c3036;--el:#33383f;--et:#f1f3f5;--em:#9aa3ad;--ea:#2fc095;--hot:#ffd60a;position:fixed;inset:0;z-index:300;background:var(--e0);color:var(--et);display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:400 14px/1.4 Inter,system-ui,sans-serif;color-scheme:dark;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none}
+.ed button{font:600 13px/1.2 Inter,system-ui,sans-serif;color:var(--et);background:var(--e2);border:0;border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+.ed button:hover{background:var(--e3)}.ed button:disabled{opacity:.4;cursor:default}.ed button.pri{background:var(--ea);color:#00140e}.ed button.ghost{background:transparent}.ed button.bad{color:#ff8a80}.ed button.ic{width:36px;padding:0}.ed button[aria-pressed="true"]{background:#1e4a3d;color:#8ff0cf}
+.ed button:focus-visible,.ed input:focus-visible,.ed textarea:focus-visible,.ed select:focus-visible,.ed [tabindex]:focus-visible{outline:2px solid var(--ea);outline-offset:1px}
+.ed svg.ic{width:18px;height:18px}
+.ed input[type=text],.ed input[type=number],.ed textarea,.ed select{width:100%;box-sizing:border-box;background:var(--e0);border:1px solid var(--el);color:var(--et);border-radius:8px;padding:8px 10px;font:400 14px/1.4 Inter,system-ui,sans-serif;min-height:36px}
+.ed textarea{min-height:84px;resize:vertical}.ed input[type=range]{width:100%;accent-color:var(--ea);min-height:28px;margin:0}
+.ed-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--el);background:var(--e1);min-width:0}
+.ed-h .nm{min-width:0;flex:1}.ed-h .nm b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-st{font-size:12px;color:var(--em);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-st.bad{color:#ff8a80}.ed-st.ok{color:#8ff0cf}
+.ed-m{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.ed-v{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+.ed-stage{user-select:none;-webkit-user-select:none;position:relative;min-height:0;overflow:hidden;touch-action:none}
+.ed-scr{position:absolute;transform-origin:0 0;border-radius:26px;overflow:hidden;box-shadow:0 0 0 2px var(--el)}
+.ed-scr video{display:block;width:1080px;height:1920px;object-fit:contain;background:#000}
+.ed-box{position:absolute;border:2px solid var(--ea);border-radius:4px;pointer-events:none}.ed-box.un{border-style:dashed}
+.ed-tr{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;flex-wrap:wrap}.ed-tc{font-variant-numeric:tabular-nums;font-size:13px;color:var(--em);min-width:104px;text-align:center}
+.ed-p{border-left:1px solid var(--el);background:var(--e1);display:flex;flex-direction:column;min-height:0}
+.ed-tabs{display:flex;gap:4px;padding:8px}.ed-tabs button{flex:1}
+.ed-pb{overflow:auto;padding:4px 14px 20px;flex:1;overscroll-behavior:contain}
+.ed-pb h3{font-size:15px;margin:10px 0 2px}.ed-pb h4{font-size:12.5px;color:var(--em);margin:16px 0 6px;font-weight:600}.ed-pb p{margin:6px 0;color:var(--em);font-size:13px}.ed-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ed-row>*{flex:1 1 auto}
+.ed-f{display:grid;grid-template-columns:84px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:6px 0;font-size:13px}.ed-f input[type=number]{padding:6px 6px;min-height:32px}
+.ed-as{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ed-as button{flex-direction:column;height:auto;padding:6px;white-space:normal;font-weight:500;font-size:11.5px;overflow-wrap:anywhere}.ed-as img,.ed-as video{width:100%;height:56px;object-fit:cover;border-radius:5px;background:#fff}
+.ed-n{border:1px solid var(--el);border-radius:10px;padding:10px;margin:8px 0;background:var(--e0)}.ed-n p{color:var(--et);font-size:14px;margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.ed-n.done{opacity:.6}.ed-n .tm{color:var(--hot);background:transparent;min-height:28px;padding:0 4px}.ed-n small{color:var(--em)}
+.ed-t{border-top:1px solid var(--el);background:var(--e1);height:min(38vh,330px);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
+.ed-tt{display:flex;gap:6px;align-items:center;padding:6px 10px;overflow-x:auto;scrollbar-width:none}.ed-tt .sp{flex:1}.ed-tt input{max-width:120px;min-width:80px}
+.ed-ts{overflow:auto;position:relative;overscroll-behavior:contain}
+.ed-in{position:relative;min-width:100%}
+.ed-ru{position:sticky;top:0;height:26px;background:var(--e1);z-index:5;cursor:pointer;touch-action:none}.ed-ru i{position:absolute;top:8px;font:500 11px/1 Inter;font-style:normal;color:var(--em);border-left:1px solid var(--el);padding-left:4px;height:18px;pointer-events:none}
+.ed-ru button{position:absolute;top:0;width:24px;min-height:24px;height:24px;padding:0;margin-left:-12px;background:var(--hot)!important;color:#1b1600;border-radius:12px 12px 12px 2px;font-size:11px;z-index:2}
+.ed-g{position:relative;border-top:1px solid var(--el)}.ed-g>span{position:sticky;left:0;display:block;width:78px;padding:6px 8px;font-size:11.5px;color:var(--em);background:var(--e1);z-index:4;height:100%;box-sizing:border-box}
+.ed-c{position:absolute;height:24px;border-radius:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 11.5px/24px Inter,system-ui,sans-serif;padding:0 7px;box-sizing:border-box;cursor:grab;background:var(--cc);color:var(--ct);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+.ed-c.on{box-shadow:0 0 0 2px #fff;z-index:3;touch-action:none}.ed-c.off{opacity:.35;text-decoration:line-through}.ed-c canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.22}.ed-c b{position:relative;font-weight:500}
+.ed-c u{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(255,255,255,.75);display:none}.ed-c.on u{display:block}.ed-c u.l{left:0}.ed-c u.r{right:0}.ed-c.on.nt u{display:none}
+.ed-ph{position:absolute;top:0;bottom:0;width:2px;background:var(--hot);z-index:6;pointer-events:none}.ed-ph:before{content:"";position:sticky;top:0;display:block;width:12px;height:12px;margin-left:-5px;border-radius:50%;background:var(--hot)}
+.ed-wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:var(--em);padding:24px}
+.ed-dlg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-content:center;z-index:20;padding:16px}.ed-dlg>div{background:var(--e1);border:1px solid var(--el);border-radius:14px;padding:18px;max-width:420px}.ed-dlg h3{margin:0 0 6px;font-size:17px}.ed-dlg p{color:var(--em);margin:0 0 12px}
+.ed-mt{display:none}
+@media (max-width:900px){
+ .ed{grid-template-rows:auto minmax(0,1fr)}.ed-m{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,40%) auto minmax(0,1fr)}
+ .ed-tr{padding:4px 6px;gap:4px}.ed-mt{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--el);background:var(--e1)}.ed-mt button{flex:1;padding:0 6px}
+ .ed-m .ed-p{border:0;grid-row:3}.ed .ed-t{height:auto;border:0;grid-row:3}.ed-tabs{display:none}.ed:not([data-pane="time"]) .ed-t{display:none}.ed[data-pane="time"] .ed-p{display:none}
+ .ed input[type=text],.ed input[type=number],.ed textarea,.ed select{font-size:16px}.ed-h .wide{display:none}.ed-c{height:30px;line-height:30px}.ed-f{grid-template-columns:72px minmax(0,1fr) 72px}
+}
+.edth{width:40px!important;height:64px!important;flex:none}
 </style>
 </head>
 <body>
 <noscript>Atalaya needs JavaScript.</noscript>
 <div id="app"></div>
 <div id="drawer-root"></div>
+<div id="ed-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 <script src="https://accounts.google.com/gsi/client" async></script>
+<script id="reel-player">
+/* reel player: draws a reel.json at any second. The editor and the exporter use this same code, so what you see is what is exported. */
+const ReelPlayer = (() => {
+  const W = 1080, H = 1920, WAIT = 0.42;
+  const EASE = {
+    none: (p) => p, "power1.out": (p) => 1 - (1 - p) ** 2, "power2.in": (p) => p ** 3, "power2.out": (p) => 1 - (1 - p) ** 3,
+    "power2.inOut": (p) => p < .5 ? 4 * p ** 3 : 1 - ((-2 * p + 2) ** 3) / 2, "power3.inOut": (p) => p < .5 ? 8 * p ** 4 : 1 - ((-2 * p + 2) ** 4) / 2,
+  };
+  const cl = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+  const hex = (s) => { const m = /^#([0-9a-f]{6})$/i.exec(s); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+  function mix(a, b, p) {
+    if (typeof a === "number" && typeof b === "number") return a + (b - a) * p;
+    const x = hex(a), y = hex(b); if (x && y) return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * p)).join(",")})`;
+    const nb = String(b).match(/-?\d*\.?\d+/g) || []; let i = 0;
+    return String(a).replace(/-?\d*\.?\d+/g, (n) => { const t = nb[i++]; return t === undefined ? n : String(+n + (+t - +n) * p); });
+  }
+  // the project's own markup, with anything that could run removed
+  function clean(html) {
+    const d = new DOMParser().parseFromString(`<body>${html || ""}</body>`, "text/html");
+    d.querySelectorAll("script,iframe,object,embed,link,meta,base,form,foreignObject,animate,set").forEach((x) => x.remove());
+    d.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((a) => { if (/^on/i.test(a.name) || /^(src|href|xlink:href|action|formaction|srcdoc)$/i.test(a.name)) x.removeAttribute(a.name); }));
+    return d.body.innerHTML;
+  }
+  const isVideo = (name) => /\.(mp4|mov|webm|m4v)$/i.test(name || "");
+  function words(text) { // " / " = new line, *…* = accent
+    let acc = false; const out = [];
+    String(text).split(/\s*\/\s*|\n/).forEach((line, li) => line.split(/\s+/).filter(Boolean).forEach((w) => {
+      let a = acc; if (w.startsWith("*")) { a = acc = true; w = w.slice(1); }
+      if (w.includes("*")) { w = w.replace("*", ""); acc = false; }
+      out.push({ w, acc: a, line: li });
+    }));
+    return out;
+  }
+  function wordTimes(c, n) { // when each word appears, in seconds from the title's start
+    const t = c.wt || []; if (t.length === n) return t;
+    const a = t.length ? t[0] : 0, b = t.length ? t[t.length - 1] : Math.min(1.2, (c.e - c.s) * .6);
+    return Array.from({ length: n }, (_, i) => n < 2 ? a : a + (b - a) * i / (n - 1));
+  }
+  const BASE = `:host{all:initial}*{box-sizing:content-box}
+.rp{position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#141416;color:#F2EEE6;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+.rp-world,.rp-screen,.rp-top{position:absolute;left:0;top:0;width:10px;height:10px}.c{position:absolute;width:max-content;transform-origin:0 0}
+.rp-img{position:absolute;overflow:hidden;border-radius:18px;border:3px solid #2E2E35;box-shadow:0 30px 90px rgba(0,0,0,.7);background:#fff}
+.rp-img.bare{border:0;background:none;box-shadow:none}.rp-img img,.rp-img video{position:absolute;display:block;max-width:none}
+.rp-mk{position:absolute;background:rgba(255,45,61,.30);border-bottom:5px solid #FF2D3D;border-radius:4px;transform-origin:0 50%;mix-blend-mode:multiply}
+.rp-lab{position:absolute;left:0;top:-50px;white-space:nowrap;font:500 24px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#C3C8CF}
+.rp-title{position:absolute;font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;color:#F2EEE6;text-shadow:0 6px 30px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.8)}
+.rp-title span{display:inline-block;margin-right:.18em}.rp-title .a{color:#FF2D3D;font-style:italic}`;
+
+  function create(host, P, url) { // url(assetKey) → a URL the page can load
+    const root = host.shadowRoot || host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>${BASE}\n${String(P.css || "").replace(/<\/?style/gi, "").replace(/@import[^;]*;|url\([^)]*\)/gi, "")}</style><div class="rp"><div class="rp-bg"></div><div class="rp-world"></div><div class="rp-vign"></div><div class="rp-screen"></div><div class="rp-top"></div></div>`;
+    const $ = (s) => root.querySelector(s), world = $(".rp-world"), screen = $(".rp-screen"), top = $(".rp-top");
+    if (P.stage) world.innerHTML = clean(P.stage);
+    if (P.stage2) $(".rp-bg").outerHTML = clean(P.stage2);
+    const N = new Map(); let vids = [];
+    function draw(c) {
+      N.get(c.id)?.el.remove();
+      if (c.k === "audio" || c.k === "cam") return;
+      const el = document.createElement("div"); el.className = "c"; el.dataset.clip = c.id;
+      const n = { el, c };
+      if (c.k === "title") {
+        el.classList.add("rp-title"); const L = new Map(); n.w = [];
+        for (const x of words(c.text)) { if (!L.has(x.line)) { const d = document.createElement("div"); el.appendChild(d); L.set(x.line, d); } const s = document.createElement("span"); if (x.acc) s.className = "a"; s.textContent = x.w; L.get(x.line).appendChild(s); n.w.push(s); }
+        n.wt = wordTimes(c, n.w.length); el.style.width = `${c.w || 920}px`; el.style.fontSize = `${c.size || 100}px`; el.style.textAlign = c.align || "left";
+        if (c.color) el.style.color = c.color;
+      } else if (c.k === "obj") {
+        el.innerHTML = clean(c.html); if (c.w) el.style.width = `${c.w}px`; if (c.h) el.style.height = `${c.h}px`;
+        n.acts = new Map();
+        for (const a of [...(c.acts || [])].sort((x, y) => x.at - y.at)) {
+          const t = a.sel ? el.querySelector(a.sel) : el.firstElementChild || el; if (!t) continue;
+          if (!n.acts.has(t)) n.acts.set(t, { props: {}, text: [] }); const o = n.acts.get(t);
+          for (const [p, v] of Object.entries(a.p || {})) (o.props[p] ||= []).push({ at: a.at, d: a.d || .01, a: v[0], b: v[1], ease: EASE[a.ease] || EASE["power2.out"] });
+          if (a.text !== undefined) { if (!o.text.length) o.text.push({ at: -1, v: t.textContent }); o.text.push({ at: a.at, v: String(a.text) }); }
+        }
+      } else if (c.k === "img") {
+        const pad = c.frame === false ? 0 : 18, w = c.w || 874, A = P.assets[c.asset] || {}, sc = (w - 2 * pad) / (A.w || 1000), h = (A.h || 600) * sc;
+        el.innerHTML = `${c.caption ? `<div class="rp-lab"></div>` : ""}<div class="rp-img${pad ? "" : " bare"}" style="width:${w}px;height:${h + 2 * pad}px"></div>`;
+        if (c.caption) el.firstElementChild.textContent = c.caption;
+        const box = el.lastElementChild, m = document.createElement(isVideo(A.file) ? "video" : "img");
+        if (m.tagName === "VIDEO") { m.muted = true; m.playsInline = true; m.preload = "auto"; n.video = m; }
+        m.style.cssText = `width:${w - 2 * pad}px;height:${h}px;left:${pad}px;top:${pad}px`; m.src = url(c.asset) || ""; box.appendChild(m);
+        n.marks = (c.marks || []).map((q) => { const d = document.createElement("div"); d.className = "rp-mk"; d.style.cssText = `left:${pad + q.x * sc - 3}px;top:${pad + q.y * sc + 2}px;width:${q.w * sc + 6}px;height:${q.h * sc - 2}px`; box.appendChild(d); return { d, q }; });
+      }
+      (c.space === "top" || c.k === "title" ? top : c.space === "screen" ? screen : world).appendChild(el); N.set(c.id, n);
+    }
+    function order() { for (const c of P.clips) { const n = N.get(c.id); if (n) n.el.parentNode.appendChild(n.el); } vids = [...N.values()].filter((n) => n.video); }
+    function all() { for (const [, n] of N) n.el.remove(); N.clear(); P.clips.forEach(draw); order(); }
+    function camAt(t) {
+      const C = P.clips.filter((c) => c.k === "cam").sort((a, b) => a.s - b.s); let x = C[0]?.x ?? 540, y = C[0]?.y ?? 960;
+      for (const c of C.slice(1)) { if (t < c.s) break; const d = c.e - c.s, p = d <= .02 ? 1 : EASE["power3.inOut"](cl((t - c.s) / d)); x += (c.x - x) * p; y += (c.y - y) * p; }
+      return [x, y];
+    }
+    let T = 0;
+    function seek(t, playing) {
+      T = t; const [cx, cy] = camAt(t); world.style.transform = `translate(${540 - cx}px,${960 - cy}px)`;
+      for (const [, n] of N) {
+        const c = n.c, on = !c.off && t >= c.s - 1e-6 && t < c.e - 1e-6; n.el.style.display = on ? "" : "none"; if (!on) { if (n.video && !n.video.paused) n.video.pause(); continue; }
+        const dt = t - c.s, left = c.e - t; let op = 1, blur = 0;
+        const din = c.k === "title" ? 0 : c.in ?? .25, dout = c.out ?? (c.k === "title" ? .18 : .2);
+        if (din > 0 && dt < din) { const p = EASE["power2.out"](dt / din); op = p; blur = (1 - p) * 6; }
+        if (dout > 0 && left < dout) { const p = EASE["power2.in"](1 - left / dout); op *= 1 - p; if (c.k === "title") blur = Math.max(blur, p * 8); }
+        n.el.style.opacity = op; n.el.style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : "";
+        n.el.style.transform = `translate(${c.x || 0}px,${c.y || 0}px) scale(${c.sc ?? 1})${c.rot ? ` rotate(${c.rot}deg)` : ""}`;
+        if (n.w) n.w.forEach((s, i) => { const p = EASE["power1.out"](cl((dt - n.wt[i]) / .16)), full = c.dim ? WAIT : 1; if (c.wait) { s.style.opacity = WAIT + (full - WAIT) * p; s.style.filter = ""; } else { s.style.opacity = p * full; s.style.filter = p < 1 ? `blur(${(6 * (1 - p)).toFixed(2)}px)` : ""; } });
+        if (n.acts) for (const [el, o] of n.acts) {
+          for (const [p, L] of Object.entries(o.props)) { let v = L[0].a; for (const a of L) { if (dt < a.at) break; v = mix(a.a, a.b, a.ease(cl((dt - a.at) / a.d))); } el.style[p] = v; }
+          if (o.text.length) { let v = o.text[0].v; for (const a of o.text) if (dt >= a.at) v = a.v; if (el.textContent !== v) el.textContent = v; }
+        }
+        if (n.marks) for (const { d, q } of n.marks) d.style.transform = `scaleX(${cl((dt - q.s) / Math.max(.05, q.e - q.s))})`;
+        if (n.video) { const v = n.video, L = v.duration || 0, want = (c.from || 0) + dt, vt = L ? want % L : want; if (playing) { if (Math.abs(v.currentTime - vt) > .2) v.currentTime = vt; if (v.paused) v.play().catch(() => {}); } else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - vt) > .012) v.currentTime = vt; } }
+      }
+    }
+    // resolves when every image is decoded and every video is on its frame (used by the exporter)
+    async function settle() {
+      const w = [];
+      for (const n of N.values()) { for (const im of n.el.querySelectorAll("img")) if (!im.complete) w.push(new Promise((r) => { im.onload = im.onerror = r; })); }
+      for (const n of vids) if (n.el.style.display !== "none" && (n.video.seeking || n.video.readyState < 2)) w.push(new Promise((r) => { const f = () => r(); n.video.addEventListener("seeked", f, { once: true }); n.video.addEventListener("loadeddata", f, { once: true }); setTimeout(f, 3000); }));
+      await Promise.all(w);
+    }
+    all();
+    return { root, seek, settle, camAt, refresh: all, redraw(c) { draw(c); order(); }, node: (id) => N.get(id)?.el, get t() { return T; }, vids: () => vids };
+  }
+  return { create, words, wordTimes, clean, isVideo, W, H };
+})();
+</script>
 <script>
 (() => {
 /* ================= settings ================= */
@@ -885,6 +1057,7 @@ const CONFIG = {
 };
 /* the versions, newest first: the first one is this page. "Version" (More, or the bottom of the sidebar) shows them; a new version adds its line here */
 const VERSIONS = [
+  ["6.0", "26 Dec 2026", "The Editor: open a reel piece by piece, change or replace any element on a timeline, and leave comments on the exact second. Every other video can be watched and commented the same way."],
   ["5.18", "25 Dec 2026", "More and Settings & system rebuilt: one page per item, one icon each, the way back always visible. This Version page. Overview and Agents rewritten to match how the system works today."],
   ["5.17", "25 Dec 2026", "The page says when you are looking at a saved copy and shows its progress. One note that fails no longer stops the update."],
   ["5.16", "25 Dec 2026", "Linguonary goes to Instagram and Facebook. In Ready to post, the pieces with a date come first."],
@@ -1363,7 +1536,7 @@ async function loadAll() {
     if (S.lane !== "all" && !laneOf(S.lane)) S.lane = "all";
   } catch (e) { if (!(e instanceof AuthError)) S.loadErr = e.message || String(e); throw e; }
   finally { S.loading = false; S.progress = ""; if (S.loadErr) render(); }
-  render();
+  render(); edRoute();
 }
 
 /* ================= changes you make ================= */
@@ -1697,6 +1870,7 @@ const byChat = (key) => laneOf(key)?.code === "LG";
 const paceOf = (key) => PACE[laneOf(key)?.code] || "all";
 const SVG = (d, cls = "ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  editor: SVG('<rect x="3" y="4" width="18" height="9" rx="2"/><path d="M3 17h8M14 17h7M3 21h4M10 21h11"/>'),
   foryou: SVG('<path d="M3 13.5h4.5l1.8 2.8h5.4l1.8-2.8H21"/><path d="M5.2 5h13.6L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5.5z"/>'),
   pipeline: SVG('<rect x="3" y="4" width="5" height="16" rx="1.6"/><rect x="10" y="4" width="5" height="11" rx="1.6"/><rect x="17" y="4" width="4" height="7" rx="1.6"/>'),
   journey: SVG('<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/>'),
@@ -2129,7 +2303,7 @@ const stepTagS = (n) => n.awareness ? `<span class="step s${STEP[n.awareness].n}
 /* ---- page frame ---- */
 function bizBtn() { return `<button class="bizbtn" data-act="bizpick">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>`; }
 function pageHead(title, sub, tools = "", biz = true, stack = false) {
-  return `<header class="topbar${stack ? " stack" : ""}">${["journey", "results", "system"].includes(S.tab) ? `<button class="backbtn" data-act="back">${ICON.left}More</button>` : ""}<div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}<div class="syncslot" data-sync="bar">${syncBar()}</div></header>`;
+  return `<header class="topbar${stack ? " stack" : ""}">${["journey", "results", "system", "editor"].includes(S.tab) ? `<button class="backbtn" data-act="back">${ICON.left}More</button>` : ""}<div class="tline"><h1 class="pgtitle">${esc(title)}</h1>${biz ? bizBtn() : ""}</div>${sub ? `<div class="pgsub">${sub}</div>` : ""}${tools ? `<div class="tools">${tools}</div>` : ""}<div class="syncslot" data-sync="bar">${syncBar()}</div></header>`;
 }
 const head = (title, sub, extra = "") => `<div class="lhead">${sub ? `<p>${sub}</p>` : "<span></span>"}${extra ? `<div class="tools">${extra}</div>` : ""}</div>`;
 const youCount = (N) => N.filter((n) => stageOf(n) === "review" || (stageOf(n) === "making" && n.status === "record")).length;
@@ -2141,7 +2315,7 @@ function sidebar() {
     <div class="brandrow">${TOWER}<span class="wordmark">Atalaya</span></div>
     <button class="b pri newbtn" data-act="new">${ICON.plus}New idea</button>
     <div class="bizsel"><div class="sbhead" style="margin-top:0">Business</div><button class="bizcur" data-act="bizmenu" aria-haspopup="menu" aria-expanded="${S.bizOpen}">${bdot(S.lane)}<span class="trunc">${esc(bname(S.lane))}</span>${ICON.down}</button>${menu}</div>
-    <nav aria-label="Screens">${item("foryou", "For You", you, true)}${item("pipeline", "Pipeline")}${item("journey", "Journey")}${item("calendar", "Calendar")}${item("results", "Results")}</nav>
+    <nav aria-label="Screens">${item("foryou", "For You", you, true)}${item("pipeline", "Pipeline")}${item("journey", "Journey")}${item("editor", "Editor")}${item("calendar", "Calendar")}${item("results", "Results")}</nav>
     <div class="sbbottom">${item("system", "Settings & system")}<div class="sbfoot" id="sync">${syncLine()}</div><button class="verline" data-act="subgo" data-k="system|version">Atalaya v${VERSIONS[0][0]}</button></div>
   </aside>`;
 }
@@ -2168,7 +2342,7 @@ function syncLine() {
 }
 function tabbar() {
   const you = youCount(scope());
-  const t = (tab, label, extra = "") => `<button data-act="tab" data-k="${tab}" aria-current="${S.tab === tab || (tab === "more" && ["results", "system", "journey"].includes(S.tab))}">${ICON[tab]}<span>${label}</span>${extra}</button>`;
+  const t = (tab, label, extra = "") => `<button data-act="tab" data-k="${tab}" aria-current="${S.tab === tab || (tab === "more" && ["results", "system", "journey", "editor"].includes(S.tab))}">${ICON[tab]}<span>${label}</span>${extra}</button>`;
   return `<nav class="tabbar" aria-label="Screens">${t("foryou", "For You", you ? `<span class="badge">${you}</span>` : "")}${t("pipeline", "Pipeline")}<button class="plus" data-act="new" aria-label="New idea"><span class="pc2">${ICON.plus}</span></button>${t("calendar", "Calendar")}${t("more", "More")}</nav>`;
 }
 
@@ -2371,7 +2545,7 @@ function pMore() {
   const sys = (keys) => keys.map((key) => { const [k, l, , ic, d] = SYSTEM.find((x) => x[0] === key); return r("subgo", `system|${k}`, l, ICON[ic], k === "version" ? `v${VERSIONS[0][0]} · ${VERSIONS[0][1]}` : d); }).join("");
   const x = syncState();
   return pageHead("More", "", "", false) + `
-    <section class="grp" style="margin-top:6px"><h2>Your content</h2><div class="ilist">${r("tab", "journey", "Journey", ICON.journey, "Which awareness steps are missing content")}${r("tab", "results", "Results", ICON.results, "How your posts and hooks did")}</div></section>
+    <section class="grp" style="margin-top:6px"><h2>Your content</h2><div class="ilist">${r("tab", "editor", "Editor", ICON.editor, "Change any element of a reel, comment on the exact second")}${r("tab", "journey", "Journey", ICON.journey, "Which awareness steps are missing content")}${r("tab", "results", "Results", ICON.results, "How your posts and hooks did")}</div></section>
     <section class="grp"><h2>How the system works</h2><div class="ilist">${sys(["overview", "agents", "businesses", "playbook", "blueprint"])}</div></section>
     <section class="grp"><h2>This app</h2><div class="ilist">
       <div class="irow"><span class="lead" style="width:22px;justify-content:center"><span class="dot ${x.st}"></span></span><div class="im"><div class="tt">${esc(x.t)}</div><div class="mm">${S.notes.length} notes${S.email ? ` · ${esc(S.email)}` : ""}</div></div><button class="b sm" data-act="${x.act || "refresh"}">${x.b || "Refresh"}</button></div>
@@ -2392,7 +2566,7 @@ function vVersion() {
   return `<section class="card"><h3>Atalaya v${VERSIONS[0][0]}</h3><p class="small muted" style="margin-top:4px">Published ${VERSIONS[0][1]}</p><p style="margin-top:10px" role="status">${msg}</p><div class="row" style="margin-top:10px">${v.st === "old" ? `<button class="b pri sm" data-act="reload">Reload now</button>` : `<button class="b sm" data-act="checkver">Check for a newer version</button>`}</div></section>
   <section class="grp" style="margin-top:0"><h2>What changed</h2><div class="ilist">${VERSIONS.map(([n, d, t]) => `<div class="irow"><div class="im"><div class="tt">v${n} <span class="who">${d}</span></div><div class="mm">${esc(t)}</div></div></div>`).join("")}</div><p class="hint" style="margin-top:8px">Older versions are in the note Content - Atalaya, in 00_EduOS/09 Content/Content System.</p></section>`;
 }
-const PAGES = { foryou: pForYou, pipeline: pPipeline, journey: pJourney, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
+const PAGES = { editor: () => pEditor(), foryou: pForYou, pipeline: pPipeline, journey: pJourney, calendar: pCalendar, results: pResults, system: pSystem, more: pMore };
 
 /* ---- sign-in, loading ---- */
 function vSignIn() {
@@ -2469,6 +2643,7 @@ function pieceSheet(n, fb) {
   const obs = `obsidian://open?vault=${encodeURIComponent(CONFIG.obsidianVault)}&file=${encodeURIComponent(n.path.replace(/\.md$/i, ""))}`;
   const props = Object.entries(n.fm).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") : v).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1") || "—"}</dd>`).join("");
   const step = `<section class="sec"><h3>Awareness step</h3>${n.awareness ? `<p class="pwhy" style="margin-bottom:8px">${stepTagS(n)} ${n.awStatus === "confirmed" ? "You set this step." : `Set by ${byChat(n.lane) ? "Claude" : "Jorge"}${n.fm.awareness_why ? `: ${esc(stripMd(String(n.fm.awareness_why)))}` : "."}`}</p>` : `<p class="hint" style="margin:0 0 8px">No step yet.</p>`}<div class="row2" style="margin-top:0"><select id="d-step" class="tsel" style="flex:1 1 200px"><option value="">No step</option>${STEPS.map((x) => `<option value="${x.key}" ${n.awareness === x.key ? "selected" : ""}>${x.n}. ${x.name}</option>`).join("")}</select><button class="b" data-act="savestep" data-id="${id}">Change</button></div></section>`;
+  if (isVideoPiece(n) && s !== "posted") A.unshift(`<button class="b lg${s === "review" ? "" : " pri"}" data-act="edit" data-id="${id}">${canEdit(n) ? "Open in the editor" : "Watch and comment"}</button>`);
   const actions = A.length ? `<div class="actions">${A.join("")}</div>` : "";
   const vs = voiceWaiting(n) ? voiceScript(n) : "", vf = voiceFile(n);
   const voiceSec = vs && voiceByJorge(n) ? `<section class="sec mdbody" id="voicesec"><h3>Voice script</h3><p class="hint" style="margin:0 0 8px">Jorge generates this voice with ElevenLabs (voice Nacho) and saves it as <b>${esc(vf.name)}.mp3</b> in <code>${esc(vf.dir)}</code>. Nothing to record.</p>${md(vs)}</section>` : vs ? `<section class="sec mdbody" id="voicesec"><h3>Your voice</h3><p class="hint" style="margin:0 0 8px">Record it on your phone, save the audio as <b>${esc(vf.name)}</b> in <code>${esc(vf.dir)}</code> and tap «I recorded the voice». The reel is built with your voice and subtitles that follow it.</p>${md(vs)}</section>` : "";
@@ -2579,7 +2754,7 @@ function toast(msg, opts = {}) {
 }
 
 /* ---- navigation ---- */
-const LEGACY = { today: ["foryou"], foryou: ["foryou"], board: ["pipeline"], ideas: ["pipeline"], pipeline: ["pipeline"], calendar: ["calendar"], measure: ["results", "posts"], hooks: ["results", "hooks"], journey: ["journey"], overview: ["system", "overview"], blueprint: ["system", "blueprint"], playbook: ["system", "playbook"], businesses: ["system", "businesses"], agents: ["system", "agents"], settings: ["system", "settings"], results: ["results"], system: ["system"], more: ["more"] };
+const LEGACY = { editor: ["editor"], today: ["foryou"], foryou: ["foryou"], board: ["pipeline"], ideas: ["pipeline"], pipeline: ["pipeline"], calendar: ["calendar"], measure: ["results", "posts"], hooks: ["results", "hooks"], journey: ["journey"], overview: ["system", "overview"], blueprint: ["system", "blueprint"], playbook: ["system", "playbook"], businesses: ["system", "businesses"], agents: ["system", "agents"], settings: ["system", "settings"], results: ["results"], system: ["system"], more: ["more"] };
 function go(tab, sub) {
   if (tab === "studio" || tab === "new") return openNew();
   const m = LEGACY[tab]; if (m) { tab = m[0]; sub = sub || m[1]; }
@@ -2674,6 +2849,7 @@ document.addEventListener("click", (e) => {
   switch (a) {
     case "signin": return guarded(async () => { await signIn(); S.auth = "in"; S.expired = false; S.authMsg = ""; render(); await whoami(); await showCache(); await loadAll(); });
     case "tab": return go(k);
+    case "edit": return note && openEditor(note);
     case "sub": S.sub[S.tab] = k; history.replaceState(history.state, "", `#${S.tab}/${k}`); return render();
     case "back": if (history.state?.more) return history.back(); return go("more");
     case "checkver": return checkVersion();
@@ -2823,15 +2999,402 @@ let wasPhone = matchMedia("(max-width:760px)").matches;
 document.fonts?.ready?.then(() => layoutSticky());
 addEventListener("resize", () => { layoutSticky(); const p = matchMedia("(max-width:760px)").matches; if (p !== wasPhone) { wasPhone = p; if (S.auth === "in" && !D) render(); } });
 
+addEventListener("hashchange", () => edRoute());
 addEventListener("popstate", () => {
+  if (ED && !/^#edit\//.test(location.hash)) closeEditor(true);
   const [h, sub] = location.hash.slice(1).split("/"), m = LEGACY[h]; if (!m) return;
   S.tab = m[0]; if (sub || m[1]) S.sub[m[0]] = sub || m[1]; S.sheet = null; render();
   if (S.auth === "in") window.scrollTo({ top: S.tab === "more" ? S.moreY || 0 : 0 });
 });
 
+/* ================= the reel editor (v6.0) =================
+   Opens <piece folder>/editor/reel.json (the note's `editor:` line), saves every change back to Drive, and leaves notes for Jorge.
+   A video without that file opens in "watch and comment" mode. */
+const VIDEO_F = ["Reel", "Faceless reel", "Short", "Long video"];
+const vidFolderPath = (n) => String(n.fm.editor || "").trim();
+const canEdit = (n) => !!vidFolderPath(n);
+const isVideoPiece = (n) => n.stage !== "ideas" && (canEdit(n) || (VIDEO_F.includes(fmtShort(n)) && !!n.design));
+let ED = null;
+const GROUPS = [["title", "Titles", "#8f7bff", "#100a33"], ["obj", "Screens", "#39c06f", "#03210f"], ["img", "Images", "#f2a33a", "#2b1700"], ["cam", "Camera", "#c0c7cf", "#14181c"], ["voice", "Voice", "#5aa7ff", "#03193a"], ["sfx", "Effects", "#36c6c0", "#00211f"]];
+const grp = (c) => c.k === "audio" ? c.g : c.k;
+const eR = (v) => Math.round(v * 1000) / 1000;
+const tcode = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}.${Math.floor((t % 1) * 10)}`;
+const edQ = (s) => document.querySelector(`#ed-root ${s}`);
+const edClip = (id = ED?.sel) => ED?.P?.clips.find((c) => c.id === id) || null;
+async function fileBlob(id, type) { const b = await (await api(`/drive/v3/files/${encodeURIComponent(id)}?alt=media`)).blob(); return type ? new Blob([b], { type }) : b; }
+async function createFile(parent, name, blob) {
+  const b = `whs${Math.random().toString(36).slice(2)}`, type = blob.type || "application/octet-stream";
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent], mimeType: type })}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, blob, `\r\n--${b}--`]);
+  return (await api(`/upload/drive/v3/files?uploadType=multipart&fields=${FIELDS}`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body })).json();
+}
+const mediaType = (n) => ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", wav: "audio/wav", mp3: "audio/mpeg", m4a: "audio/mp4", woff2: "font/woff2" }[String(n).split(".").pop().toLowerCase()] || "application/octet-stream");
+
+async function openEditor(n) {
+  if (ED) closeEditor(true);
+  S.sheet = null; renderSheet();
+  ED = { id: n.fileId, key: n.id || n.fileId, mode: canEdit(n) ? "edit" : "watch", st: "load", msg: "Opening the reel…", t: 0, z: isPhone() ? 46 : 60, sel: "", tab: "edit", pane: "time", hist: [], fut: [], url: {}, buf: {}, dirty: false, notes: [] };
+  document.body.style.overflow = "hidden"; history.replaceState(history.state, "", `#edit/${encodeURIComponent(ED.key)}`); edShell();
+  const me = ED;
+  try {
+    if (me.mode === "edit") await edLoad(me); else await edLoadVideo(me, n);
+    if (ED !== me) return; me.st = "ok"; edShell(); edMount();
+    me.poll = setInterval(edPoll, 8000);
+  } catch (e) { if (ED !== me) return; me.st = "err"; me.msg = e.message || String(e); if (e instanceof AuthError) { me.auth = true; S.expired = true; } edShell(); }
+}
+async function edLoad(me) {
+  const n = S.notes.find((x) => x.fileId === me.id), folder = await resolveFolder(vidFolderPath(n)); if (!folder) throw new Error(`Couldn't find the editor folder in Drive: ${vidFolderPath(n)}`);
+  const kids = await children(folder), f = kids.find((k) => k.name === "reel.json"), m = kids.find((k) => isFolder(k) && k.name === "media");
+  if (!f || !m) throw new Error("The editor folder is missing reel.json or its media folder.");
+  me.file = f; me.media = m.id; me.orig = kids.find((k) => k.name === "reel.original.json") || null;
+  me.P = JSON.parse(await getText(f.id)); if (!/^atalaya-reel\/1$/.test(me.P.format)) throw new Error("This reel was made for a newer Atalaya. Reload the page.");
+  const back = edDraft(me.key); if (back && back.md5 === f.md5Checksum) { me.P = back.P; me.dirty = true; } else if (back) me.lost = back;
+  await edAssets(me, true);
+}
+async function edAssets(me, first) {
+  const files = await children(me.media); me.files = files; const by = new Map(files.map((x) => [x.name, x])); me.miss = [];
+  const need = new Set(me.P.clips.filter((c) => c.asset).map((c) => c.asset)); let done = 0;
+  const all = Object.entries(me.P.assets).filter(([k]) => !me.url[k]);
+  if (first) for (const f of me.P.fonts || []) { const x = by.get(f.file); if (x) { try { const ff = new FontFace(f.family, await (await fileBlob(x.id)).arrayBuffer(), { weight: String(f.weight), style: f.style }); document.fonts.add(await ff.load()); } catch (e) { console.warn("Atalaya: font", f.file, e); } } }
+  await pool(all, 4, async ([k, a]) => {
+    const x = by.get(a.file); if (!x) { if (need.has(k)) me.miss.push(a.file); return; }
+    const b = await fileBlob(x.id, mediaType(a.file)); me.url[k] = URL.createObjectURL(b);
+    if (/^audio/.test(mediaType(a.file))) me.buf[k] = await b.arrayBuffer().then((d) => edAC().decodeAudioData(d)).catch(() => null);
+    done++; if (first && ED === me) { me.msg = `Reading the pieces ${done} of ${all.length}…`; const w = edQ(".ed-wait p"); if (w) w.textContent = me.msg; }
+  });
+}
+async function edLoadVideo(me, n) {
+  const folder = await designFolder(n); if (!folder) throw new Error("Couldn't find this piece's folder in Drive.");
+  const mp4 = (await children(folder)).filter((k) => /\.(mp4|mov|m4v)$/i.test(k.name)), named = (/FINAL:\s*(.+?\.(?:mp4|mov|m4v))/i.exec(String(n.fm.assets_path || "")) || [])[1];
+  const f = mp4.find((k) => k.name === named) || mp4.sort((a, b) => b.modifiedTime.localeCompare(a.modifiedTime))[0]; if (!f) throw new Error("There's no video in this piece's folder yet.");
+  me.msg = "Loading the video…"; const w = edQ(".ed-wait p"); if (w) w.textContent = me.msg;
+  me.vname = f.name; me.vurl = URL.createObjectURL(await fileBlob(f.id, mediaType(f.name))); me.notes = edDraft(me.key)?.notes || [];
+}
+const edDraft = (k) => { try { return JSON.parse(ls.get(`atalaya.edit.${k}`) || "null"); } catch { return null; } };
+const edKeep = () => { if (!ED) return; ls.set(`atalaya.edit.${ED.key}`, JSON.stringify(ED.mode === "edit" ? { P: ED.P, md5: ED.file.md5Checksum, at: Date.now() } : { notes: ED.notes })); };
+let edCtx = null; const edAC = () => edCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+
+function closeEditor(quiet) {
+  if (!ED) return; const me = ED; if (me.dirty) { edKeep(); edSave(); }
+  edPause(); clearInterval(me.poll); clearTimeout(me.saveT); cancelAnimationFrame(me.raf); me.ro?.disconnect(); Object.values(me.url).forEach((u) => URL.revokeObjectURL(u)); if (me.vurl) URL.revokeObjectURL(me.vurl);
+  ED = null; document.getElementById("ed-root").innerHTML = ""; document.body.style.overflow = "";
+  if (!quiet) { history.replaceState(history.state, "", `#${S.tab}`); render(); }
+}
+/* ---- saving: a second after the last change; never over a newer file ---- */
+function edTouch() { ED.dirty = true; ED.P.rev = (ED.P.rev || 0) + 1; edKeep(); edStatus(); clearTimeout(ED.saveT); ED.saveT = setTimeout(edSave, 1000); }
+async function edSave(force) {
+  const me = ED; if (!me || me.mode !== "edit" || !me.dirty || me.saving) return; me.saving = true; edStatus(); const rev = me.P.rev, text = JSON.stringify(me.P, null, 1);
+  try {
+    const now = await (await api(`/drive/v3/files/${encodeURIComponent(me.file.id)}?fields=${FIELDS}`)).json();
+    if (!force && now.md5Checksum && me.file.md5Checksum && now.md5Checksum !== me.file.md5Checksum) { me.conflict = now; return; }
+    const meta = await (await api(`/upload/drive/v3/files/${encodeURIComponent(me.file.id)}?uploadType=media&fields=${FIELDS}`, { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: text })).json();
+    me.file = { ...me.file, ...meta }; me.err = ""; me.savedAt = Date.now(); if (me.P.rev === rev) { me.dirty = false; ls.del(`atalaya.edit.${me.key}`); } else edKeep0(me);
+  } catch (e) { me.err = e.message; me.auth = e instanceof AuthError; if (me.auth) S.expired = true; }
+  finally { me.saving = false; if (ED === me) { edStatus(); if (me.conflict) edConflict(); else if (me.dirty && !me.err) { clearTimeout(me.saveT); me.saveT = setTimeout(edSave, 600); } } }
+}
+const edKeep0 = (me) => ls.set(`atalaya.edit.${me.key}`, JSON.stringify({ P: me.P, md5: me.file.md5Checksum, at: Date.now() }));
+/* what Jorge changes while the editor is open shows up here on its own */
+async function edPoll() {
+  const me = ED; if (!me || document.visibilityState !== "visible" || me.saving || me.conflict || me.auth || me.drag || me.pollBusy) return;
+  if (me.dirty) { if (me.err) edSave(); return; } if (me.mode !== "edit") return;
+  me.pollBusy = true;
+  try {
+    const now = await (await api(`/drive/v3/files/${encodeURIComponent(me.file.id)}?fields=${FIELDS}`)).json();
+    if (ED !== me || me.dirty || me.saving || me.drag || now.md5Checksum === me.file.md5Checksum) return;
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "") && document.activeElement.value) { me.wants = true; return edStatus(); }
+    await edTake(now); toast("Jorge updated this reel. You're seeing the new one.");
+  } catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; edStatus(); } } finally { me.pollBusy = false; }
+}
+async function edTake(now) { const me = ED; edPause(); const P = JSON.parse(await getText(now.id)); if (ED !== me) return; me.P = P; me.file = { ...me.file, ...now }; me.dirty = false; me.conflict = null; me.wants = false; me.err = ""; me.hist = []; me.fut = []; ls.del(`atalaya.edit.${me.key}`); await edAssets(me); edMount(); edStatus(); }
+function edConflict() { edDialog("This reel changed somewhere else", "Jorge or another device saved a newer version while you were editing. Which one stays?", [["Load the newer one", "edtake", ""], ["Keep mine", "edforce", "pri"]]); }
+function edDialog(h, p, B) { document.querySelector(".ed-dlg")?.remove(); edQ(".ed").insertAdjacentHTML("beforeend", `<div class="ed-dlg" role="dialog" aria-modal="true" aria-label="${esc(h)}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="ed-row">${B.map(([l, a, c]) => `<button data-ed="${a}" class="${c}">${esc(l)}</button>`).join("")}</div></div></div>`); edQ(".ed-dlg button.pri, .ed-dlg button")?.focus(); }
+function edStatus() {
+  const el = edQ(".ed-st"); if (!el) return; const me = ED; let t = "", c = "";
+  if (me.mode === "watch") t = `${me.vname || ""} · watch and comment`;
+  else if (me.auth) { t = "Your Google session ended. Your changes are kept on this device."; c = "bad"; } else if (me.err) { t = `Not saved yet: ${me.err} Trying again.`; c = "bad"; }
+  else if (me.wants) t = "Jorge has a newer version: it loads when you leave the text box."; else if (me.saving || me.dirty) t = "Saving…"; else { t = "Saved in Drive"; c = "ok"; }
+  el.textContent = t; el.className = `ed-st ${c}`; const s = edQ("[data-ed=signin]"); if (s) s.hidden = !me.auth;
+}
+
+/* ---- screen ---- */
+const EI = { play: SVG('<path d="M7 4.500v15l12-7.500z"/>'), pause: SVG('<path d="M8 5v14M16 5v14"/>'), undo: SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: SVG('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'), note: SVG('<path d="M4 5h16v11H9l-5 4z"/>') };
+function edShell() {
+  const root = document.getElementById("ed-root"), n = S.notes.find((x) => x.fileId === ED.id), E = ED.mode === "edit";
+  if (ED.st !== "ok") { root.innerHTML = `<div class="ed"><div class="ed-h"><button data-ed="close">${ICON.left}Close</button><div class="nm"><b>${esc(n?.title || "")}</b></div></div><div style="position:relative"><div class="ed-wait">${ED.st === "load" ? `<span class="spin" style="margin:auto"></span>` : ""}<p role="status">${esc(ED.msg)}</p>${ED.auth ? `<button class="pri" data-ed="signin">Sign in again</button>` : ED.st === "err" ? `<button data-ed="retry">Try again</button>` : ""}</div></div></div>`; return; }
+  root.innerHTML = `<div class="ed" data-pane="${E ? "time" : "notes"}" role="dialog" aria-modal="true" aria-label="Reel editor">
+  <div class="ed-h"><button data-ed="close" aria-label="Close the editor">${ICON.left}<span class="wide">Close</span></button><div class="nm"><b>${esc(n.title)}</b><span class="ed-st" role="status"></span></div><button class="pri" data-ed="signin" hidden>Sign in</button>
+    ${E ? `<button class="ic" data-ed="undo" aria-label="Undo">${EI.undo}</button><button class="ic wide" data-ed="redo" aria-label="Redo">${EI.redo}</button>` : ""}<button class="pri" data-ed="finish">${E ? "Finish" : "Send notes"}</button></div>
+  <div class="ed-m"><div class="ed-v"><div class="ed-stage"><div class="ed-scr">${E ? `<div class="ed-host" style="width:1080px;height:1920px"></div>` : `<video playsinline preload="auto" src="${ED.vurl}"></video>`}</div><div class="ed-box" hidden></div></div>
+    <div class="ed-tr"><button class="ic" data-ed="back" aria-label="Back one second">−1</button><button class="ic pri" data-ed="play" aria-label="Play">${EI.play}</button><button class="ic" data-ed="fwd" aria-label="Forward one second">+1</button><span class="ed-tc"></span><button data-ed="note">${EI.note}Comment here</button>${E ? "" : `<input type="range" class="ed-seek" min="0" max="1000" value="0" aria-label="Position in the video">`}</div></div>
+    <div class="ed-mt">${E ? `<button data-ed="pane" data-k="time">Timeline</button><button data-ed="pane" data-k="edit">Edit</button>` : ""}<button data-ed="pane" data-k="notes">Comments</button></div>
+    <div class="ed-p">${E ? `<div class="ed-tabs"><button data-ed="tab" data-k="edit">Edit</button><button data-ed="tab" data-k="notes">Comments</button></div>` : ""}<div class="ed-pb"></div></div>
+    ${E ? "" : ""}</div>
+  ${E ? `<div class="ed-t"><div class="ed-tt"><button data-ed="split">Split</button><button data-ed="dup">Duplicate</button><button data-ed="hide">Hide</button><button data-ed="cut" title="Removes this stretch of the whole reel and closes the gap">Cut from reel</button><span class="sp"></span><input type="range" class="ed-z" min="14" max="260" value="${ED.z}" aria-label="Timeline zoom"></div><div class="ed-ts" tabindex="0" aria-label="Timeline"><div class="ed-in"></div></div></div>` : ""}</div>`;
+  if (E && matchMedia("(max-width:900px)").matches) edQ(".ed-m").appendChild(edQ(".ed-t"));
+}
+function edMount() {
+  const me = ED; edFit();
+  if (me.mode === "edit") { me.R = ReelPlayer.create(edQ(".ed-host"), me.P, (k) => me.url[k]); me.R.root.querySelectorAll("img,video").forEach((x) => x.addEventListener(x.tagName === "IMG" ? "load" : "loadeddata", () => { if (ED === me && !me.play) edSeek(me.t); }, { once: true })); if (!edClip()) me.sel = ""; edTime(); edSeek(Math.min(me.t, me.P.dur)); if (me.miss.length) toast(`Missing in Drive: ${me.miss.join(", ")}`);
+    if (me.lost) { const d = me.lost; me.lost = null; me.found = d; edDialog("You have changes that weren't saved", "This device kept edits from your last visit, and the reel changed in Drive since then.", [["Discard them", "eddrop", ""], ["Bring mine back", "edmine", "pri"]]); } else if (me.dirty) edSave(); }
+  else { const v = edQ("video"); v.addEventListener("loadedmetadata", () => { me.dur = v.duration; edTc(); }); v.addEventListener("timeupdate", () => { if (ED !== me) return; me.t = v.currentTime; edTc(); }); ["play", "pause"].forEach((x) => v.addEventListener(x, () => edPlayBtn(!v.paused))); }
+  edPanel(); edStatus(); edPane(me.mode === "edit" ? me.pane : "notes");
+  me.ro?.disconnect(); me.ro = new ResizeObserver(() => { if (ED === me) { edFit(); edBox(); } }); me.ro.observe(edQ(".ed-stage"));
+}
+function edFit() { const st = edQ(".ed-stage"), sc = edQ(".ed-scr"); if (!st || !sc) return; const w = st.clientWidth - 16, h = st.clientHeight - 16, k = Math.max(.05, Math.min(w / 1080, h / 1920)); ED.k = k; ED.ox = (st.clientWidth - 1080 * k) / 2; ED.oy = (st.clientHeight - 1920 * k) / 2; sc.style.transform = `translate(${ED.ox}px,${ED.oy}px) scale(${k})`; }
+function edPane(k) { if (k !== "time") ED.tab = k; ED.pane = k; const r = edQ(".ed"); r.dataset.pane = k; r.querySelectorAll(".ed-mt button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k)); edPanel(); }
+const edDur = () => ED.mode === "edit" ? ED.P.dur : ED.dur || 0;
+function edTc() { const el = edQ(".ed-tc"); if (el) el.textContent = `${tcode(ED.t)} / ${tcode(edDur())}`; const s = edQ(".ed-seek"); if (s && ED.dur && document.activeElement !== s) s.value = 1000 * ED.t / ED.dur; }
+function edSeek(t) {
+  ED.t = Math.max(0, Math.min(edDur(), t)); if (ED.mode === "watch") { const v = edQ("video"); if (v) v.currentTime = ED.t; return edTc(); }
+  ED.R.seek(Math.min(ED.t, ED.P.dur - .001), !!ED.play); edTc(); edHead(); edBox();
+}
+function edHead(follow) { const p = edQ(".ed-ph"), s = edQ(".ed-ts"); if (!p) return; const x = 80 + ED.t * ED.z; p.style.left = `${x}px`; if (follow && (x < s.scrollLeft + 90 || x > s.scrollLeft + s.clientWidth - 40)) s.scrollLeft = x - 120; }
+function edBox() {
+  const b = edQ(".ed-box"); if (!b || ED.mode !== "edit") return; const c = edClip(), el = c && ED.R.node(c.id), on = el && el.style.display !== "none" && !ED.play; b.hidden = !on; if (!on) return;
+  const st = edQ(".ed-stage").getBoundingClientRect(); let r = el.getBoundingClientRect(); const L = [el, ...el.children].map((x) => x.getBoundingClientRect()).filter((x) => x.width > 1); if (L.length) { const l = Math.min(...L.map((x) => x.left)), t = Math.min(...L.map((x) => x.top)), R = Math.max(...L.map((x) => x.right)), B = Math.max(...L.map((x) => x.bottom)); r = { left: l, top: t, width: R - l, height: B - t }; }
+  Object.assign(b.style, { left: `${r.left - st.left - 3}px`, top: `${r.top - st.top - 3}px`, width: `${r.width + 2}px`, height: `${r.height + 2}px` });
+}
+/* ---- play ---- */
+function edPlayBtn(on) { const b = edQ("[data-ed=play]"); if (b) { b.innerHTML = on ? EI.pause : EI.play; b.setAttribute("aria-label", on ? "Pause" : "Play"); } }
+function edPlay() {
+  if (ED.mode === "watch") { const v = edQ("video"); return v.paused ? v.play().catch((e) => toast(e.message)) : v.pause(); }
+  if (ED.play) return edPause(); const me = ED, ac = edAC(); if (me.t >= me.P.dur - .05) me.t = 0;
+  me.play = { pend: true }; edPlayBtn(true);
+  ac.resume().then(() => {
+    if (ED !== me || !me.play) return; const t0 = me.t, at = ac.currentTime + .06, src = [];
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -2; lim.ratio.value = 20; lim.connect(ac.destination);
+    for (const c of me.P.clips) { if (c.k !== "audio" || c.off || c.e <= t0 || !me.buf[c.asset]) continue; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = me.buf[c.asset]; g.gain.value = c.vol ?? 1; s.connect(g).connect(lim); const sk = Math.max(0, t0 - c.s); s.start(at + Math.max(0, c.s - t0), (c.from || 0) + sk, Math.max(.01, c.e - c.s - sk)); src.push(s); }
+    me.play = { at, t0, src }; const tick = () => { if (ED !== me || !me.play?.src) return; const t = t0 + Math.max(0, ac.currentTime - at); if (t >= me.P.dur) { edPause(); return edSeek(me.P.dur); } me.t = t; me.R.seek(t, true); edTc(); edHead(true); me.raf = requestAnimationFrame(tick); }; edBox(); tick();
+  });
+}
+function edPause() { const me = ED; if (!me) return; if (me.mode === "watch") return edQ("video")?.pause(); if (!me.play) return; (me.play.src || []).forEach((s) => { try { s.stop(); } catch {} }); me.play = null; cancelAnimationFrame(me.raf); edPlayBtn(false); if (me.R) edSeek(me.t); }
+
+/* ---- timeline ---- */
+function edTime() {
+  const me = ED, P = me.P, z = me.z, H = isPhone() ? 34 : 28, wide = 80 + P.dur * z + 60; let out = "";
+  const stepS = z > 120 ? 1 : z > 40 ? 2 : z > 22 ? 5 : 10; for (let t = 0; t <= P.dur; t += stepS) out += `<i style="left:${80 + t * z}px">${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</i>`;
+  out += P.notes.filter((x) => !x.done).map((x) => `<button data-ed="gonote" data-k="${esc(x.id)}" style="left:${80 + x.t * z}px" aria-label="Comment at ${tcode(x.t)}" title="${esc(x.text)}">${EI.note}</button>`).join("");
+  let html = `<div class="ed-ru">${out}</div>`;
+  for (const [g, label, bg, fg] of GROUPS) {
+    const L = P.clips.filter((c) => grp(c) === g).sort((a, b) => a.s - b.s), ends = [];
+    const row = L.map((c) => { const wpx = Math.max(g === "sfx" ? 44 : 22, (c.e - c.s) * z), s = c.s * z; let i = ends.findIndex((e) => e <= s + .5); if (i < 0) i = ends.length; ends[i] = s + wpx; return [c, i, s, wpx]; });
+    html += `<div class="ed-g" style="height:${Math.max(1, ends.length) * H + 4}px;--cc:${bg};--ct:${fg}"><span>${label}</span>${row.map(([c, i, s, w]) => `<div class="ed-c${c.id === me.sel ? " on" : ""}${c.off ? " off" : ""}${g === "cam" ? " nt" : ""}" tabindex="0" role="button" aria-label="${esc(`${label}: ${c.label}, ${tcode(c.s)} to ${tcode(c.e)}`)}" data-clip="${esc(c.id)}" style="left:${80 + s}px;width:${w}px;top:${2 + i * H}px">${g === "voice" ? "<canvas></canvas>" : ""}<b>${esc(c.label)}</b><u class="l"></u><u class="r"></u></div>`).join("")}</div>`;
+  }
+  const box = edQ(".ed-in"); box.style.width = `${wide}px`; box.innerHTML = `${html}<div class="ed-ph"></div>`; edHead();
+  box.querySelectorAll(".ed-c canvas").forEach((cv) => edWave(cv, edClip(cv.parentNode.dataset.clip)));
+  const h = edQ("[data-ed=hide]"), c = edClip(); if (h) h.textContent = c?.off ? "Show" : "Hide"; ["split", "dup", "hide", "cut"].forEach((k) => { const b = edQ(`[data-ed=${k}]`); if (b) b.disabled = !c || (c.k === "cam" && k !== "cut"); });
+  const u = edQ("[data-ed=undo]"), r = edQ("[data-ed=redo]"); if (u) u.disabled = !me.hist.length; if (r) r.disabled = !me.fut.length;
+}
+function edWave(cv, c) {
+  const b = ED.buf[c.asset]; if (!b) return; const w = Math.min(1200, Math.round(cv.parentNode.offsetWidth)), h = 24; cv.width = w; cv.height = h; const g = cv.getContext("2d"), d = b.getChannelData(0), a = (c.from || 0) * b.sampleRate, n = (c.e - c.s) * b.sampleRate / w; g.fillStyle = "#03193a";
+  for (let x = 0; x < w; x += 2) { let m = 0; for (let i = 0; i < 24; i++) m = Math.max(m, Math.abs(d[Math.floor(a + n * (x + i / 12))] || 0)); g.fillRect(x, h / 2 - m * h / 2, 1.4, Math.max(1, m * h)); }
+}
+function edPick(id, show) { if (ED.sel === id) return; ED.sel = id; const c = edClip(); document.querySelectorAll("#ed-root .ed-c").forEach((x) => x.classList.toggle("on", x.dataset.clip === id)); edTimeBtns(); if (c && show && !ED.play && (ED.t < c.s || ED.t >= c.e)) edSeek(Math.min(c.e - .02, c.s + Math.min(.5, (c.e - c.s) / 2))); if (ED.tab !== "edit" && !isPhone()) ED.tab = "edit"; edPanel(); edBox(); }
+function edTimeBtns() { const c = edClip(); ["split", "dup", "hide", "cut"].forEach((k) => { const b = edQ(`[data-ed=${k}]`); if (b) b.disabled = !c || (c.k === "cam" && k !== "cut"); }); const h = edQ("[data-ed=hide]"); if (h) h.textContent = c?.off ? "Show" : "Hide"; }
+
+/* ---- changing things ---- */
+function edMark(tag) { const me = ED; if (tag && me.tag === tag && Date.now() - me.tagAt < 1500) { me.tagAt = Date.now(); return; } me.tag = tag || ""; me.tagAt = Date.now(); me.hist.push(JSON.stringify(me.P)); if (me.hist.length > 60) me.hist.shift(); me.fut = []; }
+function edDone(c, full) { edPause(); if (full || !c) ED.R.refresh(); else ED.R.redraw(c); edTime(); edSeek(ED.t); edTouch(); }
+function edHist(a, b) { if (!a.length) return; edPause(); b.push(JSON.stringify(ED.P)); const rev = ED.P.rev; ED.P = JSON.parse(a.pop()); ED.P.rev = rev; ED.tag = ""; edMount(); edTouch(); }
+const edNew = (p) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+function edShiftIn(c, d) { // the clip starts d seconds later: keep what happens inside in its place
+  if (c.wt) c.wt = c.wt.map((x) => eR(Math.max(0, x - d))); if (c.acts) c.acts.forEach((a) => { a.at = eR(a.at - d); }); if (c.marks) c.marks.forEach((m) => { m.s = eR(m.s - d); m.e = eR(m.e - d); }); if (c.k === "audio" || ReelPlayer.isVideo(ED.P.assets[c.asset]?.file)) c.from = eR((c.from || 0) + d);
+}
+function edSplit() {
+  const c = edClip(), t = eR(ED.t); if (!c) return; if (t <= c.s + .05 || t >= c.e - .05) return toast("Put the yellow line inside the piece first."); edMark();
+  const b = JSON.parse(JSON.stringify(c)); b.id = edNew("c"); b.s = t; edShiftIn(b, t - c.s); b.in = 0; c.e = t; c.out = 0;
+  if (c.k === "title") { b.wt = (b.wt || []).map((x) => x <= 0 ? -1 : x); }
+  ED.P.clips.splice(ED.P.clips.indexOf(c) + 1, 0, b); ED.sel = b.id; edDone(null, true); edPanel();
+}
+function edDup() { const c = edClip(); if (!c) return; edMark(); const b = JSON.parse(JSON.stringify(c)), d = c.e - c.s; b.id = edNew("c"); b.s = eR(Math.min(c.e, Math.max(0, ED.P.dur - d))); b.e = eR(b.s + d); b.label = `${c.label} (copy)`; ED.P.clips.splice(ED.P.clips.indexOf(c) + 1, 0, b); ED.sel = b.id; edDone(null, true); edPanel(); edSeek(b.s + Math.min(.5, d / 2)); }
+function edCut(a, b) { // takes a stretch out of the whole reel: picture, voice, effects and camera close the gap together
+  const P = ED.P, d = b - a, m = (t) => t <= a ? t : t >= b ? eR(t - d) : a; if (P.dur - d < 1) return toast("That would leave almost no reel."); edMark();
+  P.clips = P.clips.filter((c) => c.k === "cam" ? !(c.s >= a && c.e <= b && c.s > .02) || c.k === "cam" : !(c.s >= a - .03 && c.e <= b + .03)).flatMap((c) => {
+    if (c.k === "cam") { const w = c.e - c.s; c.s = m(c.s); c.e = eR(c.s + w); return [c]; }
+    if (c.k === "audio" && c.s < a - .03 && c.e > b + .03) { const r = JSON.parse(JSON.stringify(c)); r.id = edNew("c"); r.from = eR((c.from || 0) + b - c.s); r.s = a; r.e = m(c.e); c.e = a; return [c, r]; }
+    const s0 = c.s, mv = (x) => eR(m(s0 + x) - m(s0)); if (c.k === "audio") { if (s0 > a && s0 < b) c.from = eR((c.from || 0) + b - s0); } else { if (c.wt) c.wt = c.wt.map(mv); if (c.acts) c.acts.forEach((x) => { x.at = mv(x.at); }); if (c.marks) c.marks.forEach((x) => { const e = mv(x.e); x.s = mv(x.s); x.e = e; }); }
+    c.s = m(s0); c.e = m(c.e); return c.e - c.s > .04 ? [c] : [];
+  });
+  P.notes.forEach((n) => { n.t = m(n.t); }); P.dur = eR(P.dur - d); if (!edClip()) ED.sel = ""; ED.t = Math.min(a, P.dur); edDone(null, true); edPanel(); toast(`${d.toFixed(1)} s cut from the whole reel. Undo brings them back.`);
+}
+/* ---- the side panel ---- */
+const rng = (l, k, v, a, b, st) => `<div class="ed-f"><label for="ed-${k}">${l}</label><input type="range" id="ed-${k}" data-p="${k}" min="${a}" max="${b}" step="${st}" value="${v}"><input type="number" data-p="${k}" step="${st}" value="${v}" aria-label="${l}"></div>`;
+function textBits(c) { const d = document.createElement("div"); d.innerHTML = ReelPlayer.clean(c.html); const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), L = []; while (w.nextNode()) if (w.currentNode.data.trim()) L.push(w.currentNode); return { d, L }; }
+function edPanel() {
+  const el = edQ(".ed-pb"); if (!el) return; const me = ED; document.querySelectorAll("#ed-root .ed-tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === me.tab)); if (me.mode === "watch" || me.tab === "notes") return edNotes(el);
+  const c = edClip(); if (!c) { el.innerHTML = `<h3>Pick any element</h3><p>Tap it on the video or on the timeline. Then change its text, move it, make it bigger, replace it or hide it.</p><p>Everything saves to your Drive on its own.</p>${me.orig ? `<div class="ed-row"><button data-ed="orig">Back to Jorge's original</button></div>` : ""}`; return; }
+  let h = `<h3>${esc(c.label)}</h3><p>${GROUPS.find((g) => g[0] === grp(c))[1]} · ${tcode(c.s)} to ${tcode(c.e)}${c.off ? " · hidden" : ""}</p>`;
+  if (c.k === "title") h += `<label for="ed-text"><h4>Text</h4></label><textarea id="ed-text" data-p="text">${esc(c.text.replace(/\s*\/\s*/g, "\n"))}</textarea><p>Each line is a line on screen. Put *asterisks* around the words in red. This doesn't change the voice.</p>${rng("Size", "size", c.size, 40, 200, 1)}`;
+  if (c.k === "obj") { const { L } = textBits(c), T = [...new Set((c.acts || []).filter((a) => a.text !== undefined).map((a) => a.text))]; if (L.length) h += `<h4>Texts</h4>${L.map((t, i) => t.data.includes("\n") ? `<textarea data-tx="${i}" aria-label="Text ${i + 1}">${esc(t.data)}</textarea>` : `<input type="text" data-tx="${i}" value="${esc(t.data.trim())}" aria-label="Text ${i + 1}" style="margin-bottom:6px">`).join("")}`; if (T.length) h += `<h4>Values it changes to</h4>${T.map((t) => `<input type="text" data-ax="${esc(t)}" value="${esc(t)}" aria-label="Value" style="margin-bottom:6px">`).join("")}`; h += `<div class="ed-row"><button data-ed="toimg">Replace with an image or video</button></div>`; }
+  if (c.k === "img") h += edPicker(c, "image/*,video/mp4,video/quicktime", "Replace it", (k) => !/^audio/.test(mediaType(me.P.assets[k].file))) + (c.caption !== undefined ? `<label for="ed-cap"><h4>Caption</h4></label><input type="text" id="ed-cap" data-p="caption" value="${esc(c.caption || "")}">` : "") + rng("Width", "w", Math.round(c.w || 874), 120, 1400, 2) + (c.marks?.length ? `<div class="ed-row"><button data-ed="nomarks">Remove the red highlights</button></div>` : "");
+  if (["title", "obj", "img"].includes(c.k)) { const cy = c.space || c.k === "title" ? 0 : edCamY(c), cx = c.space || c.k === "title" ? 0 : edCamX(c); h += `<h4>Position and scale</h4>${rng("Left", "px", Math.round((c.x || 0) - cx), -400, 1080, 1)}${rng("Top", "py", Math.round((c.y || 0) - cy), -400, 1920, 1)}${rng("Scale", "sc", c.sc ?? 1, .2, 3, .01)}`; }
+  if (c.k === "audio") h += `${rng("Volume", "vol", c.vol ?? 1, 0, c.g === "voice" ? 1.5 : 1, .01)}${c.g === "sfx" ? edPicker(c, "audio/*", "Replace the sound", (k) => me.P.assets[k].sfx) : `<p>A piece of the recorded voice. You can move it, trim it or hide it; new words need a new take: leave a comment and Jorge records it.</p>`}<div class="ed-row"><button data-ed="hear">Hear it</button></div>`;
+  if (c.k === "cam") h += `<p>The camera travels to the next scene here. Drag it on the timeline to change when.</p>`;
+  h += `<h4>Time</h4>${c.k === "cam" ? "" : `<div class="ed-f"><label for="ed-s">Starts</label><input id="ed-s" type="number" step="0.05" data-p="s" value="${c.s}"><span>s</span></div><div class="ed-f"><label for="ed-e">Ends</label><input id="ed-e" type="number" step="0.05" data-p="e" value="${c.e}"><span>s</span></div>`}<div class="ed-row"><button data-ed="noteon">${EI.note}Comment on this</button></div>`;
+  el.innerHTML = h; el.scrollTop = 0;
+}
+const edCamX = (c) => ED.R.camAt(Math.min(c.e - .01, c.s + .7))[0] - 540, edCamY = (c) => ED.R.camAt(Math.min(c.e - .01, c.s + .7))[1] - 960;
+function edPicker(c, accept, label, ok) { return `<h4>${label}</h4><div class="ed-as">${Object.entries(ED.P.assets).filter(([k]) => ok(k)).map(([k, a]) => `<button data-ed="asset" data-k="${esc(k)}" aria-pressed="${c.asset === k}">${/^image/.test(mediaType(a.file)) ? `<img src="${ED.url[k] || ""}" alt="">` : /^video/.test(mediaType(a.file)) ? `<video src="${ED.url[k] || ""}" muted preload="metadata"></video>` : ""}${esc(a.name || a.file.replace(/\.\w+$/, ""))}</button>`).join("")}</div><div class="ed-row"><button class="pri" data-ed="upload">Upload from this device</button><input type="file" class="ed-file" accept="${accept}" hidden></div>`; }
+const edList = () => ED.mode === "edit" ? ED.P.notes : ED.notes;
+function edNotes(el) {
+  const L = [...edList()].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.t - b.t), n = S.notes.find((x) => x.fileId === ED.id), typed = el.querySelector("#ed-new")?.value || "", on = ED.on && edClip(ED.on);
+  el.innerHTML = `<label for="ed-new"><h4>New comment at ${tcode(ED.t)}${on ? ` on «${esc(on.label)}»` : ""}</h4></label><textarea id="ed-new" placeholder="What should change here?">${esc(typed)}</textarea><div class="ed-row"><button class="pri" data-ed="addnote">Add comment</button>${on ? `<button data-ed="nooff">Not about that element</button>` : ""}</div>
+  ${n?.feedback ? `<h4>Already sent to Jorge</h4><p>${esc(n.feedback)}</p>` : ""}<h4>${L.length ? `Comments (${L.filter((x) => !x.done).length} open)` : "No comments yet"}</h4>${L.map((x) => `<div class="ed-n${x.done ? " done" : ""}"><button class="tm" data-ed="gonote" data-k="${esc(x.id)}">${tcode(x.t)}</button> <small>${x.on ? esc(x.on) : ""}</small><p>${esc(x.text)}</p>${x.reply ? `<p><small>Jorge: ${esc(x.reply)}</small></p>` : ""}<small>${x.done ? "Done" : x.sent ? "Sent to Jorge" : "Not sent yet"}</small><div class="ed-row"><button data-ed="tick" data-k="${esc(x.id)}">${x.done ? "Open again" : "Mark as done"}</button><button class="bad" data-ed="delnote" data-k="${esc(x.id)}">Delete</button></div></div>`).join("")}`;
+}
+function edNote(on) { edPause(); ED.on = on || ""; if (matchMedia("(max-width:900px)").matches) edPane("notes"); else { ED.tab = "notes"; edPanel(); } edQ("#ed-new")?.focus(); }
+function edNotesChanged() { if (ED.mode === "edit") { edTouch(); edTime(); } else edKeep(); edPanel(); }
+/* ---- finish: notes to Jorge, or ask for the final video ---- */
+function edFinish() {
+  const open = edList().filter((x) => !x.done && !x.sent).length, n = S.notes.find((x) => x.fileId === ED.id), typed = (edQ("#ed-new")?.value || "").trim(); if (typed) return toast("Add or clear the comment you're writing first.");
+  if (ED.mode === "watch") { if (!open) return toast("Add a comment first."); return edSend(); }
+  const ex = String(n.fm.reel_export || ""), ready = /^ready/.test(ex), sched = isSched(n) ? ` It's scheduled for ${fmtDate(n.scheduledAt)}: what goes out is the current final video until you choose the new one.` : "";
+  edDialog("What's next for this reel?", `${open ? `You have ${open} comment${open > 1 ? "s" : ""} for Jorge. He applies them on his next run (06:52) and the reel comes back to your review. ` : ""}${ready ? "A video made from this editor is ready in the piece's folder. " : /^requested/.test(ex) ? "The video is already asked for; the Mac mini makes it at 10:00 or 15:00. " : "The Mac mini turns your version into a video at 10:00 and 15:00, without publishing it. "}${sched}`, [["Keep editing", "nodlg", ""], ...(open ? [["Send comments to Jorge", "send", "pri"]] : []), ["Make the video", "export", open ? "" : "pri"], ...(ready ? [["Watch the video", "watchx", ""], ["Use it as the final one", "usex", ""]] : [])]);
+}
+async function edSend() {
+  const me = ED, n = S.notes.find((x) => x.fileId === me.id), L = edList().filter((x) => !x.done && !x.sent).sort((a, b) => a.t - b.t); if (!L.length || S.busy) return;
+  const one = (s) => String(s).replace(/\s*\n+\s*/g, " / ").trim(), txt = `${me.mode === "edit" ? "En el editor" : `Sobre el video ${me.vname}`}: ${L.map((x) => `[${tcode(x.t)}${x.on ? ` · ${one(x.on)}` : ""}] ${one(x.text)}`).join(" | ")}`.slice(0, 3500), prev = n.feedback ? `${n.feedback} || ` : "";
+  document.querySelector(".ed-dlg")?.remove(); S.busy = true; toast("Sending…");
+  try { await patchNote(n, { feedback: `${prev}${txt} (Eduardo, ${isoToday()})` }, `${L.length} comment${L.length > 1 ? "s" : ""} sent to Jorge`); if (ED === me) { L.forEach((x) => { x.sent = true; }); edNotesChanged(); } }
+  catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; } me.err = e.message; edStatus(); toast(`Not sent: ${e.message}`); } finally { S.busy = false; }
+}
+async function edNoteProp(ch, label) { const n = S.notes.find((x) => x.fileId === ED.id); document.querySelector(".ed-dlg")?.remove(); await write(n, ch, label); }
+
+/* ---- replacing files ---- */
+async function edUpload(file) {
+  const me = ED, c = edClip(); if (!file || !c) return; if (file.size > 80e6) return toast("That file is over 80 MB. Use a shorter clip.");
+  const ty = file.type || mediaType(file.name); if (c.k === "audio" ? !/^audio/.test(ty) : !/^(image|video)/.test(ty)) return toast("That kind of file doesn't fit here.");
+  if (/hei[cf]|svg/i.test(ty) || /\.(hei[cf]|svg)$/i.test(file.name)) return toast("Save it as JPG or PNG first.");
+  toast("Uploading to your Drive…");
+  try {
+    const ext = (/\.(\w{2,4})$/.exec(file.name) || [, ty.split("/")[1]])[1].toLowerCase(), base = file.name.replace(/\.\w+$/, "").normalize("NFD").replace(/[^\w -]/g, "").trim().slice(0, 40) || "file", names = new Set(me.files.map((x) => x.name)); let nm = `${base}.${ext}`; for (let i = 2; names.has(nm); i++) nm = `${base}-${i}.${ext}`;
+    const u = URL.createObjectURL(file), A = { file: nm, name: base };
+    if (c.k === "audio") { const b = await edAC().decodeAudioData(await file.arrayBuffer()); A.dur = eR(b.duration); A.sfx = true; A.b = b; }
+    else if (/^video/.test(ty)) await new Promise((r, j) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { A.w = v.videoWidth; A.h = v.videoHeight; A.dur = eR(v.duration); r(); }; v.onerror = () => j(new Error("This browser can't open that video. Save it as MP4.")); v.src = u; });
+    else await new Promise((r, j) => { const m = new Image(); m.onload = () => { A.w = m.naturalWidth; A.h = m.naturalHeight; r(); }; m.onerror = () => j(new Error("This browser can't open that image.")); m.src = u; });
+    const f = await createFile(me.media, nm, file.type ? file : new Blob([file], { type: ty })); if (ED !== me) return; me.files.push(f); const k = edNew("a"); me.url[k] = u; if (A.b) { me.buf[k] = A.b; delete A.b; }
+    edMark(); me.P.assets[k] = A; edSetAsset(edClip(c.id), k); toast("Replaced");
+  } catch (e) { if (e instanceof AuthError) { me.auth = true; S.expired = true; edStatus(); } toast(e.message || "That file couldn't be opened."); }
+}
+function edSetAsset(c, k) { // same place and time, new picture or sound
+  if (!c) return; const A = ED.P.assets[k];
+  if (c.k === "audio") { c.asset = k; c.from = 0; c.label = A.name || A.file.replace(/\.\w+$/, ""); c.e = eR(Math.min(ED.P.dur, c.s + (A.dur || .5))); } else { if (c.asset !== k) c.marks = []; c.asset = k; c.from = 0; if (A.name) c.label = A.name; }
+  edDone(c, true); edPanel();
+}
+function edToImg() { const c = edClip(); if (!c) return; const el = ED.R.node(c.id), r = el?.firstElementChild?.getBoundingClientRect(), w = r?.width ? Math.round(r.width / ED.k / (c.sc || 1)) : 700; const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,video/mp4,video/quicktime"; inp.onchange = async () => { const f = inp.files[0]; if (!f || !ED) return; const b = { id: edNew("c"), k: "img", label: f.name, s: c.s, e: c.e, x: c.x || 0, y: c.y || 0, w, frame: false, marks: [], asset: "" }; if (c.space) b.space = c.space; const keep = ED.sel, h0 = ED.hist.length; ED.P.clips.splice(ED.P.clips.indexOf(c) + 1, 0, b); ED.sel = b.id; await edUpload(f); if (!ED) return; if (!b.asset && !edClip(b.id)?.asset) { ED.P.clips = ED.P.clips.filter((x) => x.id !== b.id); ED.sel = keep; } else { const o = edClip(c.id); if (o) o.off = true; if (ED.hist.length > h0) { const H = JSON.parse(ED.hist[ED.hist.length - 1]); H.clips = H.clips.filter((x) => x.id !== b.id); ED.hist[ED.hist.length - 1] = JSON.stringify(H); } } edDone(null, true); edPanel(); }; inp.click(); }
+
+/* ---- what you type in the panel ---- */
+function edInput(e) {
+  const t = e.target; if (!ED) return;
+  if (t.classList.contains("ed-z")) { const s = edQ(".ed-ts"), at = (s.scrollLeft + s.clientWidth / 2 - 80) / ED.z; ED.z = +t.value; edTime(); s.scrollLeft = at * ED.z + 80 - s.clientWidth / 2; return; }
+  if (t.classList.contains("ed-seek")) return edSeek(ED.dur * t.value / 1000);
+  if (t.classList.contains("ed-file")) { const f = t.files[0]; t.value = ""; return edUpload(f); }
+  const c = edClip(); if (!c) return; const p = t.dataset.p;
+  if (t.dataset.tx !== undefined) { edMark(`tx${c.id}${t.dataset.tx}`); const { d, L } = textBits(c); if (!L[t.dataset.tx]) return; L[t.dataset.tx].data = t.value || " "; c.html = d.innerHTML; return edDone(c); }
+  if (t.dataset.ax !== undefined) { edMark(`ax${c.id}`); const old = t.dataset.ax; c.acts.forEach((a) => { if (a.text === old) a.text = t.value; }); t.dataset.ax = t.value; return edDone(c); }
+  if (!p) return;
+  if (p === "text") { const nt = t.value.split("\n").map((x) => x.trim()).filter(Boolean).join(" / "); if (!nt) return; edMark(`t${c.id}`); c.text = nt; c.label = nt.replace(/[*/]/g, "").replace(/\s+/g, " ").slice(0, 60); return edDone(c); }
+  if (p === "caption") { edMark(`cap${c.id}`); c.caption = t.value; return edDone(c); }
+  const v = parseFloat(t.value); if (!isFinite(v)) return; if ((p === "s" || p === "e") && e.type !== "change") return;
+  edMark(`${p}${c.id}`);
+  if (p === "s" || p === "e") { edTrim(c, p, v); edDone(c); return edPanel(); }
+  if (p === "px") c.x = v + (c.space || c.k === "title" ? 0 : edCamX(c)); else if (p === "py") c.y = v + (c.space || c.k === "title" ? 0 : edCamY(c)); else if (p === "vol") c.vol = Math.max(0, Math.min(2, v)); else if (p === "size") c.size = Math.max(10, v); else if (p === "w") c.w = Math.max(60, v); else c[p] = Math.max(.05, v);
+  document.querySelectorAll(`#ed-root [data-p="${p}"]`).forEach((x) => { if (x !== t) x.value = v; }); edDone(c);
+}
+function edTrim(c, side, v) {
+  const max = ED.P.dur, A = ED.P.assets[c.asset];
+  if (side === "s") { let s = Math.max(0, Math.min(v, c.e - .08)); if (c.k === "audio") s = Math.max(s, c.s - (c.from || 0)); s = eR(s); const d = s - c.s; edShiftIn(c, d); c.s = s; }
+  else { let e = Math.min(max, Math.max(v, c.s + .08)); if (c.k === "audio" && A?.dur) e = Math.min(e, c.s + A.dur - (c.from || 0)); c.e = eR(e); }
+}
+/* ---- fingers and mouse: move on the video, move and trim on the timeline ---- */
+function edSnap(t, id) { const th = 7 / ED.z; let b = t, d = th; for (const x of [0, ED.P.dur, ED.t, ...ED.P.clips.filter((c) => c.id !== id && !c.off).flatMap((c) => [c.s, c.e])]) if (Math.abs(x - t) < d) { d = Math.abs(x - t); b = x; } return b; }
+function edDown(e) {
+  if (!ED || ED.st !== "ok" || ED.mode !== "edit" || e.button) return; const T = e.target;
+  const ru = T.closest(".ed-ru"); if (ru && !T.closest("button")) { edPause(); const box = edQ(".ed-in"); const go = (ev) => edSeek((ev.clientX - box.getBoundingClientRect().left - 80) / ED.z); go(e); ED.drag = { go }; ru.setPointerCapture(e.pointerId); return; }
+  const cl = T.closest(".ed-c"); if (cl) {
+    const id = cl.dataset.clip, was = ED.sel === id, c = edClip(id); if (e.pointerType === "touch" && !was) { ED.tap = { id, x: e.clientX, y: e.clientY }; return; }
+    if (!was) edPick(id, false); edPause(); const mode = T.classList.contains("l") ? "s" : T.classList.contains("r") ? "e" : "m", x0 = e.clientX, z = JSON.stringify(c), before = JSON.stringify(ED.P); let moved = false;
+    cl.setPointerCapture(e.pointerId); e.preventDefault();
+    ED.drag = { go(ev) { const d = (ev.clientX - x0) / ED.z; if (!moved && Math.abs(ev.clientX - x0) < 4) return; moved = true; const o = JSON.parse(z), cur = edClip(id); Object.keys(cur).forEach((k) => delete cur[k]); Object.assign(cur, o);
+        if (mode === "m") { const w = o.e - o.s; let s = edSnap(o.s + d, id); if (s === o.s + d) { const q = edSnap(o.e + d, id); if (q !== o.e + d) s = q - w; } s = Math.max(cur.k === "cam" ? .02 : 0, Math.min(ED.P.dur - Math.min(w, .1), s)); cur.s = eR(s); cur.e = eR(s + w); if (cur.k !== "cam" && cur.e > ED.P.dur) cur.e = ED.P.dur; } else edTrim(cur, mode, edSnap((mode === "s" ? o.s : o.e) + d, id));
+        cl.style.left = `${80 + cur.s * ED.z}px`; cl.style.width = `${Math.max(12, (cur.e - cur.s) * ED.z)}px`; ED.R.redraw(cur); ED.R.seek(ED.t); edBox(); },
+      end() { if (moved) { ED.hist.push(before); ED.fut = []; ED.tag = ""; edDone(null, true); edPanel(); } else { const k = edClip(id); if (ED.t < k.s || ED.t >= k.e) edSeek(k.s + Math.min(.5, (k.e - k.s) / 2)); if (isPhone() && was) edPane("edit"); } } };
+    return;
+  }
+  const st = T.closest(".ed-stage"); if (st) {
+    edPause(); const hit = edHit(e.clientX, e.clientY), cur = edClip(), c = hit || null; if (!c) { ED.sel = ""; edTime(); edPanel(); edBox(); return; }
+    if (c.id !== cur?.id) edPick(c.id, false); const x0 = e.clientX, y0 = e.clientY, ox = c.x || 0, oy = c.y || 0, before = JSON.stringify(ED.P); let moved = false; st.setPointerCapture(e.pointerId);
+    ED.drag = { go(ev) { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; let dx = (ev.clientX - x0) / ED.k, dy = (ev.clientY - y0) / ED.k; if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; } c.x = Math.round(ox + dx); c.y = Math.round(oy + dy); ED.R.seek(ED.t); edBox(); }, end() { if (moved) { ED.hist.push(before); ED.fut = []; ED.tag = ""; edDone(null, true); edPanel(); } } };
+  }
+}
+function edHit(x, y) { // what's under the finger, top first; the darkening layer and the camera don't count
+  let best = null, area = 1e12; const L = ED.P.clips.filter((c) => !["audio", "cam"].includes(c.k) && !c.off);
+  for (const c of L) { const el = ED.R.node(c.id); if (!el || el.style.display === "none" || +el.style.opacity < .05) continue; for (const b of [el, ...el.children]) { const r = b.getBoundingClientRect(); if (r.width < 2 || x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4) continue; const a = r.width * r.height; if (a > 900 * 1800 * ED.k * ED.k) continue; if (a <= area) { area = a; best = c; } } }
+  return best;
+}
+document.addEventListener("pointerdown", (e) => { if (ED && e.target.closest?.("#ed-root")) edDown(e); });
+document.addEventListener("pointermove", (e) => { if (ED?.drag) { e.preventDefault(); ED.drag.go(e); } });
+document.addEventListener("pointerup", (e) => { if (!ED) return; if (ED.drag) { const d = ED.drag; ED.drag = null; d.end?.(); } else if (ED.tap) { const t = ED.tap; ED.tap = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 9) edPick(t.id, true); } });
+document.addEventListener("pointercancel", () => { if (ED) { const d = ED.drag; ED.drag = ED.tap = null; d?.end?.(); } });
+document.addEventListener("input", (e) => { if (ED && e.target.closest?.("#ed-root")) edInput(e); });
+document.addEventListener("change", (e) => { if (ED && e.target.closest?.("#ed-root") && ["s", "e"].includes(e.target.dataset?.p)) edInput(e); });
+document.addEventListener("keydown", (e) => {
+  if (!ED) return; e.stopImmediatePropagation(); const F = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && document.activeElement.type !== "range", m = e.metaKey || e.ctrlKey, dlg = document.querySelector(".ed-dlg");
+  if (e.key === "Escape") { if (dlg) { if (!ED.conflict && !ED.found) dlg.remove(); } else if (F) document.activeElement.blur(); else if (ED.sel) { ED.sel = ""; edTime(); edPanel(); edBox(); } return; }
+  if (F || dlg || ED.st !== "ok") return; const E = ED.mode === "edit", foc = document.activeElement?.closest?.(".ed-c");
+  if ((e.key === "Enter") && foc) { e.preventDefault(); return edPick(foc.dataset.clip, true); }
+  if (e.key === " ") { if (document.activeElement?.tagName === "BUTTON" && document.activeElement.dataset.ed !== "play") return; e.preventDefault(); return edPlay(); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); edPause(); return edSeek(ED.t + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 1 : 1 / 30)); }
+  if (E && m && e.key.toLowerCase() === "z") { e.preventDefault(); return e.shiftKey ? edHist(ED.fut, ED.hist) : edHist(ED.hist, ED.fut); }
+  if (m) return; if (e.key === "c") { e.preventDefault(); return edNote(ED.sel); } if (E && e.key === "s") return edSplit(); if (E && (e.key === "Delete" || e.key === "Backspace") && ED.sel) { e.preventDefault(); return edAct("hide"); }
+}, true);
+document.addEventListener("click", (e) => { const b = ED && e.target.closest?.("#ed-root [data-ed]"); if (b) edAct(b.dataset.ed, b); });
+addEventListener("beforeunload", (e) => { if (ED?.dirty) { edKeep(); e.preventDefault(); } });
+addEventListener("resize", () => { if (ED?.st === "ok" && ED.mode === "edit") { const t = edQ(".ed-t"), m = edQ(".ed-m"), small = matchMedia("(max-width:900px)").matches; if (small && t.parentNode !== m) m.appendChild(t); else if (!small && t.parentNode === m) edQ(".ed").appendChild(t); } });
+function edAct(a, b) {
+  const c = edClip(), k = b?.dataset.k;
+  switch (a) {
+    case "close": return closeEditor();
+    case "retry": { const n = S.notes.find((x) => x.fileId === ED.id); return openEditor(n); }
+    case "signin": return signIn().then(() => { S.expired = false; const bad = ED?.st !== "ok"; if (!ED) return; ED.auth = false; ED.err = ""; if (bad) return openEditor(S.notes.find((x) => x.fileId === ED.id)); edStatus(); edSave(); }).catch((e) => toast(e.message));
+    case "play": return edPlay(); case "back": edPause(); return edSeek(ED.t - 1); case "fwd": edPause(); return edSeek(ED.t + 1);
+    case "undo": return edHist(ED.hist, ED.fut); case "redo": return edHist(ED.fut, ED.hist);
+    case "tab": ED.tab = k; return edPanel(); case "pane": return edPane(k);
+    case "split": return edSplit(); case "dup": return edDup();
+    case "hide": if (!c) return; edMark(); c.off = !c.off; if (!c.off) delete c.off; edDone(null, true); return edPanel();
+    case "cut": if (!c) return; if (c.k === "cam") return toast("Pick a title or a voice piece: its stretch is what gets cut."); return edCut(c.s, c.e);
+    case "note": return edNote(""); case "noteon": return edNote(ED.sel); case "nooff": ED.on = ""; return edPanel();
+    case "addnote": { const t = edQ("#ed-new"), v = t.value.trim(); if (!v) { toast("Write the comment first."); return t.focus(); } const o = ED.on && edClip(ED.on); if (ED.mode === "edit") edMark(); edList().push({ id: edNew("n"), t: eR(ED.t), ...(o ? { clip: o.id, on: o.label } : {}), text: v.slice(0, 1000), by: "Eduardo", at: stamp() }); t.value = ""; ED.on = ""; return edNotesChanged(); }
+    case "gonote": { const x = edList().find((n) => n.id === k); if (!x) return; edPause(); edSeek(x.t); if (x.clip && edClip(x.clip)) { ED.sel = x.clip; edTime(); edBox(); } if (ED.tab !== "notes") edNote(""); return; }
+    case "tick": { const x = edList().find((n) => n.id === k); x.done = !x.done; return edNotesChanged(); }
+    case "delnote": { const L = edList(), i = L.findIndex((n) => n.id === k); if (i >= 0) { if (ED.mode === "edit") edMark(); L.splice(i, 1); } return edNotesChanged(); }
+    case "asset": edMark(); return edSetAsset(c, k); case "upload": return edQ(".ed-file").click(); case "toimg": return edToImg();
+    case "nomarks": edMark(); c.marks = []; edDone(c); return edPanel();
+    case "hear": { edPause(); const ac = edAC(); return ac.resume().then(() => { const s = ac.createBufferSource(), g = ac.createGain(); if (!ED?.buf[c.asset]) return; s.buffer = ED.buf[c.asset]; g.gain.value = c.vol ?? 1; s.connect(g).connect(ac.destination); s.start(0, c.from || 0, c.e - c.s); }); }
+    case "finish": return edFinish(); case "nodlg": return document.querySelector(".ed-dlg")?.remove(); case "send": return edSend();
+    case "export": return edSave().then(() => { if (!ED) return; if (ED.dirty) return toast("Wait until it says Saved in Drive."); return edNoteProp({ reel_export: `requested ${stamp()} (Eduardo, Atalaya)` }, "Asked for: the Mac mini makes the video at 10:00 or 15:00"); });
+    case "watchx": case "usex": {
+      const n = S.notes.find((x) => x.fileId === ED.id), f = (/\|\s*(.+?\.mp4)\s*$/i.exec(String(n.fm.reel_export || "")) || [])[1]; if (!f) return toast("I can't tell which file it is. Ask Jorge.");
+      if (a === "usex") return edNoteProp({ assets_path: `${n.design}/ (FINAL: ${f})`, final: "editor", reel_export: `final ${stamp()} (Eduardo, Atalaya) | ${f}` }, "This is now the final video");
+      const w = window.open("about:blank", "_blank"); return designFolder(n).then((d) => children(d)).then((L) => { const x = L.find((y) => y.name === f); if (x && w) w.location = `https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view`; else { w?.close(); toast("The video isn't in Drive yet."); } }).catch((e) => { w?.close(); toast(e.message); });
+    }
+    case "orig": return edDialog("Go back to Jorge's original?", "Your changes to this reel are replaced. Undo brings them back while the editor is open. Your comments stay.", [["Cancel", "nodlg", ""], ["Go back", "origyes", "pri"]]);
+    case "origyes": document.querySelector(".ed-dlg")?.remove(); return getText(ED.orig.id).then((t) => { if (!ED) return; edMark(); const P = JSON.parse(t); P.notes = ED.P.notes; P.rev = ED.P.rev; P.assets = { ...ED.P.assets, ...P.assets }; ED.P = P; ED.sel = ""; edMount(); edTouch(); }).catch((e) => toast(e.message));
+    case "edtake": document.querySelector(".ed-dlg")?.remove(); return edTake(ED.conflict).catch((e) => toast(e.message));
+    case "edforce": document.querySelector(".ed-dlg")?.remove(); ED.conflict = null; return edSave(true);
+    case "eddrop": document.querySelector(".ed-dlg")?.remove(); ED.found = null; ls.del(`atalaya.edit.${ED.key}`); return;
+    case "edmine": document.querySelector(".ed-dlg")?.remove(); edMark(); ED.P = ED.found.P; ED.found = null; return edAssets(ED).then(() => { edMount(); edTouch(); });
+  }
+}
+/* ---- the Editor screen: every video, always one tap away ---- */
+function pEditor() {
+  const N = scope().filter((n) => isVideoPiece(n) && n.stage !== "posted" && !["rejected", "parked"].includes(n.status)), A = N.filter(canEdit).sort(byFresh), B = N.filter((n) => !canEdit(n)).sort(byFresh), lim = S.showAll.editor ? 1e3 : 20;
+  const r = (n) => `<div class="irow click" data-act="edit" data-id="${esc(n.fileId)}" role="button" tabindex="0">${thumbEl(n, "lead edth")}<div class="im"><div class="tt">${esc(n.title)}</div><div class="mm">${esc(bname(n.lane))}${n.id ? ` · ${esc(n.id)}` : ""}${isSched(n) ? ` · goes out ${fmtDate(n.scheduledAt)}` : ""}${n.feedback ? " · comments with Jorge" : ""}${/^(requested|ready|failed)/.test(String(n.fm.reel_export || "")) ? ` · video ${String(n.fm.reel_export).split(" ")[0]}` : ""}</div></div>${ICON.chev}</div>`;
+  return pageHead("Editor", "Open a reel, change any element, and leave comments on the exact second.") + `<section class="grp" style="margin-top:6px"><h2>Ready to edit piece by piece</h2>${A.length ? `<div class="ilist">${A.map(r).join("")}</div>` : `<p class="hint">None yet for this business.</p>`}</section><section class="grp"><h2>Watch and comment</h2><p class="hint" style="margin:0 0 8px">These were made before the editor. Jorge can open any of them for editing if you ask.</p>${B.length ? `<div class="ilist">${B.slice(0, lim).map(r).join("")}</div>${B.length > lim ? `<button class="b" style="margin-top:10px" data-act="showmore" data-k="editor">Show all ${B.length}</button>` : ""}` : `<p class="hint">No finished videos here.</p>`}</section>`;
+}
+function edRoute() { const m = /^#edit\/(.+)$/.exec(location.hash); if (!m || ED || S.auth !== "in" || !S.notes.length) return; const k = decodeURIComponent(m[1]), n = S.notes.find((x) => (x.id || x.fileId) === k || x.fileId === k); if (n && isVideoPiece(n)) openEditor(n); }
+
 /* ================= start ================= */
 (async function boot() {
-  const [h, sub] = location.hash.slice(1).split("/"); if (LEGACY[h]) { const m = LEGACY[h]; S.tab = m[0]; if (sub || m[1]) S.sub[m[0]] = sub || m[1]; }
+  const [h, sub] = location.hash.slice(1).split("/"); if (h === "edit") S.tab = "editor"; if (LEGACY[h]) { const m = LEGACY[h]; S.tab = m[0]; if (sub || m[1]) S.sub[m[0]] = sub || m[1]; }
   if (S.tab === "more" && !matchMedia("(max-width:760px)").matches) S.tab = "results";
   if (restoreToken()) { S.auth = "in"; render(); await guarded(async () => { await showCache(); whoami().catch(() => {}); await loadAll(); }); }
   else render();
